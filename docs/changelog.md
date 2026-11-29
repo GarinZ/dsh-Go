@@ -2,6 +2,24 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.11-resultonly.1 · 2026-11-29
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 的 5 个提交（到 `0d72cb8b7`，`v1.4.1` 之后）：插件市场首次使用前显示风险声明；聊天文字选区在上下滚动时保留、可跨屏拖选手柄，选择手柄与工具栏改为玻璃质感并按浅色/深色主题保持轮廓对比（选词有轻触觉）；「立即发送」会等主机空闲后再发，断线时已移出的排队消息不再丢失；权限面板的新对话默认值与实际默认对齐；内存吃紧时释放机器人头像静帧缓存，离开图片预览时放掉整图解码，桥接朗读少一次整句拷贝，记忆整理预检在没有候选卡时不再读整个角色域。
+- **Remote 插件：只记录漂移。** 插件主分支从 `848922d9` 同步到 `c9d74298`（15 个提交，含 DS-Bot v0.4.1 对齐、凭据刷新与身份重置竞态修复、iOS 归档闪退、Windows 凭据锁误判与离线重连恢复、DSH Go 配对退出/重置后的第三方登录与扫码轮询修复、移除 VS Code 扩展，以及 `0.6.9` 的版本号提交）；上游仍未发布 `v0.6.9`，所以 pin 保持 `0.6.8`，result-only 补丁与宿主插件包不重做。
+- **已知功能缺口。** `dsBot/call`、`dsBot/feed` 的桥接（上游 #605）仍在 `v0.6.8` tag 之后，pin 未前移，DS Bot 经中继的路径继续不可用；本机引擎与其余远程连接不受影响。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** 本地跑了 Flutter analyze、受影响的功能测试、两个 Dart 包的分析与全量测试、指南与文案检查；golden 像素比对因 macOS 渲染差异不符，按仓库约定只在 Linux CI 上比对。真机/模拟器结果见本次 Release 说明。
+
+### English
+
+- **Upstream sync.** Merges 5 upstream `main` commits (to `0d72cb8b7`, after `v1.4.1`): the plugin marketplace shows a risk notice before first use; chat text selection survives scrolling and supports cross-screen handle dragging, with glass-styled selection handles and toolbar that keep their outline contrast in light and dark themes (with a light haptic on word selection); "send now" waits for the host to go idle before sending, and queued messages already removed are no longer lost on disconnect; the permission panel's new-conversation defaults now match the real defaults; under memory pressure the bot avatar still-frame caches are released, leaving the image preview drops the full-image decode, bridge read-aloud saves a whole-sentence copy, and the memory-maintenance precheck no longer reads the whole character domain when there are no candidate cards.
+- **Remote plugin: drift recorded only.** The plugin's main branch moves from `848922d9` to `c9d74298` (15 commits, including DS-Bot v0.4.1 alignment, credential-refresh and identity-reset race fixes, the iOS archive crash, Windows credential-lock misdetection and offline reconnect recovery, third-party sign-in and QR polling after DSH Go pairing exit/reset, removal of the VS Code extension, and the `0.6.9` version bump); upstream still has not published `v0.6.9`, so the pin stays at `0.6.8` and the result-only patch and host plugin bundle are not rebuilt.
+- **Known gap.** The `dsBot/call` and `dsBot/feed` bridge (upstream #605) is still past the `v0.6.8` tag and the pin has not moved, so DS Bot over the relay remains unavailable; the local engine and other remote connections are unaffected.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Locally ran Flutter analyze, the affected functional tests, analysis plus full tests for both Dart packages, and the guide and localization checks; golden pixel comparisons differ under macOS rendering and are only compared on Linux CI as the repository requires. Device and emulator results are in this release's notes.
+
 ## 1.2.10-resultonly.1 · 2026-11-28
 
 ### 中文
