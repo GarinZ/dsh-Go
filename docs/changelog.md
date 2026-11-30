@@ -2,6 +2,23 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.12-resultonly.1 · 2026-11-30
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `0d72cb8b7`（`v1.4.1` 之后）以来的 22 个提交，到 `v1.5.0`（`f1e83213f`）：右侧栏「信息」按卡片重做，最上面是能看、能改的对话基本信息（标题、用时、步骤、改动文件、`tokens/秒`、上下文占用），模型、思考深度、权限和计划模式可直接改，详情页多一个「后台」页签，顶栏状态行写出仍在跑的后台任务数；工作区是 GitHub 仓库且当前分支有 PR 时，信息页显示 PR 编号、CI 通过项与评审结论，开着的 PR 可列出每项检查（最多 100 项）和能否合并，公开仓库不用登录、私有仓库可在这一行登录 GitHub；小屋里可以半屏或全屏看聊天记录，她不离场，完整模式下按聊天页样式显示 Markdown、图片和交互组件，并可按图片/文件、看屏吐槽筛选和搜索；App 外看屏吐槽在悬浮气泡里显示完整内容，点开就是她说这句话的那段对话；插件市场第一次进入先说明第三方插件风险；长按选中文字后可跨屏滚动、把手柄拖到屏幕边缘继续滚动；内存紧张时释放机器人头像静帧，离开图片预览释放整图解码，运行时零页不再占磁盘，朗读少一份整句拷贝。修复：排队消息「立即发送」等主机真正空闲再发；本机非安全模式新对话的权限默认值与「设回工作区权限」按钮；桌宠冷启动保留自定义大小和位置；看屏吐槽记在说话时的对话里，晚到的悬浮聊天历史不再冲掉刚发的话。
+- **Remote 插件：只记录漂移。** 插件主分支从 `c9d74298` 同步到 `201f1e6d`（17 个提交，比 `v0.6.8` tag 多 78 个），含 ACP 历史同步加速与分页、Host 凭据变更时的注册/吊销保护、按范围的 CodeX 项目管理、传输/中继修复、会话重开后补回合与滚动修复；上游仍未发布 `v0.6.9`（`packages/plugin/package.json` 还是开发版 `0.6.9`），所以 pin 保持 `v0.6.8`，result-only 补丁与宿主插件包不重做。
+- **已知功能缺口。** 与上一版相同：`dsBot/call`、`dsBot/feed` 的桥接（上游 #605）仍在 pin 之后，DS Bot 经中继的路径不可用；新版 Remote 插件的 ACP 历史加速、CodeX 项目管理等能力要等 `v0.6.9` 发版并前移 pin 后才进入 App。旧插件不影响本机引擎和其余远程连接。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** 本地跑了 Flutter analyze、受影响的功能测试、两个 Dart 包的分析与全量测试、指南与文案检查；golden 像素比对只在 Linux CI 上进行；模拟器上安装并启动，真机结果见本次 Release 说明。
+
+### English
+
+- **Upstream sync.** Merges 22 commits from upstream `main` since `0d72cb8b7` (after `v1.4.1`) to `v1.5.0` (`f1e83213f`): the side panel's Info is redone as cards, leading with the conversation basics you can see and change (title, time, steps, changed files, `tokens/sec`, context use), with model, thinking depth, permissions and plan mode editable in place, a Background tab in chat details, and a header status line counting the jobs still running; when the workspace is a GitHub repository and its branch has a PR, Info shows the PR number, how many checks passed and the review, an open PR lists each check (up to 100) and whether it can merge, public repositories need no sign-in and a private one can be signed in from that row; the companion room shows chat history half or full screen while she stays on stage, rendering Markdown, images and interactive components as in chats in full mode and filtering by images/files or screen comments, with search; whole screen comments appear in the floating bubble and open the conversation she said them in; the plugin market explains third-party plugin risks on first visit; long-press selection survives scrolling and keeps scrolling when a handle is dragged to the edge; under memory pressure the bots' still avatars are released, leaving an image preview drops its full decoded image, whole pages of zeros in the runtime no longer take disk blocks, and read-aloud makes one less copy of each sentence. Fixes: Send now on a queued message waits until the host is really idle; a local engine outside safe mode shows the right new-conversation permission defaults and the button back to the workspace's permissions; a custom pet size and position survive a cold start; screen comments are recorded in the conversation she said them in, and late-arriving floating-chat history no longer wipes what you just sent.
+- **Remote plugin: drift recorded only.** The plugin main branch moves from `c9d74298` to `201f1e6d` (17 commits, 78 past the `v0.6.8` tag), including faster ACP history sync with server pagination, Host enrollment/revocation guards across credential changes, scoped CodeX project management, transport/relay fixes, and turn backfill plus scroll fixes when a session reopens; upstream still has not published `v0.6.9` (`packages/plugin/package.json` stays the dev version `0.6.9`), so the pin stays at `v0.6.8` and the result-only patch and host plugin bundle are not rebuilt.
+- **Known gap.** As in the previous release: the `dsBot/call` and `dsBot/feed` bridge (upstream #605) is still past the pin, so DS Bot over the relay remains unavailable; the new Remote plugin's ACP history acceleration and CodeX project management only reach the app once `v0.6.9` is released and the pin moves. The old plugin leaves the local engine and other remote connections unaffected.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Locally ran Flutter analyze, the affected functional tests, analysis plus full tests for both Dart packages, and the guide and localization checks; golden pixel comparisons run on Linux CI only; the APK was installed and launched on an emulator, and device results are in this release's notes.
 ## 1.2.11-resultonly.1 · 2026-11-29
 
 ### 中文
