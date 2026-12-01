@@ -2,6 +2,24 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.13-resultonly.1 · 2026-12-01
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `f1e83213f`（`v1.5.0`）以来的 66 个提交（53 个非合并），到 `v1.6.0`（`c45015711`）：满月纪念小卡片（更新后弹一次，12 月 14 日后不再出现）；声音与触感重做，发送、回复完成、等你确认、提问、出错、开关、长按、删除各有自己的震动节奏和提示音，回复输出时有轻微纹理震动，Android 线性马达与 iPhone Taptic 都用上并跟随系统触摸反馈和静音设置，设置 → 界面 → 声音与触感 可分别关掉；默认启动画面换成约 4 秒的小鲸鱼动画，轻点随时跳过，开了「减少动画」只显示静止图标；可用 30 MB 以内的 MP4 当视频壁纸（鸿蒙暂不支持）并给自定义启动视频开声音，循环、默认静音、后台暂停，减少动效或轻量模式下只显示第一帧；Android 可从本地 `.tgz` 导入插件；侧栏 PR 行改为按分支提交认 PR、状态用小图标、检查默认只列没通过的；修复鸿蒙图像编解码库的构建配方，以及启动视频、启动音效与触感在各平台上的衔接问题。
+- **Remote 插件：只记录漂移。** 插件主分支从 `201f1e6d` 同步到 `9fc41b89`（33 个提交），含 Host 网关发现与 24 小时路由缓存、移动端从缓存网关恢复连接、QQ 网页登录的同设备支持、传输升级两阶段 drain 防脑裂、ACP 历史折叠与分页、Codex 完成后补回合、iOS 聊天滚动与灵动岛重试修复，以及清理冗余代码后抽出的 protocol/plugin/app-core 共享层和 musl 上改用 werift、glibc 保持原生 WebRTC 的隔离；上游仍未发布 `v0.6.9`（`packages/plugin/package.json` 还是开发版 `0.6.9`），所以 pin 保持 `v0.6.8`，result-only 补丁与宿主插件包不重做。
+- **已知功能缺口。** 与上一版相同：`dsBot/call`、`dsBot/feed` 的桥接（上游 #605）仍在 pin 之后，DS Bot 经中继的路径不可用；新版 Remote 插件的网关路由发现、ACP 历史加速等能力要等 `v0.6.9` 发版并前移 pin 后才进入 App。旧插件不影响本机引擎和其余远程连接；视频壁纸与启动视频在鸿蒙上不可用。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** 本地跑了 Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、受影响的功能测试（功能性用例全过，88 例 golden 像素比对因 macOS 渲染差异不符，按仓库约定只在 Linux CI 比对）、两个 Dart 包的分析与全量测试、`git diff --check`、指南与文案检查；golden 在 Linux CI 上重画；运行时由 Runtime workflow 重出；模拟器上安装并启动，真机结果见本次 Release 说明。
+
+### English
+
+- **Upstream sync.** Merges 66 commits (53 non-merge) from upstream `main` since `f1e83213f` (`v1.5.0`) to `v1.6.0` (`c45015711`): a one-month card shown once after updating (it no longer comes after December 14); sound and haptics redone, so sending, a finished reply, waiting for approval, a question, an error, switches, long presses and deletes each have their own rhythm and sound, replies get a light texture while they stream, Android linear motors and the iPhone's Taptic Engine are used and follow the system's touch feedback and silent settings, and each can be turned off in Settings → Interface → Sound and haptics; the default launch screen becomes a short whale animation of about 4 seconds, tap to skip, and with reduced motion it is just the still icon; an MP4 of up to 30 MB can be a video wallpaper (not yet on HarmonyOS) and a custom launch video can play its sound, looping, muted by default, paused in the background, with only its first frame under reduced motion or Lightweight mode; on Android a plugin can be imported from a local `.tgz`; the side panel's PR row now finds the pull request by branch commits, shows its states as small icons and lists only the failing checks by default; and the HarmonyOS image codec build recipe is fixed, along with launch-clip, launch-sound and haptics hand-offs across platforms.
+- **Remote plugin: drift recorded only.** The plugin main branch moves from `201f1e6d` to `9fc41b89` (33 commits), including Host gateway discovery with a 24-hour route cache, mobile recovery from a cached gateway, same-device QQ web sign-in, a two-phase drain on transport upgrade to prevent split-brain, folded ACP history with pagination, Codex turn backfill after completion, iOS chat scrolling and Dynamic Island retry fixes, a shared protocol/plugin/app-core layer extracted from a redundant-code cleanup, and native WebRTC kept in process on glibc while musl uses werift; upstream still has not published `v0.6.9` (`packages/plugin/package.json` stays the dev version `0.6.9`), so the pin stays at `v0.6.8` and the result-only patch and host plugin bundle are not rebuilt.
+- **Known gaps.** As in the previous release: the `dsBot/call` and `dsBot/feed` bridge (upstream #605) is still past the pin, so DS Bot over the relay remains unavailable; the new Remote plugin's gateway route discovery and ACP history acceleration only reach the app once `v0.6.9` is released and the pin moves. The old plugin leaves the local engine and other remote connections unaffected; video wallpapers and launch videos are not available on HarmonyOS.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Locally ran Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the affected functional tests (all functional cases pass; 88 golden pixel comparisons differ under macOS rendering and are only compared on Linux CI as the repository requires), analysis plus full tests for both Dart packages, `git diff --check`, and the guide and localization checks; goldens are re-rendered on Linux CI; the runtime is rebuilt by the Runtime workflow; the APK was installed and launched on an emulator, and device results are in this release's notes.
+
 ## 1.2.12-resultonly.1 · 2026-11-30
 
 ### 中文
