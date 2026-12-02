@@ -72,6 +72,7 @@ class _CloseAfterPage extends DshClient {
     int? beforeSeq,
     int? maxMessages,
     TurnWindow? turnWindow,
+    bool resultOnly = false,
   }) async {
     historyCalls++;
     final page = await super.history(
@@ -80,6 +81,7 @@ class _CloseAfterPage extends DshClient {
       beforeSeq: beforeSeq,
       maxMessages: maxMessages,
       turnWindow: turnWindow,
+      resultOnly: resultOnly,
     );
     // Retire the actual client between a successful page and the next read.
     await close();
