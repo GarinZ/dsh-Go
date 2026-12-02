@@ -2,6 +2,24 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.14-resultonly.1 · 2026-12-02
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `v1.6.0`（`c45015711`）以来的 74 个提交（70 个非合并），到 `v1.6.1`（`f990e0694`）：手机操控加入流式操作计划、按既有动作门禁执行的本地计划、把成功操作记录编译成带参数的脚本、每个受管技能可保留并重放脚本、任务耗时追踪与导出、按屏幕元素解析字面选择器、按观察到的界面变化结算动作；伙伴小屋会记住并主动提起你分享过的屏幕内容，屏幕吐槽按顺序进入她的会话；修复日程重复本地时间与未来日期时区规则、PR 显式 push URL、SSH AES-GCM 私钥、Gemini 工具思考签名、Coding Plan 端点系统指令、PRoot 链接在扫描不完整或直接启动后的保留、中文搜索补充匹配、酒馆书签与备份、横屏刘海留白、视频壁纸无缝循环；`v1.6.1` 修复启动动画播完后停在最后一帧、要点一下才进入。
+- **Remote 插件：pin 前移到 `v0.6.9`。** 上游发布 `v0.6.9`（`f453609f`），插件主分支从 `9fc41b89` 同步到 `f9fdd3f9`（158 个文件，+11393/−3736），含会话列表缓存与上游失败提示、ACP 会话进入 Remote Agent 工具与网关修复、worktree 路由校验、注意力收件箱去重、主题与排版统一、Android Markdown 链接图标对齐，以及移除旧的 file viewer 集成；`dsBot/call`、`dsBot/feed` 桥接（上游 #605）已进入这个 pin。result-only 补丁已按 v0.6.9 结构重新移植，宿主插件包重新构建。
+- **已知功能缺口。** 视频壁纸与启动视频在鸿蒙上仍不可用；手机操控的脚本重放与任务耗时导出在鸿蒙上尚未验证。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、受影响的功能测试、两个 Dart 包的分析与全量测试、`git diff --check`、指南与文案检查；golden 在 Linux CI 比对；runtime 由 Runtime workflow 重出；模拟器上安装并启动，真机结果见本次 Release 说明。
+
+### English
+
+- **Upstream sync.** Merges 74 commits (70 non-merge) from upstream `main` since `v1.6.0` (`c45015711`) to `v1.6.1` (`f990e0694`): phone control gains streaming operator plans, typed local plans executed through the existing action gates, successful phone records compiled into parameterized scripts, a script kept with each managed skill and replayed, task timing traces and exported summaries, literal selectors resolved from screen elements, and actions settled on observed screen changes; the companion room remembers and brings up what you shared, and turns what she says about the screen into shared memories in order; fixes cover schedule times that repeat locally and timezone rules for future dates, explicit PR push URLs, AES-GCM OpenSSH keys, Gemini tool thought signatures, system instructions on Coding Plan endpoints, PRoot links after an incomplete scan or a direct launch, supplementary Han search matches, tavern bookmarks and backups, landscape cutouts, and a seamless video wallpaper loop; `v1.6.1` makes the launch animation leave on its own again instead of waiting for a tap.
+- **Remote plugin: pin moves to `v0.6.9`.** Upstream released `v0.6.9` (`f453609f`), and the plugin main branch moves from `9fc41b89` to `f9fdd3f9` (158 files, +11393/−3736), including a session-list cache with upstream-failure guidance, ACP sessions in Remote Agent tools with gateway fixes, worktree route guards, attention-inbox dedupe, unified themes and typography, aligned Android Markdown link icons, and the removal of the old file viewer integration; the `dsBot/call` and `dsBot/feed` bridge (upstream #605) is now inside this pin. The result-only patch was ported to the v0.6.9 structure and the host plugin bundle rebuilt.
+- **Known gaps.** Video wallpapers and launch videos are still unavailable on HarmonyOS; phone-script replay and task-timing export are not yet verified on HarmonyOS.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the affected functional tests, analysis plus full tests for both Dart packages, `git diff --check`, and the guide and localization checks; goldens are compared on Linux CI; the runtime is rebuilt by the Runtime workflow; the APK was installed and launched on an emulator, and device results are in this release's notes.
+
 ## 1.2.13-resultonly.1 · 2026-12-01
 
 ### 中文
