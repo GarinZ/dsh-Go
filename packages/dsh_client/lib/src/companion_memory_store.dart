@@ -840,6 +840,44 @@ class CompanionMemoryStore {
   List<MemoryRow> messages({String? sessionId, bool forModel = false, int? limit}) =>
       _readMemoryMessages(sessionId: sessionId, forModel: forModel, limit: limit);
 
+  /// The unbound screen segment immediately before this first Host input.
+  /// Find its conversation boundary before filtering time: old/future screen
+  /// lines are skipped, but an ordinary message still ends the segment.
+  List<MemoryRow> unboundScreenMessagesBefore({
+    required String sessionId,
+    required String? characterId,
+    required int beforeSeq,
+    required int saidAtUtc,
+  }) {
+    _checkMemoryCharacter(characterId);
+    if (characterId == null) return const [];
+    final cutoff = archive['history_after_seq']! as int;
+    final boundary = _db.select(
+      '''
+      SELECT m.first_seq FROM memory_messages m JOIN memory_events e ON e.seq=m.event_seq
+      WHERE m.session_id=? AND m.character_id=? AND m.scope='real'
+        AND m.first_seq>? AND m.first_seq<?
+        AND (m.role!='assistant' OR substr(m.id,1,8)!='screen::')
+      ORDER BY m.first_seq DESC LIMIT 1
+    ''',
+      [sessionId, characterId, cutoff, beforeSeq],
+    );
+    final after = boundary.isEmpty ? cutoff : boundary.single['first_seq'] as int;
+    final rows = _db.select(
+      '''
+      SELECT m.*,e.state AS extraction_state,e.reason AS extraction_reason,e.format_failures
+      FROM memory_messages m JOIN memory_events e ON e.seq=m.event_seq
+      WHERE m.session_id=? AND m.character_id=? AND m.scope='real'
+        AND m.first_seq>? AND m.first_seq<?
+        AND m.role='assistant' AND substr(m.id,1,8)='screen::'
+        AND m.said_at_utc>=? AND m.said_at_utc<=?
+      ORDER BY m.said_at_utc DESC,m.first_seq DESC LIMIT 8
+    ''',
+      [sessionId, characterId, after, beforeSeq, saidAtUtc - const Duration(minutes: 30).inMilliseconds, saidAtUtc],
+    );
+    return [for (final row in rows.reversed) Map<String, Object?>.from(row)];
+  }
+
   /// Saved screen speech for the room log, including old phone conversations
   /// bound to this host session. Only unbound speech uses the current phone and
   /// room cutoff; display history is independent of the model-history cutoff.
@@ -3350,6 +3388,18 @@ class CompanionMemoryStore {
     return null;
   });
 
+  /// Only the selected card and source clocks for an already-current followup.
+  ({String text, List<MemoryRow> sources}) followupMaterial(MemoryRow captured) => (
+    text: _db.select('SELECT text FROM memory_cards WHERE id=?', [captured['card_id']]).single['text'] as String,
+    sources: [
+      for (final row in _db.select(
+        'SELECT id,source_rev,said_at_utc,offset_minutes FROM memory_messages WHERE id IN (?,?)',
+        [captured['message_id'], captured['support_message_id']],
+      ))
+        Map<String, Object?>.from(row),
+    ],
+  );
+
   /// Currentness protects an existing display as well as a pending ticket.
   /// Asked may remain visible for its original eight seconds; only pending
   /// can reserve, so this is never permission to show the question twice.
@@ -3583,7 +3633,16 @@ class CompanionMemoryStore {
     required bool currentValueChange,
     required bool realityKnown,
   }) {
-    memory.validateWrite();
+    // Local model keywords are carried unchanged by the text editor. The
+    // legacy DTO's keyword bounds do not describe these stored search terms.
+    CompanionMemory(
+      id: memory.id,
+      text: memory.text,
+      kind: memory.kind,
+      pinned: memory.pinned,
+      source: memory.source,
+      expiresAt: memory.expiresAt,
+    ).validateWrite();
     return _transaction(() {
       final id = memory.id.toLowerCase();
       final rows = _db.select('SELECT * FROM memory_cards WHERE id = ?', [id]);

@@ -14,6 +14,9 @@ class PhoneTrace(
     private val completed: (Map<String, Any?>) -> Unit,
     private val process: String = UUID.randomUUID().toString(),
 ) {
+    /** The same incarnation prefixes every trace_id, including records retained after a restart. */
+    val processId: String get() = process
+
     private class Task(val traceId: String, var taskId: Long?, val session: String?, val run: String?, var start: Long,
                        val waits: WaitState = WaitState()) {
         val calls = mutableListOf<Map<String, Any?>>()
@@ -63,7 +66,7 @@ class PhoneTrace(
         } finally {
             val now = clock()
             val after = tasks?.snapshot()
-            val steps = if (tool == "run") readSteps(output?.nativePlanResult) else emptyList()
+            val steps = readSteps(output?.nativePlanResult)
             val snapshot = synchronized(lock) {
                 val endedAt = maxOf(now, invocation.drainedAt ?: now)
                 // A refusal before begin() has no admitted native owner.
@@ -294,6 +297,8 @@ class PhoneTrace(
             result?.steps?.take(MAX_STEPS_PER_TASK + 1)?.map { step -> linkedMapOf(
                 "index" to (step.step - 1), "resolve_ms" to step.resolveMs,
                 "act_ms" to step.actMs, "wait_ms" to step.waitMs, "waited_for" to step.waitedFor.wire,
+                "completed" to step.completed, "wait_event_count" to step.waitEventCount,
+                "tree_node_visits" to step.treeNodeVisits,
             ) } ?: emptyList()
 
         private fun overlap(waits: List<Wait>, start: Long, end: Long): Long {
