@@ -2,6 +2,32 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.15-resultonly.1 · 2026-12-03
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `3b6d89208`（1.2.14 的合并终点）以来的 139 个提交（137 个非合并），到 `bb583c34a`（747 个文件，+65374/−12751）：
+  - **手机操控。** 新增可选的快速通道（fast lane）及配套的屏幕增量与稳定元素 id、可点击的 OCR 文字区域、按应用记住弹窗关闭控件与已验证页面特征、一次确认计划会打开的应用、每个不可逆动作前校验任务截止时间、后台动作按运行时等待器结算、计划收集到停止文本、技能回放脚本的查看/编辑与最后一步修复；trace 收据覆盖直发调度与快速通道步骤。
+  - **界面。** 消缝高频动效、统一按压手感、软羽化与主题穿透；动态壁纸预览与起播更快，自定义主题与预设打磨；对话流内联预览读图结果，折叠工具组与回合摘要右侧显示微缩图条；精简中英文核心文案，活动胶囊新增 Tips 轮播；声音、ZIP、网页、SVG 与视频改用真实预览播放器；键盘收起后多行长草稿保持上方全宽两排布局。
+  - **伙伴与语音。** 菜单绑定、语音源切换与页面切换时保持她的角色和声音；停止手机任务时停止语音；提醒沿用选定时间；重开房间与引擎重启后保留各自的手机记忆。
+  - **修复。** 日程重复本地时间取较早一次、跨夏令时的日期标签与日历比较、聊天草稿恢复、备份/酒馆/SSH/分享/媒体写入的失败处理、模型目录错误定位到提供方、语音账号提示简化等。
+- **Remote 插件：只记录漂移。** 插件 `main` 从 `f9fdd3f9` 同步到 `e81735f6`（6 个提交），含按 Turn Diff 视图、代码行级批注与审查草稿，近黑深色画布与单调亮度阶梯，全屏图片双指缩放/平移与长按保存，ColorOS 内置 JetBrains Mono，以及 Android 长文本删除闪回和健康/在线语义绿的修复。上游仍未发布新版本（`packages/plugin/package.json` 仍为 `0.6.9`），所以 App 的 pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做；这些新能力要等上游发版并前移 pin 后才进入 App。
+- **已知功能缺口。** 视频壁纸与启动视频在鸿蒙上仍不可用；手机操控的脚本重放与任务耗时导出在鸿蒙上尚未验证；本轮 Remote 插件的新功能尚未随 App 发布。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、受影响的功能测试、两个 Dart 包全量测试、指南与文案检查；golden 由 Linux workflow 重画并在 CI 比对；`git diff --check` 仅剩上游继承的 CRLF/补丁文件空白告警；runtime 由 Runtime workflow 重出；APK 在模拟器安装并启动，真机结果见本次 Release 说明。
+
+### English
+
+- **Upstream sync.** Merges 139 commits (137 non-merge) from upstream `main` since `3b6d89208` (the endpoint of 1.2.14) to `bb583c34a` (747 files, +65374/−12751):
+  - **Phone control.** An opt-in fast lane with screen deltas and stable element ids, tappable OCR text regions, per-app memory of pop-up close controls and verified page features, one confirmation for the apps a plan will open, the task deadline enforced before every irreversible action, background actions settled through the runtime waiter, run plans collecting until a stop text, viewing/editing and last-step repair for a skill's replay script, and trace receipts covering direct dispatch and fast-lane steps.
+  - **UI.** Seamless high-frequency animations, consistent press feedback, soft feathering and theme penetration; faster dynamic-wallpaper preview and start, refined custom themes and presets; inline image previews in the chat stream, with thumbnails beside folded tool groups and turn summaries; trimmed core Chinese/English copy and a practical-tips carousel for the activity capsule; real preview players for sound, ZIPs, web pages, SVG and video; a multi-line long draft keeps its full-width two-row layout above the keyboard after it closes.
+  - **Companion and voice.** Keeps her role and voice across menu binding, voice-source changes and page changes; stops her voice on a Full phone stop; keeps a reminder's chosen time; keeps each room's phone memory across reopening and engine restarts.
+  - **Fixes.** The earlier occurrence of schedule times that repeat locally, date labels and calendar comparisons across daylight saving, chat draft recovery, failure handling for backups, tavern, SSH, sharing and media writes, model catalog errors attributed to their provider, a simpler voice-account prompt, and more.
+- **Remote plugin: drift only.** The plugin `main` moves from `f9fdd3f9` to `e81735f6` (6 commits), including the per-turn diff view with line-level code annotations and review drafts, a near-black dark canvas with a monotonic brightness ladder, pinch-to-zoom/pan and long-press save for fullscreen images, built-in JetBrains Mono for ColorOS, and fixes for the Android long-text delete flashback and the health/online semantic green. Upstream has not cut a new version (`packages/plugin/package.json` is still `0.6.9`), so the App pin stays at `v0.6.9` (`f453609f`) and the result-only patch and host plugin bundle are not rebuilt; the new plugin work reaches the App only after upstream releases and the pin moves.
+- **Known gaps.** Video wallpapers and launch videos are still unavailable on HarmonyOS; phone-script replay and task-timing export are not yet verified on HarmonyOS; this round's new Remote plugin features do not ship with the App yet.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the affected functional tests, full tests for both Dart packages, and the guide and localization checks; goldens are re-rendered by the Linux workflow and compared in CI; `git diff --check` leaves only upstream-inherited CRLF/patch whitespace; the runtime is rebuilt by the Runtime workflow; the APK was installed and launched on an emulator, with device results in this release's notes.
+
 ## 1.2.14-resultonly.1 · 2026-12-02
 
 ### 中文
