@@ -225,10 +225,17 @@ class CompanionAgentResident {
 
   /// The floating chat reads the same role/cutoff-filtered transcript, her
   /// screen lines included. It keeps no second message list or cold replay queue.
+  /// Her latest eight screen lines, as in her replies: a busy watch doesn't push
+  /// the conversation out of the box.
   List<MemoryRow> get recentMessages {
     final owner = memory;
     if (owner == null) return const [];
-    return owner.store.modelMessages(sessionId: owner.store.lightSessionId, characterId: characterId, limit: 40);
+    return owner.store.modelMessages(
+      sessionId: owner.store.lightSessionId,
+      characterId: characterId,
+      limit: 40,
+      screenLimit: 8,
+    );
   }
 
   Future<CompanionMemoryOwner> openMemory() =>
@@ -384,6 +391,7 @@ class _CompanionAgentVisit {
       (residentUi != null || (window?.attached == true && window!.ui.mounted));
 
   DateTime? lastUserInteractionAt;
+  int? lastUserInteractionElapsedMs;
 
   CompanionPendingRawErase? get pendingRawErase =>
       active ? memory?.pendingRawErase(this, characterId: characterId) : null;
@@ -694,6 +702,7 @@ class _CompanionAgentVisit {
     final noticeReply = notices?.replyContext(raw, retrySource: retrySource?['id'] as String?);
     notices?.invalidate(keepReply: true);
     lastUserInteractionAt = DateTime.now();
+    lastUserInteractionElapsedMs = agent.screenElapsedMs;
     acted();
     memory?.cancelWork();
     final previous = retrySource;
@@ -784,7 +793,9 @@ class _CompanionAgentVisit {
             );
       recordInteraction('chat', source: source);
       onCommitted?.call(source);
-      if (farewell.hasMatch(raw.trim())) followupRetired = true;
+      // A resident can keep this Visit overnight. New committed words replace
+      // its farewell state; a failed source never reaches this point.
+      followupRetired = farewell.hasMatch(raw.trim());
       if (originCurrent()) origin.committed(raw);
       final now = sourceClock == null
           ? DateTime.now()
@@ -1135,7 +1146,7 @@ class _CompanionAgentVisit {
 
   /// Keep her spoken line on the phone for the floating chat and repeat
   /// suppression. Full mode also appends the same id to its host conversation;
-  /// a disconnected or older host loses that delivery, without replay.
+  /// a later full send retries missing bound lines with the same id.
   /// [place] is where she was before presentation began.
   void rememberScreenLine(
     String line, {
@@ -1144,7 +1155,7 @@ class _CompanionAgentVisit {
     String? app,
     String? scene,
   }) {
-    final said = companionWithoutMarks(line);
+    final said = _screenLineWords(line);
     final owner = memory;
     if (owner != null && said.isNotEmpty) {
       final now = clock();
@@ -1177,6 +1188,7 @@ class _CompanionAgentVisit {
                   boundHost != host ||
                   !identical(boundClient, client) ||
                   screenLinePlace.host != hostSession) {
+                debugPrint('Companion screen line $id deferred: session changed');
                 return;
               }
               await client.appendCompanionScreenLine(
@@ -1187,8 +1199,12 @@ class _CompanionAgentVisit {
                 source: source,
               );
             })
-            .catchError((Object _) {});
+            .catchError((Object error) {
+              debugPrint('Companion screen line $id was not delivered to $hostSession: $error');
+            });
         unawaited(screenLineTail);
+      } else if (!light) {
+        debugPrint('Companion screen line $id kept on phone: ${hostSession == null ? 'no bound session' : 'host unavailable'}');
       }
       owner.changed();
       queueExtraction();
@@ -1291,6 +1307,7 @@ class _CompanionAgentVisit {
   void event(String type) {
     if (const {'pet', 'snack', 'play'}.contains(type)) {
       lastUserInteractionAt = DateTime.now();
+      lastUserInteractionElapsedMs = agent.screenElapsedMs;
       recordInteraction(type);
     }
     final owner = keeper;
