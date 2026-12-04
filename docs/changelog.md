@@ -2,6 +2,36 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.16-resultonly.1 · 2026-12-04
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `bb583c34a`（1.2.15 的合并终点）以来的 89 个提交（87 个非合并），到 `64f295f70`（343 个文件，+27156/−2199）：
+  - **手机操控。** 流式计划能恢复含未知字段或越界等待的步骤，按目标完整覆盖才按序号点选，未结算的步骤继续等待；坐标点击按目标身份匹配，小范围界面变化时复用截图，快速通道省去默认屏幕参数，后台点击只按目标校验、跨无关文字更新仍有效；搜索提交不再二次确认，既有文本提交的确认文案随界面语言，坐标点击与聚焦复用应用授权、一次截图点击只问一次，确认卡等待延长到两分钟，任务授权在空闲三十分钟内保持；OCR 密钥区域改打码、不再丢弃整张图，点击前复查敏感字段；屏幕行按层级缩进，编号 OCR 文字进入屏幕身份，代理对裁剪不拆字；无可截图时仍可用可读屏幕，不可读系统窗口标记为不完整；动作收据在解析失败、效果校验异常与越界手势后保留，原生交接保留超时诊断，无可用模型时保留启动插话，桥接配置与本次启动绑定。
+  - **技能。** 补齐「最近五次可评价使用里有三次不灵会自动停用」的说明；草稿跳过分别在原生与引擎侧记录原因并标注阶段；训练文本受长度限制，参数标签不吸收被裁剪的输入回显，保留声明的应用包名，修复区域限定在声明范围，存储前校验渲染后的文档；重放等待任务真正到达的状态与已认领的运行，恢复保留技能时保留新批准的技能，坏技能事件不再影响页面；用户插话不再计为技能失败，旧评分窗口在评分规则变更后重开。
+  - **伙伴。** 记住一段屏幕吐槽开始时的对话并带回相关故事，先说完俏皮话再进入会话，按标点精确遗忘，锁屏时保持安静，到点结束聊天里的「先别吵」；睡着时保留更多记忆并暂停看屏，采样遵守冷却，台词按经过时间而不是墙钟节奏；长记忆编辑不再截断，屏幕行去掉 NUL，等待中的录音请求只发一次；打磨看屏控制，并可从房间打开她的聊天和选择模型。
+  - **触感与声音。** 声音走媒体音量，线性马达点击重新调校；迟到的停止仍会丢弃排队节拍，迟到的开始仍算在播放，Android 8 与勿扰模式下音量键不再打断。
+  - **鸿蒙与运行时。** 鸿蒙 TinyEMU 的 DNS 转发改用默认网络；运行时基座被替换时重置技能日志。
+  - **基准与测试。** 基准按每次 Core 调用统计截屏次数，计时不完整时保留报告，取消运行时保留已完成回复；补齐技能、坐标、OCR、后台点击、伙伴与运行时的回归测试。
+- **Remote 插件：只记录漂移。** 插件 `main` 从 `e81735f6` 同步到 `e5029364`（16 个提交），含工作区文本预览的行分页、ACP 空闲会话淘汰与恢复、移除 `workspaceList` 的 `process.cwd()` 兜底并拦截危险工作区路径、补全安装器 profile 与注册、合并 Stone/Graphite 中性色板到 Paper、原生 WebRTC 改为独立子进程以避免插件热更新崩溃、长文本删除时输入框抖动修复、重新配对不再丢弃新令牌、Codex 目标状态与权限回读。上游仍未发布新版本（`packages/plugin/package.json` 仍为 `0.6.9`），所以 App 的 pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做。
+- **已知功能缺口。** 视频壁纸与启动视频在鸿蒙上仍不可用；手机操控的脚本重放与任务耗时导出在鸿蒙上尚未验证；本轮仓库与密钥目录都没有 companion pack，APK 以 `--no-companion` 构建，伙伴语音素材需放回后再构建；本轮 Remote 插件的新功能尚未随 App 发布。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、非 golden 的 Flutter 全量测试（golden 由 Linux CI 比对）、两个 Dart 包全量测试、指南与文案检查；`git diff --check` 仅剩上游继承的空白告警；runtime 由 Runtime workflow 重出；APK 在模拟器安装并启动，真机结果见本次 Release 说明。
+
+### English
+
+- **Upstream sync.** Merges 89 commits (87 non-merge) from upstream `main` since `bb583c34a` (the endpoint of 1.2.15) to `64f295f70` (343 files, +27156/−2199):
+  - **Phone control.** Streaming plans recover unknown fields and out-of-range waits, pick by index only when the target is fully covered, and keep waiting on unsettled steps; coordinate taps match targets by identity, reuse screenshots across small window changes, omit the default screen argument on the fast lane, and check background taps against the target only while surviving unrelated text updates; search submit no longer asks first, the existing-text submit confirmation follows the UI language, coordinate taps and focus reuse an app's approval with one question per screenshot tap, confirmation cards wait up to two minutes, and task approvals last thirty idle minutes; OCR secret regions are masked instead of dropping the whole image, and sensitive fields are rechecked before tapping; screen rows indent by level, numbered OCR text joins screen identity, and surrogates are not split when clipping; readable screens stay usable without screenshots and unreadable system windows are marked incomplete; action receipts survive post-screen parse failures, effect-check errors and out-of-bounds gestures, native handoffs keep the timeout diagnostic, startup interjections survive with no model, and bridge configuration is tied to its launch.
+  - **Skills.** Documents the rule that three misses in the latest five scored uses suspend a skill; skipped drafts record native and engine-side reasons with the phase; compiled training text stays within its limit, learned parameter labels stop absorbing clipped input echoes, declared app package names are kept, repair regions stay inside the declared scope, and rendered skill documents are validated before storage; replays wait for what the task actually reached and for claimed runs, restoring kept skills keeps newly approved ones, and bad skill events no longer break the page; user interventions no longer count as skill failures, and old score windows restart after the scoring change.
+  - **Companion.** Remembers the talk a screen remark starts and brings back related stories, speaks the quip before entering the chat, forgets precisely across punctuation, stays quiet while locked, and ends a chat-set 先别吵 on time; keeps more memories and rests screen watching while asleep, samples respect their cooldown, and lines are paced on elapsed time instead of the wall clock; long memory text is not cut when editing, screen lines drop NUL, and a waiting recording request is made once; polishes the screen-watching controls and opens her chat over the room with a model picker.
+  - **Feel and sound.** Sounds play at the media volume, clicks are tuned for linear motors; a late stop still drops queued beats, a late start still counts as playing, and the volume keys no longer interfere on Android 8 or in Do Not Disturb.
+  - **HarmonyOS and runtime.** TinyEMU DNS forwarding on HarmonyOS uses the default network; the skill journal resets when the runtime base is replaced.
+  - **Benchmarks and tests.** Benchmarks count screen captures per Core call, keep reports when timing is incomplete, and keep completed replies when a run is cancelled; added regression coverage for skills, coordinates, OCR, background taps, companion and runtime.
+- **Remote plugin: drift only.** The plugin `main` moves from `e81735f6` to `e5029364` (16 commits), including workspace text preview line pagination, ACP idle-session eviction and recovery, removal of the `workspaceList` `process.cwd()` fallback with a dangerous workspace-path guard, complete installer profile setup and registration, Stone/Graphite neutral palettes merged into Paper, native WebRTC in a separate child process to avoid plugin hot-reload crashes, the long-text delete composer shake fix, pairing no longer dropping a new token, and Codex goal status and permission readback. Upstream still has not cut a release (`packages/plugin/package.json` is still `0.6.9`), so the App pin stays at `v0.6.9` (`f453609f`) and the result-only patch and host plugin bundle are not rebuilt.
+- **Known gaps.** Video wallpapers and launch videos are still unavailable on HarmonyOS; phone-script replay and task-timing export are not yet verified on HarmonyOS; neither the repository nor the key directory has the companion pack this round, so the APK is built with `--no-companion` and the companion voice assets must be restored before a build with her; this round's new Remote plugin features do not ship with the App yet.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the non-golden Flutter suite (goldens are compared by Linux CI), full tests for both Dart packages, and the guide and localization checks; `git diff --check` leaves only upstream-inherited whitespace; the runtime is rebuilt by the Runtime workflow; the APK was installed and launched on an emulator, with device results in this release's notes.
+
 ## 1.2.15-resultonly.1 · 2026-12-03
 
 ### 中文
