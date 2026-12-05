@@ -571,7 +571,7 @@ void main() {
     });
   }
 
-  test('a shown screen line is recorded before voice preparation settles', () async {
+  Future<void> shownWhileVoiceWaits({bool checkScreenPace = false, bool preview = false}) async {
     SharedPreferences.setMockInitialValues({});
     final root = await Directory.systemTemp.createTemp('screen-display-receipt-');
     final database = sqlite3.openInMemory();
@@ -583,8 +583,19 @@ void main() {
     );
     final preparing = Completer<void>();
     final ready = Completer<bool>();
+    final fetching = Completer<void>();
+    final audio = Completer<http.Response>();
+    final settings = CompanionVoiceSettings(on: true,
+        source: preview ? CompanionVoiceSource.openai : CompanionVoiceSource.system);
     final displayed = <String>[];
+    final bubbleIds = <String>[];
     final spoken = <String>[];
+    final spokenCalls = <MethodCall>[];
+    var screenEnabled = false;
+    var screenResident = false;
+    var lineVisible = false;
+    var captures = 0;
+    final captured = Completer<void>();
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     const overlayChannel = MethodChannel('dsh/pet_overlay');
     const voiceChannel = MethodChannel('dsh/companion_voice');
@@ -595,7 +606,11 @@ void main() {
     messenger.setMockMethodCallHandler(overlayChannel, (call) async {
       if (call.method == 'companionLine') {
         displayed.add((call.arguments! as Map)['text']! as String);
+        bubbleIds.add((call.arguments! as Map)['id']! as String);
         return true;
+      }
+      if (call.method == 'status') {
+        return {'showing': true, 'interactive': true, 'companionLineVisible': lineVisible};
       }
       return null;
     });
@@ -604,12 +619,28 @@ void main() {
         if (!preparing.isCompleted) preparing.complete();
         return ready.future;
       }
-      if (call.method == 'speak') spoken.add((call.arguments! as Map)['text']! as String);
+      if (call.method == 'speak') {
+        spoken.add((call.arguments! as Map)['text']! as String);
+        spokenCalls.add(call);
+      }
       return true;
     });
     messenger.setMockMethodCallHandler(phoneChannel, (call) async {
-      if (call.method == 'companionScreenState' && (call.arguments as Map?)?['op'] == 'cost') return null;
-      return {'enabled': false, 'resident_active': true};
+      final args = call.arguments as Map?;
+      if (call.method == 'companionScreenState') {
+        if (args?['op'] == 'cost') return null;
+        if (args?['op'] == 'resident') screenResident = args?['active'] == true;
+        if (args?['op'] == 'configure' && args?['enabled'] is bool) screenEnabled = args!['enabled'] as bool;
+        return {'enabled': screenEnabled, 'resident_active': screenResident,
+          'frequency': 'live', 'vision_enabled': false, 'generation': 1};
+      }
+      if (call.method == 'companionScreenSample') {
+        if (args?['probe'] == true) return {'status': 'active', 'package_name': 'test.reader'};
+        captures++;
+        if (!captured.isCompleted) captured.complete();
+        return {'status': 'unchanged'};
+      }
+      return null;
     });
     messenger.setMockMethodCallHandler(screenEvents, (_) async => null);
     messenger.setMockMethodCallHandler(widgetChannel, (_) async => true);
@@ -620,7 +651,13 @@ void main() {
     });
     messenger.setMockMethodCallHandler(CompanionResidency.channel, (_) async => {'enabled': false, 'epoch': 0});
     final voice = CompanionVoice(voiceChannel);
-    final speaker = CompanionSpeaker(voice, () => MockClient((_) async => _reply()), () async => root);
+    final speaker = CompanionSpeaker(voice, () => MockClient((request) async {
+      if ((jsonDecode(request.body) as Map)['input'] == _line) {
+        fetching.complete();
+        return audio.future;
+      }
+      return http.Response.bytes([0x49, 0x44, 0x33, 0x03, 0], 200);
+    }), () async => root);
     final background = CompanionLightMemoryTransport(apiKey: () => '');
     final provider = Provider<({CompanionAgent agent, CompanionAlwaysOnOwner owner})>((ref) {
       final agent = CompanionAgent(
@@ -642,9 +679,7 @@ void main() {
         companionFloatStoreProvider.overrideWithValue(() async => _Pack(root)),
         companionMemoryOwnerProvider(root.absolute.path).overrideWith((ref) => memory),
         companionSpeakerProvider.overrideWithValue(speaker),
-        companionEffectiveVoiceProvider.overrideWithValue(
-          const CompanionVoiceSettings(on: true, source: CompanionVoiceSource.system),
-        ),
+        companionEffectiveVoiceProvider.overrideWithValue(settings),
         petOverlayProvider.overrideWith(_ShownOverlay.new),
         companionInitiativeClockProvider.overrideWithValue(
           () => CompanionInitiativeClock(wallMs: now, monoMs: now - _at, offsetMinutes: 480),
@@ -677,17 +712,65 @@ void main() {
       expect(rows, hasLength(1), reason: 'a real window acknowledgement must not wait for optional TTS preparation');
       expect(rows.single['text'], _line);
       expect(rows.single['said_at_utc'], _at);
+      expect(bubbleIds.single, startsWith('screen:'), reason: 'a screen aside uses the native screen reading time');
+      expect(bubbleIds.single, isNot(rows.single['id']), reason: 'a transient bubble has its own identity');
 
-      // Retire the old visit across midnight while the voice is still warming.
-      now += 3000;
-      resident.owner.synchronize(const CompanionAlwaysOnStatus(epoch: 2));
-      ready.complete(true);
-      expect(await observation, isTrue);
-      await Future<void>.delayed(Duration.zero);
-      expect(spoken, isEmpty, reason: 'the existing voice generation still cancels late speech');
+      if (preview) {
+        expect(await observation, isTrue);
+        await fetching.future.timeout(const Duration(seconds: 5));
+        await resident.owner.screen.configure(enabled: true);
+        await Future<void>.delayed(const Duration(seconds: 3));
+        expect(captures, 0, reason: 'the pending sentence still owns its voice slot');
+        expect(await speaker.preview(settings, '试听。'), isNull);
+        await captured.future.timeout(const Duration(seconds: 5), onTimeout: () {});
+        expect(captures, greaterThan(0), reason: 'preview stopped the sentence before native playback could report it');
+        expect(spoken, isEmpty);
+      } else if (checkScreenPace) {
+        expect(await observation, isTrue);
+        await resident.owner.screen.configure(enabled: true);
+        expect(resident.owner.screen.state.value, containsPair('resident_active', true));
+        // The bubble is absent in the first two controls, so native visibility
+        // alone cannot hide an untracked voice warm-up or accepted speech.
+        await Future<void>.delayed(const Duration(seconds: 3));
+        await pumpEventQueue();
+        expect(captures, 0, reason: 'preparing a real voice is still presenting this line');
+        ready.complete(true);
+        await pumpEventQueue();
+        expect(spoken, [_line]);
+        await Future<void>.delayed(const Duration(seconds: 3));
+        await pumpEventQueue();
+        expect(captures, 0, reason: 'accepted speech blocks another screen capture');
+        // The bubble is still up when the voice finishes: no gap for a capture.
+        lineVisible = true;
+        await messenger.handlePlatformMessage(
+          voiceChannel.name,
+          voiceChannel.codec.encodeMethodCall(MethodCall('event', {
+            'type': 'done', 'id': (spokenCalls.single.arguments as Map)['id'],
+          })),
+          (_) {},
+        );
+        await pumpEventQueue();
+        await Future<void>.delayed(const Duration(seconds: 3));
+        await pumpEventQueue();
+        expect(captures, 0, reason: 'a remaining native bubble blocks capture after voice completion');
+        lineVisible = false;
+        await captured.future.timeout(const Duration(seconds: 5));
+        await pumpEventQueue();
+        expect(captures, greaterThan(0), reason: 'finishing both presentation surfaces resumes observing');
+        expect(displayed, [_line]);
+      } else {
+        // Retire the old visit across midnight while the voice is still warming.
+        now += 3000;
+        resident.owner.synchronize(const CompanionAlwaysOnStatus(epoch: 2));
+        ready.complete(true);
+        expect(await observation, isTrue);
+        await Future<void>.delayed(Duration.zero);
+        expect(spoken, isEmpty, reason: 'the existing voice generation still cancels late speech');
+      }
       expect(memory.store.messages().where((row) => (row['id']! as String).startsWith('screen:')), hasLength(1));
     } finally {
       if (!ready.isCompleted) ready.complete(false);
+      if (!audio.isCompleted) audio.complete(http.Response('closed', 503));
       if (observation != null) await observation;
       keep.close();
       container.dispose();
@@ -707,7 +790,14 @@ void main() {
         messenger.setMockMethodCallHandler(channel, null);
       }
     }
-  });
+  }
+
+  test('a shown screen line is recorded before voice preparation settles', () => shownWhileVoiceWaits());
+  test('screen observing waits for voice warm-up, speech and the actual remaining bubble',
+    () => shownWhileVoiceWaits(checkScreenPace: true));
+
+  test('a same-voice preview releases screen capture while the old sentence is still fetching',
+    () => shownWhileVoiceWaits(preview: true));
 
   test('an older screen voice preparation cannot replace a newer accepted line', () async {
     await HttpOverrides.runZoned(() async {
@@ -745,6 +835,7 @@ void main() {
       const key = 'sk-screen-voice-order-fixture';
       const wait = Duration(seconds: 3);
       final displayed = <String>[];
+      final bubbleIds = <String>[];
       final nativeCalls = <MethodCall>[];
       final acceptedVoice = Completer<MethodCall>();
       final synthesized = <http.Request>[];
@@ -758,6 +849,7 @@ void main() {
       messenger.setMockMethodCallHandler(overlayChannel, (call) async {
         if (call.method == 'companionLine') {
           displayed.add((call.arguments! as Map)['text']! as String);
+          bubbleIds.add((call.arguments! as Map)['id']! as String);
           return true;
         }
         return null;
@@ -888,6 +980,8 @@ void main() {
         expect(nativeCalls.where((call) => call.method == 'stop'), hasLength(stopsBeforeA));
         expect(synthesized.map((request) => (jsonDecode(request.body) as Map)['text']), [later]);
         expect(displayed, [earlier, later]);
+        expect(bubbleIds, everyElement(startsWith('screen:')), reason: 'both quips use the native screen reading time');
+        expect(bubbleIds.toSet(), hasLength(2), reason: 'tucking one screen line must not tuck the next');
       } finally {
         resident.owner.synchronize(const CompanionAlwaysOnStatus(epoch: 2));
         for (final request in probes) {

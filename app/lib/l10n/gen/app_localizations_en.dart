@@ -4137,13 +4137,13 @@ class L10nEn extends L10n {
   String get chatRegenerateFailed => 'Couldn’t regenerate';
 
   @override
-  String get chatRegeneratedInNewChat => 'Regenerated in a new chat';
+  String get chatRegeneratedInNewChat => 'Regenerating reply';
 
   @override
-  String get chatOpenedInNewChatReattach => 'Opened in a new chat. Reattach files.';
+  String get chatOpenedInNewChatReattach => 'Sending saves a new version. Add attachments again.';
 
   @override
-  String get chatOpenedInNewChat => 'Opened in a new chat';
+  String get chatOpenedInNewChat => 'Editing. Send to save a new version.';
 
   @override
   String chatForkQueuedLeft(String message, int left) {
@@ -4940,19 +4940,25 @@ class L10nEn extends L10n {
   String get chatRegenerate => 'Regenerate';
 
   @override
+  String get chatPreviousReplyVersion => 'Previous reply version';
+
+  @override
+  String get chatNextReplyVersion => 'Next reply version';
+
+  @override
   String get chatBranchFromHere => 'Branch here';
 
   @override
   String get chatEditAndResend => 'Edit and resend';
 
   @override
-  String get chatRegenerateHint => 'Regenerate in a new chat. The original stays as is.';
+  String get chatRegenerateHint => 'Keep the original reply and switch versions in this chat.';
 
   @override
   String get chatBranchHint => 'Continue in a new chat. The original stays as is.';
 
   @override
-  String get chatEditResendHint => 'Edit in a new chat; original stays (reattach files)';
+  String get chatEditResendHint => 'Edit in the composer, then send to add a version. Add attachments again.';
 
   @override
   String get chatSaveToPhotos => 'Save to Photos';
@@ -8174,6 +8180,76 @@ class L10nEn extends L10n {
 
   @override
   String get companionFloatFailed => 'This turn didn’t finish. Open her room to see where it stopped.';
+
+  @override
+  String get companionScreenVisionFailed =>
+      'Pictures failed a few times: a failed glance falls back to text, and pictures are tried again next time';
+
+  @override
+  String get companionAppearanceTitle => 'Room appearance';
+
+  @override
+  String get companionAppearanceSubtitle => 'Accent color, brightness, and backdrop';
+
+  @override
+  String get companionAppearanceTheme => 'Accent color';
+
+  @override
+  String get companionAppearanceFollowApp => 'Match app';
+
+  @override
+  String get companionAppearanceBrightness => 'Brightness';
+
+  @override
+  String get companionAppearanceBackdrop => 'Room backdrop';
+
+  @override
+  String get companionBackdropTheme => 'Ambient glow';
+
+  @override
+  String get companionBackdropWater => 'Ocean scene';
+
+  @override
+  String get companionBackdropScene => 'Curated scenes';
+
+  @override
+  String get companionBackdropImage => 'Custom image';
+
+  @override
+  String get companionSceneAurora => 'Aurora night';
+
+  @override
+  String get companionSceneSunset => 'Warm dusk';
+
+  @override
+  String get companionSceneForest => 'Misty pines';
+
+  @override
+  String get companionSceneSakura => 'Sakura moon';
+
+  @override
+  String get companionBackdropPickImage => 'Choose image';
+
+  @override
+  String get companionBackdropChangeImage => 'Change image';
+
+  @override
+  String get companionBackdropClearImage => 'Remove image';
+
+  @override
+  String get companionBackdropBlur => 'Backdrop blur';
+
+  @override
+  String get companionBackdropDim => 'Backdrop scrim';
+
+  @override
+  String get companionBackdropImageFailed => 'Couldn’t load that image. Try another file.';
+
+  @override
+  String get companionAppearanceReset => 'Reset defaults';
+
+  @override
+  String get companionSpeechPullHint => 'Pull down for history';
 
   @override
   String get automaticDiagnosticsRecover => 'Recover local records';
@@ -16407,7 +16483,7 @@ class L10nEn extends L10n {
   String get phoneUnlockOwnApp => 'DSH Go itself';
 
   @override
-  String get phoneUnlockOwnAppHint => 'Tap and type inside DSH Go';
+  String get phoneUnlockOwnAppHint => 'Read and open DSH Go’s screens';
 
   @override
   String get phoneUnlockBusy => 'Can’t turn on while a task is running';
@@ -16440,7 +16516,7 @@ class L10nEn extends L10n {
   String get phoneUnlockConfirmSecretsTitle => 'Let AI fill in passwords and codes?';
 
   @override
-  String get phoneUnlockConfirmOwnAppTitle => 'Let AI operate DSH Go itself?';
+  String get phoneUnlockConfirmOwnAppTitle => 'Let AI read DSH Go itself?';
 
   @override
   String get phoneUnlockCanTitle => 'Once on, AI can';
@@ -16486,14 +16562,13 @@ class L10nEn extends L10n {
   String get phoneUnlockSecretsRisk2 => 'It could complete a payment or transfer you didn’t intend';
 
   @override
-  String get phoneUnlockOwnAppCan1 => 'Tap and type inside DSH Go, including changing settings';
+  String get phoneUnlockOwnAppCan1 => 'Open DSH Go’s pages; tapping and typing stay blocked';
 
   @override
   String get phoneUnlockOwnAppCan2 => 'Read conversations and settings on DSH Go’s screens';
 
   @override
-  String get phoneUnlockOwnAppRisk1 =>
-      'Malicious instructions could lead AI to approve its own requests or turn confirmations off';
+  String get phoneUnlockOwnAppRisk1 => 'Text on these screens could carry instructions that mislead the AI';
 
   @override
   String get phoneUnlockOwnAppRisk2 => 'What’s on these screens is sent to the model';
@@ -17012,6 +17087,10 @@ class L10nEn extends L10n {
 
   @override
   String get pluginsAfterRestart => 'Takes effect after restart';
+
+  @override
+  String get pluginsPhoneSkillNotCarried =>
+      'Files imported. Phone skills don’t carry over; this phone has to learn it again';
 
   @override
   String get pluginsSettingsChanged => 'Settings just changed';
@@ -22621,6 +22700,13 @@ class L10nEn extends L10n {
   String get speechCallCueHint => 'A soft chime when an answer is slow to start';
 
   @override
+  String get speechCallBackground => 'Keep call in background';
+
+  @override
+  String get speechCallBackgroundHint =>
+      'Keep talking when switching apps or locking the screen; ends if turned off or restricted by the system';
+
+  @override
   String get speechLiveSection => 'Live captions';
 
   @override
@@ -23315,7 +23401,7 @@ class L10nEn extends L10n {
   String get stateChatEarlierHistoryFailed => 'Couldn’t load earlier history';
 
   @override
-  String get stateChatNoEarlierHistory => 'No history before this message—start a new chat instead.';
+  String get stateChatNoEarlierHistory => 'This action needs earlier chat history, but none is available.';
 
   @override
   String get stateCommandNewDescription => 'Start a new chat';

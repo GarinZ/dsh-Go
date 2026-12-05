@@ -43,6 +43,8 @@ data class PlanStepResult(
     internal val waitEventCount: Long? = null,
     internal val treeNodeVisits: Long? = null,
     internal val packageAfter: String? = null,
+    /** True only on the operator's passive observation after its eligible conditions had native attribution. */
+    internal val verifiedRecoveryRows: Boolean = false,
     internal val satisfiedExpect: PlanCondition? = null,
     /** Existing secret/sensitive-word classification of the acknowledged dispatch target. */
     internal val targetSensitive: Boolean? = null,
@@ -50,7 +52,7 @@ data class PlanStepResult(
     internal val inputLabel: String? = null,
     /** Bound wait condition, published only after every check for that step succeeds. */
     internal val satisfiedUntil: PlanCondition? = null,
-    /** Direct Exists, or Gone on a tap, on the acknowledged dispatch's capture; null means unknown. */
+    /** Expectation truth on the acknowledged dispatch capture; null means unknown. */
     internal val expectMetAtDispatch: Boolean? = null,
     /** Original repair region proved unique and equal on the acknowledged dispatch capture only. */
     internal val repairRegionAtDispatch: PlanSelector.Literal? = null,
@@ -69,6 +71,10 @@ data class PlanStepResult(
     internal val inputLabelSources: List<io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillClippedSources.Fact> = emptyList(),
     /** Only a selector replaced from a dispatch capture; null keeps the original request binding. */
     internal val resolvedReadPackages: Set<String>? = null,
+    /** Resolution finished without entering the action's native dispatch. Timing is not a dispatch witness. */
+    internal val stoppedBeforeDispatch: Boolean = false,
+    /** Every positive page feature eligible for the knowledge group had a native witness in packageAfter. */
+    internal val pageFeaturesInPackage: Boolean = false,
 ) {
     fun toJson(): Map<String, Any?> = linkedMapOf(
         "step" to step, "do" to action, "resolved" to resolved?.toJson(),
@@ -94,6 +100,9 @@ data class PhonePlanResult(
     internal val sourceReadDenied: Boolean = false,
     /** Parser adjustments, separate from execution evidence and action messages. */
     val warnings: List<String> = emptyList(),
+    /** Private singleton recovery receipt. Unknown without an observed dispatch baseline. */
+    internal val recoveryExpectMetAtDispatch: Boolean? = null,
+    internal val recoveryDispatchPackage: String? = null,
 ) {
     fun toJson(): Map<String, Any?> = linkedMapOf(
         "outcome" to outcome.wire, "stopped_at" to stoppedAt, "candidates" to candidates.map { it.toJson() },

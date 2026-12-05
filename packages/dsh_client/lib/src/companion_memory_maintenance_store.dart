@@ -1,7 +1,7 @@
 part of 'companion_memory_store.dart';
 
 // The query already fixes phone conversation, character and immediate order.
-// Capture host identity in source IDs; a later extraction route proves none of
+// Capture the host session name in source IDs; a later extraction route proves none of
 // it. Use the same 30-minute recent-event window, measured between the sources.
 String? _screenSourceHost(String id, String prefix) {
   final end = id.lastIndexOf(':');
@@ -20,6 +20,41 @@ bool _sameScreenReplyContext(MemoryRow user, MemoryRow screen) {
 }
 
 extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
+  bool _screenSourcesShareHost(MemoryRow screen, Iterable<String> ids) {
+    final id = screen['id'] as String;
+    final hosts = _db.select('''
+      SELECT host_key, MAX(message_id=?) AS has_screen FROM memory_message_hosts
+      WHERE message_id IN (SELECT value FROM json_each(?)) GROUP BY host_key LIMIT 2
+    ''', [id, jsonEncode(ids.toList())]);
+    if (hosts.length != 1) return hosts.isEmpty;
+    if (hosts.single['has_screen'] == 1) return true;
+    // v20 captured exact screen sources in phone preferences. Only this
+    // screen's own record can distinguish two hosts with the same room name.
+    final session = _screenSourceHost(id, 'screen:');
+    if (session == null || session.isEmpty) return true;
+    final old = _legacyScreenHost?.call(archive['id'] as String, screen['character_id'] as String?, session, id);
+    return old == null || old == hosts.single['host_key'];
+  }
+
+  /// A recent adjacent user reply is an observable response signal, not a
+  /// semantic claim that every older screen line was answered. Use the same
+  /// captured host identity and 30-minute window as maintenance pairing.
+  bool screenMessageAnswered(String id) {
+    final screen = _db.select('''
+      SELECT * FROM memory_messages WHERE id=? AND role='assistant' AND scope='real'
+        AND substr(id,1,7)='screen:' AND first_seq>?
+    ''', [id, archive['history_after_seq']]);
+    if (screen.isEmpty) return false;
+    final row = screen.single;
+    final next = _db.select('''
+      SELECT * FROM memory_messages WHERE session_id=? AND character_id IS ? AND scope='real'
+        AND first_seq>? ORDER BY first_seq ASC LIMIT 1
+    ''', [row['session_id'], row['character_id'], row['first_seq']]);
+    return next.isNotEmpty && next.single['role'] == 'user' &&
+        _sameScreenReplyContext(Map<String, Object?>.from(next.single), Map<String, Object?>.from(row)) &&
+        _screenSourcesShareHost(row, [id, next.single['id'] as String]);
+  }
+
   /// A parent is an actual queue/day opportunity, not a fabricated user row.
   /// Its child contexts keep private roles separate and share one write budget.
   MemoryRow? nextAgentMaintenance({
@@ -135,10 +170,12 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
               .where((source) => source['role'] == 'user' && source['character_id'] != null)
               .toList()
             ..sort((a, b) => (b['first_seq'] as int).compareTo(a['first_seq'] as int));
+          // Reuse adjacent rows, including misses, only while building this claim.
+          final adjacentRows = <(String, bool), MemoryRow?>{};
           final examined = <String>{};
           for (final user in users) {
             if (examined.contains(user['id'])) continue;
-            final episode = _screenConversation(user, meta['history_after_seq'] as int);
+            final episode = _screenConversation(user, meta['history_after_seq'] as int, adjacentRows);
             examined.addAll(
               episode.where((source) => source['role'] == 'user').map((source) => source['id']! as String),
             );
@@ -186,10 +223,11 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
         }
       } else {
         // A changed timezone cannot buy a second daily model opportunity.
+        final expired = _expiredFutureOrganizeReceipts(at);
         if (_db.select(
-          "SELECT 1 FROM memory_agent_maintenance_claims WHERE kind='organize' AND state!='not_sent' AND created_at_ms>? LIMIT 1",
-          [at - 86400000],
-        ).isNotEmpty) {
+          "SELECT id FROM memory_agent_maintenance_claims WHERE kind='organize' AND state!='not_sent' AND created_at_ms>?",
+          [at - Duration.millisecondsPerDay],
+        ).any((row) => expired.isEmpty || !expired.contains('claim:${row['id']}'))) {
           return null;
         }
         final local = DateTime.fromMillisecondsSinceEpoch(at + offsetMinutes * 60000, isUtc: true);
@@ -405,10 +443,16 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
     });
   }
 
-  List<MemoryRow> _screenConversation(MemoryRow user, int cutoff) {
+  List<MemoryRow> _screenConversation(
+    MemoryRow user,
+    int cutoff,
+    Map<(String, bool), MemoryRow?> adjacentRows,
+  ) {
     final host = _screenSourceHost(user['id']! as String, 'user:');
     if (host == null || (user['first_seq'] as int) <= cutoff) return const [];
     MemoryRow? adjacent(MemoryRow source, {bool after = false}) {
+      final key = (source['id']! as String, after);
+      if (adjacentRows.containsKey(key)) return adjacentRows[key];
       final rows = _db.select(
         '''
         SELECT m.*,e.reason AS extraction_reason FROM memory_messages m
@@ -418,7 +462,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
         ''',
         [user['session_id'], user['character_id'], cutoff, source['first_seq']],
       );
-      return rows.isEmpty ? null : Map<String, Object?>.from(rows.single);
+      return adjacentRows[key] = rows.isEmpty ? null : Map<String, Object?>.from(rows.single);
     }
 
     bool recent(MemoryRow first, MemoryRow last) {
@@ -470,7 +514,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
       sources.add(reply);
       cursor = reply;
     }
-    return sources;
+    return _screenSourcesShareHost(sources.first, sources.map((row) => row['id'] as String)) ? sources : const [];
   }
 
   int _agentContextTokens(
@@ -545,7 +589,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
       'zone_id': zoneId,
       'processed_at_utc': DateTime.fromMillisecondsSinceEpoch(_checkedNow(), isUtc: true).toIso8601String(),
       'source_coverage': 'selected_original_messages',
-      'sources': sources,
+      'sources': [for (final source in sources) Map<String, Object?>.from(source)..remove('quote_parts')],
       'cards': [
         for (final card in cards)
           {
@@ -704,7 +748,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
             .select(
               '''
       SELECT 1 FROM memory_agent_maintenance_requests a JOIN memory_requests r ON r.id=a.request_id
-      WHERE a.claim_id=? AND (r.sent_at_ms IS NOT NULL OR r.uncertain_at_ms IS NOT NULL OR r.state!='released')
+      WHERE a.claim_id=? AND r.state!='released'
       LIMIT 1
     ''',
               [claim['id']],
@@ -724,13 +768,15 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
     if ((notSent || !current || finished) && claim['kind'] == 'extract') _dropBatch(claim['id'] as String);
   });
 
+  // A confirmed unsent Host preflight keeps its uncertainty timestamp for audit.
+  // Its released reservation cannot establish that this scope was examined.
   bool _agentMaintenanceEffectPossible(Row turn) =>
       _agentIds(turn['changed_cards'] as String).isNotEmpty ||
       _db
           .select(
             '''
         SELECT 1 FROM memory_agent_maintenance_requests a JOIN memory_requests r ON r.id=a.request_id
-        WHERE a.turn_id=? AND (r.sent_at_ms IS NOT NULL OR r.uncertain_at_ms IS NOT NULL) LIMIT 1
+        WHERE a.turn_id=? AND r.state!='released' AND (r.sent_at_ms IS NOT NULL OR r.uncertain_at_ms IS NOT NULL) LIMIT 1
       ''',
             [turn['id']],
           )
@@ -813,7 +859,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
           .select(
             '''
         SELECT 1 FROM memory_agent_maintenance_requests a JOIN memory_requests r ON r.id=a.request_id
-        WHERE a.claim_id=? AND (r.sent_at_ms IS NOT NULL OR r.uncertain_at_ms IS NOT NULL) LIMIT 1
+        WHERE a.claim_id=? AND r.state!='released' AND (r.sent_at_ms IS NOT NULL OR r.uncertain_at_ms IS NOT NULL) LIMIT 1
       ''',
             [claim['id']],
           )
@@ -956,7 +1002,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
                 ? (source['role'] == 'user' || isCompanionScreenMemorySource(source)) &&
                       (kind == 'organize' ? _agentSourceOnDay(source, localDay!) : source['character_id'] == null)
                 : source['character_id'] == characterId))
-          source,
+          _memorySourceView(source),
     ];
   }
 

@@ -365,6 +365,25 @@ class PhoneCorePromptOwnerTest {
         assertEquals(0, main.reads)
     }
 
+    @Test fun unavailableManualReviewKeepsTheAttemptWithoutStoppingOrRetrying() =
+        unresolvedManualReview(HandoffResult.UNAVAILABLE, "review-unavailable")
+
+    @Test fun dismissedManualReviewPreservesTheAttemptWithoutStoppingOrRetrying() =
+        unresolvedManualReview(HandoffResult.DISMISSED, "review-dismissed")
+
+    private fun unresolvedManualReview(outcome: HandoffResult, decision: String) {
+        reviewRequired = true
+        handoff = { outcome }
+        val result = openApp()
+        assertTrue(result.isError)
+        assertTrue(result.text.contains("launched"))
+        assertEquals(decision, core.log.last()?.decision)
+        assertEquals(1, launches)
+        assertEquals(1, asked)
+        assertEquals(0, main.reads)
+        assertFalse(tasks.isStopped())
+    }
+
     @Test fun interruptedManualReviewPreservesTheAttempt() {
         reviewRequired = true
         handoff = { throw InterruptedException("manual review interrupted") }
@@ -689,6 +708,23 @@ class PhoneCorePromptOwnerTest {
         assertEquals(1, main.reads)
     }
 
+    @Test fun unavailableHandoffDoesNotClaimAUserStopOrContinueTheStep() =
+        unresolvedHandoff(HandoffResult.UNAVAILABLE, "refused:no-gate")
+
+    @Test fun dismissedHandoffDoesNotGrantContinuationOrStartAStopHold() =
+        unresolvedHandoff(HandoffResult.DISMISSED, "dismissed")
+
+    private fun unresolvedHandoff(outcome: HandoffResult, decision: String) {
+        handoff = { outcome }
+        val result = handoffCall()
+        assertTrue(result.isError)
+        assertEquals(decision, core.log.last()?.decision)
+        assertEquals(1, asked)
+        assertEquals(0, main.reads + main.writes)
+        assertTrue(tasks.isActive)
+        assertFalse(tasks.isStopped())
+    }
+
     @Test fun replacedTaskCannotContinueOldHandoffOrReadItsSuccessor() {
         handoff = { replace(); HandoffResult.CONTINUE }
         assertTrue(handoffCall().isError)
@@ -752,7 +788,7 @@ class PhoneCorePromptOwnerTest {
     @Test fun missingTapXYObservationNamesTheActualRequiredParameter() {
         val result = core.call(PhoneToolCatalog.TAP_XY, mapOf("x" to 1, "y" to 2))
         assertTrue(result.isError)
-        assertEquals("缺少 observation（屏幕号，如 s7）。先调用 screen 拿到屏幕号。", result.text)
+        assertEquals("缺少 observation（屏幕号，如 s7）。先核对本任务最近一次实际返回的截图编号。需要新图时，主屏用 screen(image:true)，后台用 screen(image:true, background:true)。", result.text)
         assertEquals(0, asked)
         assertEquals(0, main.writes)
     }
@@ -760,9 +796,21 @@ class PhoneCorePromptOwnerTest {
     @Test fun screenIsNotAnAliasForTapXYObservation() {
         val result = core.call(PhoneToolCatalog.TAP_XY, mapOf("screen" to "s1", "x" to 1, "y" to 2))
         assertTrue(result.isError)
-        assertEquals("缺少 observation（屏幕号，如 s7）。先调用 screen 拿到屏幕号。", result.text)
+        assertEquals("缺少 observation（屏幕号，如 s7）。先核对本任务最近一次实际返回的截图编号。需要新图时，主屏用 screen(image:true)，后台用 screen(image:true, background:true)。", result.text)
         assertEquals(0, asked)
         assertEquals(0, main.writes)
+    }
+
+    @Test fun invalidImageNumberOffersBothImageRoutesWithoutReadingOrSending() {
+        val result = core.call(PhoneToolCatalog.TAP_XY, mapOf("observation" to "?", "x" to 1, "y" to 2))
+        assertTrue(result.isError)
+        assertTrue(result.text.contains("先核对本任务最近一次实际返回的截图编号。需要新图时，主屏用 screen(image:true)，后台用 screen(image:true, background:true)。"))
+        val focus = core.call(PhoneCore.FOCUS_TEXT, mapOf("observation" to "?", "text" to "hello"))
+        assertTrue(focus.isError)
+        assertEquals("屏幕号「?」不对：主屏以 s 开头（如 s7），后台屏以 b 开头（如 b3）。先调用 screen 拿到屏幕号。", focus.text)
+        assertEquals(0, asked)
+        assertEquals(0, main.reads + background.reads)
+        assertEquals(0, main.writes + background.writes)
     }
 
     @Test fun otherRequiredScreenArgumentsKeepTheirExistingName() {
