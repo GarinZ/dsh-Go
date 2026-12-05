@@ -2,6 +2,36 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.17-resultonly.1 · 2026-12-05
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `64f295f70`（1.2.16 的合并终点）以来的 67 个提交（全部非合并），到 `f4d19b554`（415 个文件，+35493/−3441）：
+  - **对话。** 重新生成与「编辑后重发」的历史版本可在原处左右切换，提示词与回复各自的版本锚点、撤回与揭示保持同步。
+  - **伙伴。** 伙伴小屋界面、动效与可自定义外观背景重做；屏幕吐槽记住当时看到的内容与应用名，Host 绑定的屏幕路由在重启后仍有效；安静/暂停可恢复，屏幕行失败会重试，Full 模式空回复有冷却，带重音的遗忘规则修复；看屏视觉失败时回退到文本。
+  - **语音。** Android、iOS 与鸿蒙支持语音通话在后台与锁屏保持。
+  - **手机操控。** 合入第 1–5 批：完成证据只看可见文字，失败/否定行不算完成；不确定的写入回读确认，原生写入独立校验；受保护页面（设置、DSH Go）只读/只打开，不点按不输入；坐标扫描与 OCR 目标对齐已发布的观测，刷新后的后台输入区域重新计算，应用限制应用到已知后台窗口；列表身份匹配包含原生类名，滚动回执报告实际解析到的列表；部分屏幕条件按已观测区域判断，坐标来源拒绝原因更明确，密钥检查限定在坐标路径；快速通道计划可恢复未知字段与越界等待；Android 17 后台显示启动恢复；《》标题按名称读取而不是行状态。
+  - **技能。** 技能读取绑定到已记录的工具结果消息；本地运行时安装后重新读取技能；参数重命名经详情回读串行化，标签在重命名前后保持诚实；技能桥回复按 JSONL 帧检查大小；计划恢复警告不再进入技能回执；草稿票据在报价传输失败后释放；输入标签采集源分开清理；跨轮技能读取见证限定在当前请求内。
+  - **运行时与 CI。** proot 升级到 5.1.107.104；CI 调整覆盖 Flutter 分片、运行时前缀缓存、发布 APK 工作流与外部 PR 定时关闭。
+- **Remote 插件：只记录漂移。** 插件 `main` 从 `e5029364` 同步到 `3d0b3192`（16 个提交，197 个文件，+8089/−15335），含安全消息协商、工作区下载、授权的 Host Web 服务、传输升级 RPC 列表对齐、ACP 历史与名称修复、DS-Bot 允许列表 v0.4.6、Antigravity 监视器性能。上游在 `5016e3f5` 把 `packages/plugin/package.json` 提到 `0.6.10`，但仍未发布 `v0.6.10` tag/release；按发版规则，App 的 pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做。
+- **已知功能缺口。** 视频壁纸与启动视频在鸿蒙上仍不可用；手机操控的脚本重放与任务耗时导出在鸿蒙上尚未验证；本轮仓库与密钥目录都没有 companion pack，APK 以 `--no-companion` 构建；本轮 Remote 插件的新功能（新版协商、工作区下载、Host Web 服务等）尚未随 App 发布。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、非 golden 的 Flutter 全量测试（本机 14893 通过；失败项为 golden 像素或 macOS 平台差异，golden 与平台用例如期由 Linux CI 复核）、两个 Dart 包全量测试（`dsh_client` 2095 通过、`dsh_remote` 670 通过）、指南与文案检查；runtime 由 Runtime workflow 重出；APK 在模拟器上从 1.2.16 升级安装并启动。
+
+### English
+
+- **Upstream sync.** Merges 67 commits (all non-merge) from upstream `main` since `64f295f70` (the endpoint of 1.2.16) to `f4d19b554` (415 files, +35493/−3441):
+  - **Chat.** Regenerate and edit-and-resend versions can be switched in place with arrows, keeping the prompt and reply version anchors, retractions and reveals in sync.
+  - **Companion.** Reworked companion room UI, motion and customizable appearance/backgrounds; screen remarks remember what she saw plus the app name, and Host-bound screen routing survives restarts; quiet/pause recovery, screen-line retries, a Full-mode empty-reply cooldown and accented forgets are fixed; falls back to text when screen vision fails.
+  - **Speech.** Android, iOS and HarmonyOS keep voice calls alive in the background and on the lock screen.
+  - **Phone control.** Lands batches 1–5: completion evidence only counts visible text and excludes failed/negative rows; uncertain writes are read back and native writes are verified separately; protected pages (Settings, DSH Go) are only read/opened, never tapped or typed; coordinate scans and OCR targets align with published observations, refreshed background input regions are recomputed, and app restrictions apply to known background windows; list identity includes native class names and scroll receipts report the resolved list; partial screen conditions are judged on observed regions, coordinate source refusals are clearer, and secret checks are scoped to coordinate paths; fast-lane plans recover unknown fields and out-of-range waits; Android 17 background display startup is restored; 《》 titles are read as names rather than row status.
+  - **Skills.** Skill reads bind to the logged tool result message; skills are reread after the local runtime is installed; parameter renames are serialized through detail readback and labels stay honest across renames; skill bridge replies are size-checked per JSONL frame; plan-recovery warnings stay out of skill receipts; draft tickets are released after offer transport failures; input-label capture sources are cleaned up separately; cross-turn skill read witnesses stay within the current request.
+  - **Runtime and CI.** proot moves to 5.1.107.104; CI changes cover Flutter sharding, runtime-prefix caching, a release APK workflow and a scheduled outside-PR sweep.
+- **Remote plugin: drift only.** The plugin `main` moves from `e5029364` to `3d0b3192` (16 commits, 197 files, +8089/−15335), including secure message negotiation, workspace downloads, authorized Host web services, transport-upgrade RPC list alignment, ACP history and name fixes, the DS-Bot allowlist v0.4.6 and Antigravity watcher performance. Upstream bumps `packages/plugin/package.json` to `0.6.10` in `5016e3f5` but still has not cut a `v0.6.10` tag/release; by the release rules the App pin stays at `v0.6.9` (`f453609f`), and the result-only patch and host plugin bundle are not rebuilt.
+- **Known gaps.** Video wallpapers and launch videos are still unavailable on HarmonyOS; phone-script replay and task-timing export are not yet verified on HarmonyOS; neither the repository nor the key directory has the companion pack this round, so the APK is built with `--no-companion`; this round's new Remote plugin features (new negotiation, workspace downloads, Host web services) do not ship with the App yet.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the non-golden Flutter suite (14,893 passed locally; failures were golden pixel diffs or macOS-only platform differences, with goldens and platform cases rechecked by Linux CI), full tests for both Dart packages (`dsh_client` 2,095 passed, `dsh_remote` 670 passed), and the guide and localization checks; the runtime is rebuilt by the Runtime workflow; the APK was installed as an upgrade from 1.2.16 and launched on an emulator.
+
 ## 1.2.16-resultonly.1 · 2026-12-04
 
 ### 中文
