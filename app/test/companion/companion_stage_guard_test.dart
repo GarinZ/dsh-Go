@@ -105,6 +105,10 @@ class _Room {
     );
     until ??= () => web.controllers.isNotEmpty && page.loads.isNotEmpty;
     await settle(tester, until: until);
+    // The load can become visible in the same turn as the last pump, after the
+    // frame scheduled by the stage's setState; build that frame before the test
+    // inspects the tree.
+    await tester.pump();
   }
 
   /// Real socket and file work, then the frames it causes.
