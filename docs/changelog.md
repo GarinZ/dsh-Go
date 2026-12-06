@@ -2,6 +2,27 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.18-resultonly.1 · 2026-12-06
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `6678a8c11`（1.2.17 的合并终点）以来的 18 个提交，到 `97f76d7c5`（394 个文件，+17021/−4384），包含 `v1.7.0`（`68de249c6`）：
+  - **手机操控第 6–8 批。** 后台交接保留应用和任务进度，「接管」只作用于当前交接；任务屏随会话保留并在会话关闭或空闲时清理，死对端释放任务槽位，停放屏清理失败可在设置里重试；编号目标跨最近两屏有效，分页收集遵守每页绝对截止时间并把截断页报告为部分结果，可选编号动作不再撤销其他编号绑定；详情收集在每页补读紧凑前缀之外的列表，窗口已关闭时干净跳过；手机技能草稿在保存与重试中保留编辑，草稿通知直达该草稿，本地列表保持会话选择与稳定顺序，粘贴的技能统一换行；普通失败、拒绝确认或手动交接也能生成可审阅草稿（回放与评分仍走严格路径），两次点按只建议文本草稿、仍不可回放；评估工具复用指标与运行 id。
+  - **伙伴。** 看屏行与记忆回执跨写锁和时钟变更保持一致；各适配器下的空看屏回复、重试去重与屏幕行索引；看屏检查新鲜度、本地日整理与存储满时的抽取重试；最终快照文本、Gemini 评分重试与邀请感知的抽取重试；带标点的时间标签后仍保留计时器/倒计时措辞；修复悬浮聊天回复在屏幕吐槽上反复循环。
+  - **更新与域名。** 新增独立 `DSH Run` 内测构建与更新通道（本个人版发布的是正式通道，不含该内测包）；官网、分享页与下载域名迁移到 `chimneys.ai`，保留旧版分享深链兼容。个人更新源仍指向 GitHub 的 `GarinZ/dsh-Go`。
+- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；Remote 插件上游 `main` 把 `packages/plugin/package.json` 提到 `0.6.10` 但仍未发布 `v0.6.10` tag/release，按发版规则 App pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做，新版 Remote 插件功能未随 App 发布；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；`DSH Run` 内测通道未随本版发布。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、Flutter 全量测试（本机 15,972 通过、359 跳过；失败项为 1,007 个 golden 像素对比和 1 个 macOS 字体度量用例，golden 与平台用例如期由 Linux CI 复核）、两个 Dart 包全量测试（`dsh_client` 2,180 通过、`dsh_remote` 670 通过）、指南与文案检查；runtime 由 Runtime workflow 重出；APK 在模拟器上从 1.2.17 升级安装并启动。
+
+### English
+
+- **Upstream sync.** Merges 18 commits from upstream `main` since `6678a8c11` (the endpoint of 1.2.17) to `97f76d7c5` (394 files, +17021/−4384), including `v1.7.0` (`68de249c6`):
+  - **Phone control batches 6–8.** A background handoff keeps the app and task progress in place and "Take over" only joins the handoff that offered it; task screens live with the conversation and are cleaned up when it closes or goes idle, a dead peer releases its slots, and failed parked-screen cleanup can be retried from settings; numbered targets stay valid across the last two screens, paged collection honours the per-page absolute deadline and reports truncated pages as partial, and optional numbered actions no longer revoke other bound numbers; detail collection reads lists beyond the compact prefix on every page and skips cleanly when a window has closed; phone-skill drafts keep edits during save and retry, a draft notification opens that draft, the local list keeps its session selection and stable order, and pasted skills normalise line endings; ordinary failures, declined confirmations and manual handoffs can now yield a reviewable draft (replay and scoring stay strict), two taps only suggest a text draft and still cannot replay; evaluation tooling reuses metrics and run ids.
+  - **Companion.** Screen lines and memory receipts stay consistent across write locks and clock changes; empty screen replies across adapters, retry dedupe and screen-line indexes; screen-check freshness, local-day organize and storage-full extraction retries; final-snapshot text, scored Gemini retries and invitation-aware extraction retries; running-timer and countdown wording survives a punctuated time label; fixed her floating-chat answer looping over screen comments.
+  - **Updates and domains.** Added the standalone `DSH Run` preview build and update channel (this personal release ships the stable channel, not that preview package); the home page, share links and download domains move to `chimneys.ai` while legacy share deep links stay compatible. The personal update feed still points at GitHub `GarinZ/dsh-Go`.
+- **Known gaps.** Neither the repository nor the key directory has the companion pack, so this APK is built with `--no-companion`; upstream plugin `main` bumps `packages/plugin/package.json` to `0.6.10` but still has not cut a `v0.6.10` tag/release, so by the release rules the App pin stays at `v0.6.9` (`f453609f`), the result-only patch and host plugin bundle are not rebuilt, and the new Remote plugin features do not ship with the App; HarmonyOS video wallpapers/launch videos, phone-script replay and task-timing export remain unverified; the `DSH Run` preview channel does not ship in this release.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the full Flutter suite (15,972 passed and 359 skipped locally; the failures were 1,007 golden pixel comparisons and one macOS font-metric case, with goldens and platform cases rechecked by Linux CI), full tests for both Dart packages (`dsh_client` 2,180 passed, `dsh_remote` 670 passed), and the guide and localization checks; the runtime is rebuilt by the Runtime workflow; the APK is installed as an upgrade from 1.2.17 and launched on an emulator.
 ## 1.2.17-resultonly.1 · 2026-12-05
 
 ### 中文
