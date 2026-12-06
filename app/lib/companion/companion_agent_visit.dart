@@ -602,6 +602,9 @@ class _CompanionAgentVisit {
       characterId: characterId,
       ready: false,
     );
+    final previousWork = owner.cancelledWorkDrain;
+    final openingCurrent = captureCurrent();
+    final openingSubmission = submission;
     await initiative.attachMemory(owner.store);
     try {
       await owner.migrateLocal();
@@ -616,7 +619,15 @@ class _CompanionAgentVisit {
     }
     unawaited(ref.read(companionRemindersProvider).recover());
     unawaited(clearWidget());
-    unawaited(extract(forceTail: true));
+    if (previousWork == null) {
+      unawaited(extract(forceTail: true));
+    } else {
+      // Opening a room is an extraction opportunity even while the old room's
+      // cancelled stream drains. A later room, role or submission retires it.
+      unawaited(previousWork.then((_) async {
+        if (openingCurrent() && submission == openingSubmission) await extract(forceTail: true);
+      }));
+    }
     unawaited(migrateHostMemory());
     unawaited(resumeLookups(owner));
     unawaited(resumeNotes(owner));
@@ -697,7 +708,7 @@ class _CompanionAgentVisit {
     if (preparing || run?.running == true) return;
     if (residentUi == null && (!view.visible || !view.resumed || view.blocked)) return;
     try {
-      await owner.consolidate(this, offsetMinutes: clock().offsetMinutes);
+      await owner.consolidate(this);
     } on Object {
       // Existing cards remain available when optional maintenance cannot run.
     }
@@ -1570,15 +1581,18 @@ class _CompanionAgentVisit {
       contextKey: view.contextKey,
       expiresAtMonoMs: now.monoMs + math.min(120000, (captured['expires_at_ms']! as int) - now.wallMs),
     );
-    bool sourceCurrent() =>
-        visitCurrent() &&
-        identical(owner, memory) &&
-        characterId == role &&
-        candidate.contextKey == target.initiativeView.contextKey &&
-        (fromMemory
-            ? owner.store.isMemoryInitiativeCurrent(captured, nowMs: clock().wallMs, characterId: role)
-            : owner.store.isAgentFollowupCurrent(captured, nowMs: clock().wallMs, characterId: role));
-    bool current() => !followupRetired && identical(initiativeUi, target) && sourceCurrent();
+    bool sourceCurrent({bool beforePresentation = false}) {
+      if (!visitCurrent() || !identical(owner, memory) || characterId != role ||
+          candidate.contextKey != target.initiativeView.contextKey) {
+        return false;
+      }
+      final stamp = clock();
+      return fromMemory
+          ? owner.store.isMemoryInitiativeCurrent(captured, nowMs: stamp.wallMs, characterId: role,
+              offsetMinutes: beforePresentation ? stamp.offsetMinutes : null)
+          : owner.store.isAgentFollowupCurrent(captured, nowMs: stamp.wallMs, characterId: role);
+    }
+    bool current() => !followupRetired && identical(initiativeUi, target) && sourceCurrent(beforePresentation: true);
     String? line;
     String? notificationTicket;
     final notify = switch (target) {

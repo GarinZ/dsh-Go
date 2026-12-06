@@ -351,6 +351,41 @@ void main() {
     }
   });
 
+  test('punctuated time labels keep the same clock and duration rules', () {
+    for (final (first, second, repeats) in [
+      ('抬头看了一眼，时间是：23:59。', '抬头看了一眼，时间是：00:01。', true),
+      ('屏幕亮着，时间是 : 23:59。', '屏幕亮着，时间是00:01。', true),
+      ('抬头看了一眼，时间是\u2009：\t２３：５９。', '抬头看了一眼，时间是００：０１。', true),
+      ('这一圈结束了，时间已经：23:59。', '这一圈结束了，时间已经：00:01。', true),
+      ('这一圈跑完了，时间是 : 1:10。', '这一圈跑完了，时间是 : 1:05。', false),
+      ('时间是：1:10，这是本圈的成绩。', '时间是：1:05，这是本圈的成绩。', false),
+      ('剩余时间是：1:10，快点。', '剩余时间是：1:05，快点。', false),
+      ('倒计时，时间是:1:10。', '倒计时，时间是:1:05。', false),
+      ('倒计时，时间是1:10。', '倒计时，时间是1:05。', false),
+      ('计时器，时间是：1:10。', '计时器，时间是：1:05。', false),
+      ('计时器还在走，时间是：1:10。', '计时器还在走，时间是：1:05。', false),
+      ('倒计时还在走，时间是1:10。', '倒计时还在走，时间是1:05。', false),
+      ('倒计时结束了，时间是23:59。', '倒计时结束了，时间是00:01。', true),
+      ('倒计时已经归零，时间是：23:59。', '倒计时已经归零，时间是：00:01。', true),
+      ('倒计时跑了2.5分钟后结束，时间是：23:59。', '倒计时跑了2.5分钟后结束，时间是：00:01。', true),
+      ('倒计时上方有个时钟，时间是：23:59。', '倒计时上方有个时钟，时间是：00:01。', true),
+      ('计时器旁边的墙上有一只钟，时间是23:59。', '计时器旁边的墙上有一只钟，时间是00:01。', true),
+      ('画面里没有计时器显示，时间是23:59。', '画面里没有计时器显示，时间是00:01。', true),
+      ('画面里没有一个计时器，时间是23:59。', '画面里没有一个计时器，时间是00:01。', true),
+      ('屏幕右上角的计时器，时间是1:10。', '屏幕右上角的计时器，时间是1:05。', false),
+      ('画面里没有计时器，时间是23:59。', '画面里没有计时器，时间是00:01。', true),
+      ('时间：1:10。', '时间：1:05。', false),
+      ('时间是：23:59，比分12:11。', '时间是：00:01，比分12:12。', false),
+      ('时间是：\n1:10。', '时间是：\n1:05。', false),
+    ]) {
+      for (final (earlier, line) in [(first, second), (second, first)]) {
+        expect(companionScreenLineRepeats(line, [(text: earlier, at: 0)]), repeats, reason: '$earlier → $line');
+        final pace = CompanionScreenPace()..shown(0, reading(quip: earlier), quip: true);
+        expect(pace.quipIsNew(line, now: 1000), !repeats, reason: '$earlier → $line');
+      }
+    }
+  });
+
   test('screen repeats compare fullwidth numbers without treating a ticking clock as progress', () {
     for (final (earlier, line, repeats) in [
       ('这一轮构建跑完后还剩１８个失败用例。', '这一轮构建跑完后还剩１９个失败用例。', false),
@@ -389,6 +424,19 @@ void main() {
       expect(pace.quipIsNew(line, now: 1000), !repeats, reason: '$earlier → $line');
     }
   });
+
+  for (final (description, previous, latest, repeats) in [
+    ('score changes', '比赛直播右边的计分板显示客队已经得到 १८ 分了。', '比赛直播右边的计分板显示客队已经得到 १९ 分了。', false),
+    ('fraction changes', '直播画面的仪表显示当前水位是 ১.৫ 米。', '直播画面的仪表显示当前水位是 ১৫ 米。', false),
+    ('digit style changes', '比赛的计分板显示客队领先 𝟙𝟠 分。', '比赛的计分板显示客队领先 １８ 分。', true),
+    ('only the clock advances', '时钟显示 ๑๒:๐๑。', '时钟显示 12:02。', true),
+  ]) {
+    test('screen compares decimal digits when $description', () {
+      expect(companionScreenLineRepeats(latest, [(text: previous, at: 0)]), repeats);
+      final pace = CompanionScreenPace()..shown(0, reading(quip: previous), quip: true);
+      expect(pace.quipIsNew(latest, now: 1000), !repeats);
+    });
+  }
 
   test('screen repeats compare Arabic-Indic scores, progress and clocks', () {
     for (final (earlier, line, repeats) in [
