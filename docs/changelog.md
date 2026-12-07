@@ -2,6 +2,35 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.19-resultonly.1 · 2026-12-07
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `97f76d7c5`（1.2.18 的合并终点）以来的 97 个提交（全部为非合并提交），到 `0c6e3688c`（296 个文件，+27367/−1818）：
+  - **酒馆（Tavern）。** 约 80 个性能与正确性提交：角色卡 PNG 元数据直接投影与写回，滑动文档只校验当前项，用量查询在最后一个读取者离开后停止；恢复日志、正则读取器、分组进度、提示词标识索引与拖拽顺序在重开后保持；CHARX 解压缓冲、资源 data URI、JSONL 字段与脚本消息视图复用，导入的对话不再按头部切分；书签编辑落到已加载的对话状态，代理对在导入导出中保持；MVU 变量、补丁与 schema 扫描减少克隆和重复解析；画布前端隔离到独立文档并回收离屏帧，字体样式在前端文档就绪后加载；搜索按物理消息 ID 命中，世界书同优先级条目保持来源顺序。
+  - **伙伴（Companion）。** 12 批修复：看屏行、回复与角色切换在写锁下按序落盘，Host 用量日志按宿主与锁结算，未应用的写入可以重试；预检结算、损坏回执清理、SSE 分隔符与部分 OpenAI 用量；评分按子句，提醒日期与上下文租约；Full 模式空回复与重试去重，本地日整理可续做。
+  - **DS Bot。** 单聊和群聊里长按选中文字即可「引用」，引文随下一条消息发送；群聊引文中的 `@` 不会重新通知成员。
+  - **手机操控。** 新增「导入手机技能」：选择单个 UTF-8 Markdown（`SKILL.md`），预览适用应用与脱敏后的五节正文，确认后存为试用技能；不覆盖同名技能或草稿，也不导入回放脚本。
+  - **设置与社交。** 新增 3D 体素 Stargazer 铭牌、作者彩蛋页与社交设计说明（`docs/design/companion-social.md`）。
+  - **鸿蒙与认证。** 修复鸿蒙本地附件持久化与 JPEG 扫描；ChatGPT 请求在 token 被拒后可以恢复。
+  - **运行时补丁与 CI。** 新增 4 个上游运行时补丁（伙伴初始 provider 拒绝、PIA Anthropic 初始拒绝、部分 OpenAI 用量、responses completed 断连），pins/series 同步更新；CI 重新平衡 Flutter 分片、增加 iOS `archive_only` 并修复自托管 runner 缓存。
+- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；Remote 插件上游 `main` 从 `1b4e2c78` 同步到 `4ddc4338`（16 个提交，仅移动端界面），`packages/plugin/package.json` 仍是 `0.6.10` 且未发布 `v0.6.10` tag/release，按发版规则 App pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做，这些插件界面改动不随本版 App 发布；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；上游 `v1.7.0-run.1` 内测通道不随个人版发布。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、Flutter 全量测试（本机 16,120 通过、359 跳过；失败项为 golden 像素对比，以及 3 个与本机 Node/macOS 环境相关的 `ui_config` 用例——它们在合并前的 `main` 上同样失败；golden 与平台用例由 Linux CI 复核）、三个 Dart 包全量测试（`dsh_client` 2,492 通过、`dsh_remote` 670 通过、`dsh_tavern` 3,787 通过，另有 1 个 macOS `/private/var` 路径用例在合并前即失败）、指南与文案检查；runtime 由 Runtime workflow 重出；APK 在模拟器上从 1.2.18 升级安装并启动。
+
+### English
+
+- **Upstream sync.** Merges 97 commits (all non-merge) from upstream `main` since `97f76d7c5` (the endpoint of 1.2.18) to `0c6e3688c` (296 files, +27367/−1818):
+  - **Tavern.** About 80 performance and correctness commits: character-card PNG metadata is projected and written directly, a swipe document validates only the selected swipe, and usage queries stop once the last reader leaves; restore journals, regex readers, group progress, prompt identifier indexes and drag order survive reopening; CHARX inflate buffers, resource data URIs, JSONL fields and script message views are reused, and imported chats are no longer split after the header; bookmark edits land on the loaded chat state and surrogate pairs survive import/export; MVU variables, patches and schema scans clone and re-parse less; front-end canvases get their own documents and offscreen frames are recycled, with font styles loading after those documents are ready; search hits open by physical message ID and worldbook entries with equal priority keep source order.
+  - **Companion.** Twelve batches of fixes: screen lines, replies and character switches land in order across write locks, Host usage journals settle per owner and lock, and unapplied writes can be retried; preflight settlement, damaged receipt cleanup, SSE separator bytes and partial OpenAI usage; scoring by clause, reminder dates and context leases; Full-mode empty replies and retry dedupe, and daily organizing can resume.
+  - **DS Bot.** Long-press to select text and quote it in single or group chats; the quote rides with the next message, and an `@` inside a group quote does not notify members again.
+  - **Phone control.** Adds "Import phone skill": pick one UTF-8 Markdown file (`SKILL.md`), preview its apps and redacted five-section body, and confirm it as a trial skill; it never overwrites a same-name skill or draft and never imports replay scripts.
+  - **Settings and social.** Adds the 3D voxel Stargazer nameplate, the author easter-egg page and the social design notes (`docs/design/companion-social.md`).
+  - **HarmonyOS and auth.** Repairs local attachment persistence and JPEG scanning on HarmonyOS; ChatGPT requests recover after a token rejection.
+  - **Runtime patches and CI.** Adds four upstream runtime patches (companion initial provider rejection, PIA Anthropic initial rejection, partial OpenAI usage, responses completed disconnect) with synchronized pins/series; CI rebalances Flutter shards, adds iOS `archive_only` and fixes self-hosted runner caching.
+- **Known gaps.** Neither the repository nor the key directory has the companion pack, so this APK is built with `--no-companion`; the Remote plugin upstream `main` moves from `1b4e2c78` to `4ddc4338` (16 commits, mobile UI only) while `packages/plugin/package.json` stays at `0.6.10` without a `v0.6.10` tag/release, so by the release rules the App pin stays at `v0.6.9` (`f453609f`), the result-only patch and host plugin bundle are not rebuilt, and those plugin UI changes do not ship with this App; HarmonyOS video wallpapers/launch videos, phone-script replay and task-timing export remain unverified; the upstream `v1.7.0-run.1` preview channel does not ship in this personal release.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the full Flutter suite (16,120 passed and 359 skipped locally; the failures were golden pixel comparisons and three `ui_config` cases tied to this machine's Node/macOS environment that fail the same way on pre-merge `main`, with goldens and platform cases rechecked by Linux CI), full tests for all three Dart packages (`dsh_client` 2,492 passed, `dsh_remote` 670 passed, `dsh_tavern` 3,787 passed with one macOS `/private/var` path case that already failed before the merge), and the guide and localization checks; the runtime is rebuilt by the Runtime workflow; the APK is installed as an upgrade from 1.2.18 and launched on an emulator.
 ## 1.2.18-resultonly.1 · 2026-12-06
 
 ### 中文
