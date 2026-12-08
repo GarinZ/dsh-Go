@@ -2,6 +2,33 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.20-resultonly.1 · 2026-12-08
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `fd511b764`（1.2.19 的合并终点）以来的 59 个提交（683 个文件，+65058/−9535），到 `6326eae0b`：
+  - **酒馆（Tavern）。** 约 40 个画布与岛屿修复：消息只构建可见行、复用显示样式与草稿、按楼层读取并释放离屏渲染器与订阅，重开后保留阅读位置；变量写入乱序时读取保持最新，脚本按钮、事件注册与音频面板绑定所属画布；世界书条目减少克隆，正则预算只扫描一次；兼容旧 WebKit 样式，舞台页面跟随系统字号。
+  - **伙伴（Companion）。** 损坏的屏幕与用量日志按表按行恢复可读记录，被其他进程持有的日志等待句柄释放，已提交的 WAL 随隔离文件保留；Host 用量在归档替换或只读期间保留并重试，回复写入遇到损坏日志会向调用方报错且下次可重试；屏幕台词按显示文本朗读，离开房间取消空闲回复；会话重新绑定兼容 1.7.0 之前的绑定，屏幕记忆权限在展示时申请、重启后恢复采样。
+  - **鲸屿（Whale Island）。** 新增 3D 盒庭藏品、原生毛玻璃入口与全球顺号发号服务；界面按原生风格重做，去掉「漫游别人家的小屋」，修复窗口光束穿墙。
+  - **全栈性能与架构（#3177）。** 聊天、酒馆、远程、UI/GPU、冷启动与运行时优化；新增 OKLCH 主题、语义色与表面层，引擎设置 schema 字段与分节，诊断密钥打码、媒体格式与链接路由等模块。
+  - **动效与壁纸（#3194）。** 修复伙伴小屋底栏液态动效、聊天渐进模糊与壁纸表面和谐，新增可选动效细节、文本微光与流式动效。
+  - **测试与修复。** 对齐酒馆分页、页面性能与 WebView 设置测试，补齐主分支回归修复。
+- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；Remote 插件上游 `main` 从 `4ddc4338` 同步到 `6d720116`（1 个提交，限制 Antigravity 全文读取），`packages/plugin/package.json` 已是 `0.6.10` 但未发布 `v0.6.10` tag/release，按发版规则 App pin 保持 `v0.6.9`（`f453609f`），不重做 result-only 补丁；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；上游内测通道不随个人版发布。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、Flutter 全量测试（本机 16,724 通过、359 跳过；失败项为 golden 像素对比，以及 5 个依赖 Linux `/proc` 的伙伴日志用例、3 个品牌字体度量用例和 3 个 Node/macOS 的 `ui_config` 用例；品牌与 `ui_config` 用例已在合并前 `fd511b764` 基线上复现同类失败，golden 与平台用例由 Linux CI 复核）、三个 Dart 包全量测试（`dsh_client` 2,650 通过、`dsh_remote` 674 通过、`dsh_tavern` 3,800 通过，另有 3 个 macOS `/dev/fd` 与 1 个 `/private/var` 路径用例为环境差异）、指南与文案检查；runtime 由 Runtime workflow 重出；APK 构建与签名校验；安装启动冒烟结果见 Release 说明。
+
+### English
+
+- **Upstream sync.** Merges 59 commits (683 files, +65058/−9535) from upstream `main` since `fd511b764` (the endpoint of 1.2.19) to `6326eae0b`:
+  - **Tavern.** About 40 canvas and island fixes: messages build only visible rows, display styles and drafts are reused, floors are read on demand and offscreen renderers and subscriptions are released while the reading position survives reopening; variable reads stay current when writes arrive out of order, and script buttons, event registration and the audio panel bind to their owning canvas; worldbook entries clone less and regex budgets scan once; older WebKit styles stay compatible and stage pages follow the system text scale.
+  - **Companion.** Damaged screen and usage journals recover readable rows table by table and row by row, journals held by another process wait for that handle to be released, and a committed WAL stays with the set-aside file; Host usage survives an archive replacement or a read-only archive and is retried, reply writes report a damaged journal to the caller and can retry later; screen lines are spoken from the displayed text and leaving a room cancels idle replies; session rebinding adopts pre-1.7.0 bindings, screen-memory permission is requested when shown and sampling resumes after a restart.
+  - **Whale Island.** Adds 3D box-garden collectibles, a native frosted entry and a global serial-number claim service; the UI is rebuilt in the native style, roaming other people's rooms is removed, and window light shafts no longer pass through walls.
+  - **Full-stack performance and architecture (#3177).** Optimizations across chat, tavern, remote, UI/GPU, cold start and the runtime; adds the OKLCH theme, semantic colors and surface layers, engine-settings schema fields and sections, diagnostics secret masking, media formats and link routing.
+  - **Motion and wallpaper (#3194).** Fixes the companion-room bottom-bar fluid motion, chat progressive blur and wallpaper surface harmony, and adds optional motion detail, text shimmer and streaming motion.
+  - **Tests and fixes.** Aligns tavern paging, page performance and WebView settings tests, and brings main back to green.
+- **Known gaps.** Neither the repository nor the key directory has the companion pack, so this APK is built with `--no-companion`; the Remote plugin upstream `main` moves from `4ddc4338` to `6d720116` (one commit bounding Antigravity transcript reads) while `packages/plugin/package.json` already says `0.6.10` without a released `v0.6.10` tag/release, so by the release rules the App pin stays at `v0.6.9` (`f453609f`) and the result-only patch is not rebuilt; HarmonyOS video wallpapers/launch videos, phone-script replay and task-timing export remain unverified; the upstream preview channel does not ship in this personal release.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the full Flutter suite (16,724 passed and 359 skipped locally; the failures were golden pixel comparisons plus five companion journal cases that depend on Linux `/proc`, three brand font-metric cases and three Node/macOS `ui_config` cases, with the brand and `ui_config` cases reproduced on the pre-merge `fd511b764` baseline and the golden and platform cases left to Linux CI), full tests for all three Dart packages (`dsh_client` 2,650 passed, `dsh_remote` 674 passed, `dsh_tavern` 3,800 passed, with three macOS `/dev/fd` and one `/private/var` path case as environment differences), and the guide and localization checks; the runtime is rebuilt by the Runtime workflow; the APK is built and its signature verified; install/launch smoke results are in the Release notes.
 ## 1.2.19-resultonly.1 · 2026-12-07
 
 ### 中文
