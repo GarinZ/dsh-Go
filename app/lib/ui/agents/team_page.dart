@@ -60,14 +60,12 @@ class _TeamPageState extends ConsumerState<TeamPage> {
     setState(() => _enabling = false);
   }
 
-  void _open(String leadId, TeamMember member) {
+  void _open(String leadId, TeamMemberView view) {
+    final member = view.member;
     if (member.lead) {
       selectConversation(ref, member.id);
     } else {
-      selectSubagent(
-        ref,
-        SubagentAddress(parentSessionId: leadId, childSessionId: member.id, mode: SubagentMode.continuable),
-      );
+      selectSubagent(ref, SubagentAddress(parentSessionId: leadId, childSessionId: member.id, mode: view.mode));
     }
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
@@ -112,7 +110,7 @@ class _TeamPageState extends ConsumerState<TeamPage> {
       team: team,
       tab: _tab,
       onTab: (tab) => setState(() => _tab = tab),
-      onOpen: (member) => _open(leadId, member),
+      onOpen: (view) => _open(leadId, view),
     );
   }
 }
@@ -176,13 +174,13 @@ class _TeamView extends ConsumerWidget {
   final TeamSnapshot team;
   final _TeamTab tab;
   final ValueChanged<_TeamTab> onTab;
-  final ValueChanged<TeamMember> onOpen;
+  final ValueChanged<TeamMemberView> onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final sessions = ref.watch(hostSessionsProvider);
-    final members = teamMembers(team, sessions);
+    final members = ref.watch(teamRosterProvider(leadId));
     final leadTitle = sessions[leadId]?.title?.trim();
     final running = members.where((m) => m.running).length;
     final done = team.tasks.where((t) => t.status == 'completed').length;
@@ -305,7 +303,7 @@ class _MembersTab extends ConsumerWidget {
 
   final List<TeamMemberView> members;
   final String currentId;
-  final ValueChanged<TeamMember> onOpen;
+  final ValueChanged<TeamMemberView> onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -327,7 +325,9 @@ class _MembersTab extends ConsumerWidget {
                   builder: (context) {
                     final m = view.member;
                     final current = m.id == currentId;
-                    final duty = m.lead ? l10n.botsOwner : sessions[m.id]?.projections.subagentIdentity?.label;
+                    final duty = m.lead
+                        ? l10n.botsOwner
+                        : view.duty ?? sessions[m.id]?.projections.subagentIdentity?.label;
                     final model = view.model == null ? null : modelShortName(view.model, catalog);
                     final failed = m.error != null;
                     return AgentRow(
@@ -340,7 +340,7 @@ class _MembersTab extends ConsumerWidget {
                       ),
                       tone: agentTone(view.state),
                       stateLabel: view.stateLabel,
-                      onTap: current || m.phase != 'active' ? null : () => onOpen(m),
+                      onTap: current || (!m.lead && view.mode == SubagentMode.external) ? null : () => onOpen(view),
                     );
                   },
                 ),

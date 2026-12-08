@@ -52,17 +52,19 @@ enum SubagentMode {
 
 /// One direct child in a parent's `subagentCatalog` projection.
 class SubagentCatalogEntry {
-  const SubagentCatalogEntry({required this.id, required this.mode, this.label, this.createdAt});
+  const SubagentCatalogEntry({required this.id, required this.mode, this.label, this.name, this.createdAt});
 
   static SubagentCatalogEntry? fromJson(Object? json) {
     final map = asMap(json);
     final id = asString(map?['id']);
     if (map == null || id == null || id.isEmpty) return null;
     final label = asString(map['label'])?.trim();
+    final name = asString(map['name'])?.trim();
     return SubagentCatalogEntry(
       id: id,
       mode: SubagentMode.parse(map['mode']),
       label: label == null || label.isEmpty ? null : label,
+      name: name == null || name.isEmpty ? null : name,
       createdAt: asEpochMs(map['createdAt']),
     );
   }
@@ -78,6 +80,10 @@ class SubagentCatalogEntry {
 
   /// Durable creation label (the `description` the parent gave the task).
   final String? label;
+
+  /// Permanent lower-case name (catalog version 3): what the roster calls
+  /// this child once the host sends one.
+  final String? name;
   final DateTime? createdAt;
 }
 
@@ -412,13 +418,19 @@ class TeamTask {
 }
 
 /// The `agentTeam` projection of a Lead Session.
+///
+/// DSH 0.2.3 replaced the roster with `enabled`/`tasks`: the members are now
+/// the Lead's direct subagents (its `subagentCatalog`), and [enabled] says
+/// whether Teams mode is on. Earlier hosts still send `members`.
 class TeamSnapshot {
-  const TeamSnapshot({this.members = const [], this.tasks = const [], this.failure});
+  const TeamSnapshot({this.enabled = true, this.members = const [], this.tasks = const [], this.failure});
 
   static TeamSnapshot? fromJson(Object? json) {
     final map = asMap(json);
     if (map == null) return null;
     return TeamSnapshot(
+      // rc.1 sent no `enabled`: the projection only existed with the bundle on.
+      enabled: map.containsKey('enabled') ? map['enabled'] == true : true,
       members: [for (final m in asListOrEmpty(map['members'])) ?TeamMember.fromJson(m)],
       tasks: [for (final t in asListOrEmpty(map['tasks'])) ?TeamTask.fromJson(t)],
       failure: asString(map['failure']),
@@ -427,6 +439,11 @@ class TeamSnapshot {
 
   static const empty = TeamSnapshot();
 
+  /// Whether Agent Teams mode is on for the Lead.
+  final bool enabled;
+
+  /// The roster on hosts that still send one (before 0.2.3); empty when the
+  /// members come from the subagent catalog instead.
   final List<TeamMember> members;
   final List<TeamTask> tasks;
 

@@ -151,6 +151,35 @@ void main() {
       expect(const SessionProjections(1, {}).agentTeam, isNull);
     });
 
+    test('0.2.3 team: enabled replaces the roster, catalog names are kept', () {
+      final on = SessionProjections(1, {
+        'agentTeam': {'enabled': true, 'tasks': []},
+      }).agentTeam!;
+      expect(on.enabled, isTrue);
+      expect(on.members, isEmpty);
+      expect(on.teammates, isEmpty);
+
+      final off = SessionProjections(1, {
+        'agentTeam': {'enabled': false, 'tasks': []},
+      }).agentTeam!;
+      expect(off.enabled, isFalse);
+
+      // rc.1 sent no `enabled`: the projection only existed while the team ran.
+      final legacy = SessionProjections(1, {
+        'agentTeam': {'members': [], 'tasks': []},
+      }).agentTeam!;
+      expect(legacy.enabled, isTrue);
+
+      final catalog = SessionProjections(1, {
+        'subagentCatalog': [
+          {'mode': 'continuable', 'label': 'review the diff', 'name': 'alpha', 'id': 'c1'},
+          {'mode': 'continuable', 'label': 'review the diff', 'id': 'c2'},
+        ],
+      }).subagentCatalog!;
+      expect(catalog.first.name, 'alpha');
+      expect(catalog.last.name, isNull);
+    });
+
     test('team messages: relay source with the Team prefix, not plain agent messages', () {
       SessionLogEvent message(Map<String, Object?> source, List<String> texts) => SessionLogEvent.fromJson({
         'seq': 7,

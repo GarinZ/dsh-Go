@@ -23,13 +23,18 @@ import '../providers/support.dart' show goldenTall, settle;
 import '../shell/golden_harness.dart' show goldenApp, loadGoldenFonts;
 import 'support.dart';
 
-List<Override> _overrides({TeamSnapshot? team, FakeInstalled? installed, String session = parentId}) => [
+List<Override> _overrides({
+  TeamSnapshot? team,
+  FakeInstalled? installed,
+  String session = parentId,
+  Map<String, SessionSummary>? sessions,
+}) => [
   activeConnectionProvider.overrideWithValue(AsyncData<HostConnection?>(fakeConnection)),
   currentSessionProvider.overrideWith(() => FixedSession(session)),
   modelCatalogProvider.overrideWith((ref) async => testCatalog),
   localSafeModeProvider.overrideWithValue(false),
   ...agentsOverrides(
-    sampleAgentSessions(withTeam: team != null),
+    sessions ?? sampleAgentSessions(withTeam: team != null),
     team: team,
     messages: sampleMessages(),
     installed: installed,
@@ -41,6 +46,7 @@ Future<ProviderContainer> _pump(
   TeamSnapshot? team,
   FakeInstalled? installed,
   Widget? home,
+  Map<String, SessionSummary>? sessions,
 }) async {
   await tester.runAsync(loadGoldenFonts);
   tester.view.devicePixelRatio = 2;
@@ -50,7 +56,7 @@ Future<ProviderContainer> _pump(
     goldenApp(
       home: home ?? const TeamPage(),
       brightness: Brightness.light,
-      overrides: _overrides(team: team, installed: installed),
+      overrides: _overrides(team: team, installed: installed, sessions: sessions),
     ),
   );
   await settle(tester);
@@ -102,6 +108,22 @@ void main() {
     expect(find.byType(TeamPage), findsNothing);
     expect(container.read(currentSessionProvider), testsId);
     expect(fakeConnection.client.subagentRoute(testsId)?.parentSessionId, parentId);
+  });
+
+  testWidgets('a rosterless 0.2.3 team lists its subagents and opens them', (tester) async {
+    final team = SessionProjections(1, {
+      'agentTeam': {'enabled': false, 'tasks': []},
+    }).agentTeam!;
+    await _pump(tester, team: team, sessions: sampleAgentSessions());
+    expect(find.text('lead'), findsOneWidget);
+    expect(find.text('审查改动'), findsOneWidget);
+    expect(find.text('补连点的测试'), findsOneWidget);
+    expect(find.text('查 CI 日志'), findsOneWidget);
+    expect(find.text('运行中'), findsOneWidget);
+    final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    await tester.tap(find.text('审查改动'));
+    await settle(tester);
+    expect(container.read(currentSessionProvider), reviewerId);
   });
 
   testWidgets('team tabs have three equal segments without duplicate counts', (tester) async {
