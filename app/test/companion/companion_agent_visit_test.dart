@@ -334,18 +334,29 @@ class _HeldScreenRoutes extends _FirstScreenBinding {
 }
 
 class _FirstScreenVisit {
-  _FirstScreenVisit(this.visit, this.peer, this.bindings, this.writes, this.preparations, this.order, this.historyReads);
+  _FirstScreenVisit(
+    this.visit,
+    this.peer,
+    this.bindings,
+    this.writes,
+    this.preparations,
+    this.rebinds,
+    this.order,
+    this.historyReads,
+  );
   final _Visit visit;
   final CompanionSessionPeer peer;
   final _FirstScreenBinding bindings;
   final List<Map<String, Object?>> writes;
   final List<Map<String, Object?>> preparations;
+  final List<Map<String, Object?>> rebinds;
   final List<String> order;
   final List<Map<String, Object?>> historyReads;
 
   static Future<_FirstScreenVisit> open({
     Future<int> Function()? receipt,
     Future<int> Function()? prepareReceipt,
+    Future<int> Function()? rebindReceipt,
     String? memoryPath,
     bool contextSupported = true,
     bool loadSavedBindings = false,
@@ -357,6 +368,7 @@ class _FirstScreenVisit {
   }) async {
     final writes = <Map<String, Object?>>[];
     final preparations = <Map<String, Object?>>[];
+    final rebinds = <Map<String, Object?>>[];
     final order = <String>[];
     final historyReads = <Map<String, Object?>>[];
     final preparedSessions = <String>{};
@@ -419,6 +431,23 @@ class _FirstScreenVisit {
           'phoneMemory': true, 'phoneMemoryVersion': 3,
           'memoryMode': preparedSessions.contains(session) ? 'phone' : 'query',
         }));
+      } else if (contextSupported &&
+          request.method == 'POST' &&
+          request.uri.path == '$dshGoCompanionPath/phone-memory/rebind') {
+        final body = Map<String, Object?>.from(jsonDecode(await utf8.decoder.bind(request).join()) as Map);
+        rebinds.add(body);
+        order.add('rebind:${body['sessionId']}');
+        final status = await (rebindReceipt?.call() ?? Future.value(404));
+        if (status == 200) {
+          preparedSessions.add(body['sessionId']! as String);
+          request.response.write(jsonEncode(body));
+        } else {
+          request.response
+            ..statusCode = status
+            ..write(jsonEncode({
+              'error': {'code': status == 409 ? 'companion/memory-context-stale' : 'companion/not-found'},
+            }));
+        }
       } else if (request.method == 'POST' && request.uri.path == '$dshGoCompanionPath/screen-lines') {
         final body = Map<String, Object?>.from(jsonDecode(await utf8.decoder.bind(request).join()) as Map);
         writes.add(body);
@@ -462,7 +491,7 @@ class _FirstScreenVisit {
       sourceKey: companionBundledCharacterKey,
     );
     await visit.container.read(companionModeProvider.notifier).choose(CompanionMode.full);
-    return _FirstScreenVisit(visit, peer, bindings, writes, preparations, order, historyReads);
+    return _FirstScreenVisit(visit, peer, bindings, writes, preparations, rebinds, order, historyReads);
   }
 
   MemoryRow screen(int serial, int at, {String? phone, String? role, String? host}) => visit.memory.store.submitMessage(
@@ -2644,6 +2673,49 @@ void main() {
     });
   }
 
+  for (final route in ['quip', 'aside', 'full quip']) {
+    for (final (shown, closeArchive) in [(true, false), (false, false), (true, true), (false, true)]) {
+      test('a screen $route acknowledged after leaving its room retains the shown original: $shown, close archive: $closeArchive', () async {
+        const words = '月亮从右边的山后升起来了。';
+        final full = route == 'full quip';
+        final directory = Directory.systemTemp.createTempSync('shown-after-leaving-');
+        addTearDown(() => directory.deleteSync(recursive: true));
+        final path = '${directory.path}/memory.sqlite';
+        final client = full ? DshClient.withCarrier(_RestartRpc()) : null;
+        if (client != null) addTearDown(client.close);
+        final visit = await _Visit.open([if (route == 'aside') _message(words: words)],
+            memoryPath: path, connections: {if (client != null) HostRef.local: HostConnection(client: client, isLocal: true)},
+            sessions: full ? _ScreenSession() : null);
+        final ui = _AmbientUi()..entered = Completer<void>()..acknowledgement = Completer<bool>();
+        final resident = _screenStoryResident(visit, ui);
+        await resident.openMemory();
+        if (full) await visit.container.read(companionModeProvider.notifier).choose(CompanionMode.full);
+        final role = resident.characterId;
+        final showing = route != 'aside'
+            ? visit.agent.presentScreenQuip(text: words, emotion: 'calm', observedAtMs: _now,
+                source: const ModelSelection(provider: 'deepseek', model: 'deepseek-chat'))
+            : visit.agent.observeScreen(
+                context: {'type': 'screen_observation', 'observed_at_ms': _now, 'package_name': 'test.reader',
+                    'capture_method': 'tree', 'text': '窗外的月亮。'},
+                isCurrentObservation: () async => true,
+              );
+        await Future.any<void>([ui.entered!.future, showing.then((_) {})]);
+        expect(ui.presented.single.text, words);
+        visit.attachment.detach();
+        resident.close();
+        if (closeArchive) await visit.close();
+        ui.acknowledgement!.complete(shown);
+        expect(await showing, shown);
+        final observed = closeArchive ? CompanionMemoryStore(sqlite3.open(path), nowMilliseconds: () => _now) : visit.memory.store;
+        if (closeArchive) addTearDown(observed.close);
+        expect(observed.messages().map((row) => (row['text'], row['character_id'])), [
+          if (shown) (words, role),
+        ]);
+        if (shown) expect(observed.messages().single['id'], startsWith(full ? 'screen:bound-screen-session:' : 'screen::'));
+      });
+    }
+  }
+
   for (final route in ['quip', 'aside']) {
     test('screen $route preserves the shown words when model text contains a broken surrogate', () async {
       const modelWords = '船长\uD800看见鲸🐋\uDC00了。';
@@ -2798,6 +2870,91 @@ void main() {
       expect(history.contains(detail), keepsQuip);
     });
   }
+
+  test('a corrected clock ages previously shown speech after a later conversation and a cold open', () async {
+    final dir = await Directory.systemTemp.createTemp('screen-history-clock-');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = '${dir.path}/memory.sqlite';
+    const oldLine = '紫藤绕过石桥了。';
+    const newLine = '白鲸跃过了小船。';
+    var wall = _now + const Duration(days: 3).inMilliseconds;
+    var elapsed = 100000;
+    CompanionInitiativeClock clock() => CompanionInitiativeClock(wallMs: wall, monoMs: elapsed, offsetMinutes: 480);
+    final visit = await _Visit.open([_message(words: '我看到了。')], memoryPath: path, clock: clock);
+    final room = _screenStoryResident(visit, _AmbientUi());
+    await room.openMemory();
+    Future<bool> show(String words) => visit.agent.presentScreenQuip(text: words, emotion: 'calm', observedAtMs: wall,
+        source: const ModelSelection(provider: 'deepseek', model: 'deepseek-chat'));
+    expect(await show(oldLine), isTrue);
+    wall = _now;
+    elapsed += 1000;
+    visit.clockAt = wall;
+    await visit.attachment.submit('我也看到那座石桥了。');
+    expect(visit.attachment.error, isNull);
+    wall += const Duration(minutes: 29).inMilliseconds;
+    elapsed += const Duration(minutes: 29).inMilliseconds;
+    expect(visit.agent.screenLineRepeats(oldLine), isTrue);
+    final during = companionScreenLinesLately(visit.memory, room.characterId, now: wall);
+    final ages = companionScreenLinesInput(during, now: wall);
+    expect(ages.singleWhere((row) => row['text'] == oldLine)['minutes_ago'], 29);
+    visit.replies.add(_message(words: jsonEncode({
+      'scene': 'reading', 'mood': 'calm', 'salience': 0.3, 'busy': false, 'quip': '', 'emotion': 'neutral',
+    })));
+    expect(await visit.agent.classifyScreen(context: {
+      'type': 'screen_observation', 'observed_at_ms': wall, 'package_name': 'example.reader',
+      'capture_method': 'tree', 'text': '今天河边的故事。',
+    }), isNotNull);
+    final message = (visit.requests.last['messages']! as List).single as Map;
+    final input = jsonDecode(message['content']! as String) as Map;
+    for (final field in ['recent_conversation', 'your_recent_screen_lines']) {
+      final history = (input[field]! as List).cast<Map>();
+      expect(history.singleWhere((row) => row['text'] == oldLine)['minutes_ago'], 29, reason: field);
+    }
+    expect(await show(newLine), isTrue);
+    room.close();
+    await visit.close();
+    wall += const Duration(minutes: 2).inMilliseconds;
+    elapsed += const Duration(minutes: 2).inMilliseconds;
+    final cold = await _Visit.open([], memoryPath: path, clock: clock);
+    final again = _screenStoryResident(cold, _AmbientUi());
+    await again.openMemory();
+    addTearDown(() async { again.close(); await cold.close(); });
+    final shown = cold.memory.store.messages().where((row) => (row['id']! as String).startsWith('screen:'));
+    expect(shown.map((row) => row['text']), [oldLine, newLine]);
+    expect(shown.first['said_at_utc'], _now + const Duration(days: 3).inMilliseconds);
+    final recent = companionScreenLinesLately(cold.memory, again.characterId, now: wall);
+    expect([cold.agent.screenLineRepeats(oldLine), cold.agent.screenLineRepeats(newLine)], [false, true]);
+    expect(recent.map((row) => row.text), [newLine]);
+    wall = _now + const Duration(days: 3, minutes: 1).inMilliseconds;
+    expect(cold.agent.screenLineRepeats(oldLine), isFalse);
+  });
+
+  test('a corrected clock ages previously shown speech only in the recorded Host conversation', () async {
+    final visit = await _Visit.open([]);
+    addTearDown(visit.close);
+    final resident = _screenStoryResident(visit, _AmbientUi());
+    await resident.openMemory();
+    addTearDown(resident.close);
+    final store = visit.memory.store;
+    final session = store.lightSessionId;
+    final role = resident.characterId!;
+    final ahead = _now + const Duration(days: 3).inMilliseconds;
+    void add(String id, String? host, String speaker, String words, int when) => store.submitMessage(
+      id: id, sourceHostKey: host, sessionId: session, characterId: role,
+      role: speaker, text: words, saidAtUtc: when, offsetMinutes: 0,
+    );
+    add('screen:room:x:a', 'host-A', 'assistant', '海鸥展翅。', ahead);
+    add('screen:room:x:b', 'host-B', 'assistant', '小船靠岸。', ahead);
+    add('screen:room:x:legacy', null, 'assistant', '帆影渐远。', ahead);
+    add('user:room:x:reply', 'host-B', 'user', '靠岸了。', _now);
+    add('user:elsewhere:reply', 'host-A', 'user', '另一间房。', _now);
+    add('assistant:delayed', 'host-A', 'assistant', '先前的回复。', _now);
+    final recent = companionScreenLinesLately(visit.memory, role, now: _now + 31 * 60000);
+    expect(recent.map((row) => row.text), ['海鸥展翅。', '帆影渐远。']);
+    add('user:room:x:later', 'host-A', 'user', '我也见到了。', _now);
+    expect(companionScreenLinesLately(visit.memory, role, now: _now + 31 * 60000).map((row) => row.text),
+        ['帆影渐远。']);
+  });
 
   test('an aside checks the full recent window while its model sees eight screen lines', () async {
     const repeated = '紫藤绕过石桥了。';
@@ -4393,6 +4550,36 @@ void main() {
     });
   }
 
+  for (final route in ['quip', 'aside']) {
+    for (final permission in ['kept', 'enabled while showing', 'disabled and enabled while showing']) {
+      test('screen $route keeps its memory permission through acknowledgement: $permission', () async {
+        const words = '船尾亮起一盏蓝灯。';
+        final visit = await _Visit.open([if (route == 'aside') _message(words: words)]);
+        final ambient = _AmbientUi()..entered = Completer<void>()..acknowledgement = Completer<bool>();
+        await _screenStoryResident(visit, ambient).openMemory();
+        final store = visit.memory.store;
+        store.setScreenMemoryEnabled(permission != 'enabled while showing');
+        final showing = route == 'quip'
+            ? visit.agent.presentScreenQuip(text: words, emotion: 'calm', observedAtMs: _now,
+                source: const ModelSelection(provider: 'deepseek', model: 'deepseek-chat'))
+            : visit.agent.observeScreen(
+                context: {'type': 'screen_observation', 'observed_at_ms': _now,
+                  'package_name': 'test.reader', 'capture_method': 'tree', 'text': '船头出现了影子。'},
+                isCurrentObservation: () async => true,
+              );
+        await Future.any<void>([ambient.entered!.future, showing.then((_) {})]);
+        expect(ambient.presented.single.text, words);
+        if (permission == 'disabled and enabled while showing') store.setScreenMemoryEnabled(false);
+        store.setScreenMemoryEnabled(true);
+        ambient.acknowledgement!.complete(true);
+        expect(await showing, isTrue);
+        final original = store.messages().single;
+        expect(original['text'], words);
+        expect(original['extraction_reason'], permission == 'kept' ? isNot('screen_memory_disabled') : 'screen_memory_disabled');
+      });
+    }
+  }
+
   for (final (full, lateAck) in [(false, false), (true, false), (false, true), (true, true)]) {
     test('a queued screen line stays with the character who spoke it (full: $full, late ack: $lateAck)', () async {
       const line = '北面的山顶亮起了第三盏灯。';
@@ -4862,7 +5049,7 @@ void main() {
       const character = CompanionCharacter(name: '伙伴');
       const sourceKey = 'builtin:companion/whale-girl';
       visit.attachment.updateCharacter(character, const CompanionMoves(), sourceKey: sourceKey);
-      final ambient = _AmbientUi();
+      final ambient = _AmbientUi()..entered = Completer<void>();
       final resident = visit.agent.retainAlwaysOn(
         root: Future.value(visit.root),
         character: character,
@@ -4906,12 +5093,13 @@ void main() {
           case 'native stale':
             native.valid = false;
         }
-        native.releaseNote.complete();
-        // Drain the held native callback and its async continuations. There is
-        // no speech wait or presentation delay in this regression fixture.
-        await Future<void>.delayed(Duration.zero);
-        expect(ambient.presented, isEmpty);
-        expect(visit.memory.store.messages().where((row) => (row['id']! as String).startsWith('screen:')), isEmpty);
+        final waitsOnOldNote = boundary == 'restart' || boundary == 'host route';
+        if (!waitsOnOldNote) {
+          native.releaseNote.complete();
+          await Future<void>.delayed(Duration.zero);
+          expect(ambient.presented, isEmpty);
+          expect(visit.memory.store.messages().where((row) => (row['id']! as String).startsWith('screen:')), isEmpty);
+        }
         expect(observer.state.value['enabled'], isTrue);
         if (boundary == 'submit preparation') {
           releaseClock.complete();
@@ -4919,11 +5107,12 @@ void main() {
           expect(visit.requests, hasLength(2));
           expect(resident.recentMessages.map((row) => row['text']), ['先听我说这一件事。', '我在听。']);
         }
-        if (boundary == 'restart') {
-          // The same Observer and timer still work after the real 5-second
-          // live cadence; cancellation must not permanently disable watching.
-          ambient.entered = Completer<void>();
-          await ambient.entered!.future.timeout(const Duration(seconds: 8));
+        if (waitsOnOldNote) {
+          // The new room can speak while the former native note is still pending.
+          final shown = await ambient.entered!.future.then((_) => true)
+              .timeout(const Duration(seconds: 8), onTimeout: () => false);
+          expect(shown, isTrue, reason: 'a retired observation cannot occupy the next room');
+          native.releaseNote.complete();
           await Future<void>.delayed(Duration.zero);
           expect(visit.requests, hasLength(2));
           expect(ambient.presented.single.text, freshQuip);
@@ -12169,6 +12358,91 @@ void main() {
       } finally {
         if (!first.isCompleted) first.complete(503);
       }
+    }, _Loopback()),
+  );
+
+  test(
+    'a pre-1.7.0 saved companion session with unchanged archive and control revision adopts in place instead of replacing',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      var preparations = 0;
+      final fixture = await _FirstScreenVisit.open(
+        prepareReceipt: () async => ++preparations == 1 ? 409 : 200,
+        rebindReceipt: () async => 200,
+      );
+      final archive = fixture.visit.memory.store.archive;
+      fixture.bindings.binding = CompanionBinding(
+        'first-screen-session',
+        memoryArchiveId: archive['id']! as String,
+        memoryControlRevision: archive['control_revision']! as int,
+      );
+      await fixture.visit.attachment.submit('升级之后我们接着聊。');
+      expect(fixture.rebinds, [
+        {
+          'sessionId': 'first-screen-session',
+          'archiveId': archive['id'],
+          'controlRevision': archive['control_revision'],
+          'historyAfterSeq': archive['history_after_seq'],
+          'ifUnowned': true,
+        },
+      ]);
+      expect(fixture.preparations.map((update) => update['sessionId']), [
+        'first-screen-session',
+        'first-screen-session',
+      ]);
+      expect(fixture.peer.prompts.map((p) => p.session), ['first-screen-session']);
+      expect(fixture.bindings.binding?.sessionId, 'first-screen-session');
+      expect(fixture.visit.ui.failures, isEmpty);
+    }, _Loopback()),
+  );
+
+  test(
+    'a saved companion session does not reverse another phone transfer when ifUnowned adoption returns 409',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      var preparations = 0;
+      final fixture = await _FirstScreenVisit.open(
+        prepareReceipt: () async => ++preparations == 1 ? 409 : 200,
+        rebindReceipt: () async => 409,
+      );
+      final archive = fixture.visit.memory.store.archive;
+      fixture.bindings.binding = CompanionBinding(
+        'first-screen-session',
+        memoryArchiveId: archive['id']! as String,
+        memoryControlRevision: archive['control_revision']! as int,
+      );
+      await fixture.visit.attachment.submit('另一台手机接管之后不要抢回来。');
+      expect(fixture.rebinds, hasLength(1));
+      expect(fixture.rebinds.single['ifUnowned'], isTrue);
+      expect(fixture.preparations.map((update) => update['sessionId']), [
+        'first-screen-session',
+        'replacement-screen-session',
+      ]);
+      expect(fixture.peer.prompts.map((p) => p.session), ['replacement-screen-session']);
+      expect(fixture.visit.ui.failures, isEmpty);
+    }, _Loopback()),
+  );
+
+  test(
+    'a saved companion session falls back to replacement when an older bridge lacks /phone-memory/rebind',
+    () => HttpOverrides.runWithHttpOverrides(() async {
+      var preparations = 0;
+      final fixture = await _FirstScreenVisit.open(
+        prepareReceipt: () async => ++preparations == 1 ? 409 : 200,
+        rebindReceipt: () async => 404,
+      );
+      final archive = fixture.visit.memory.store.archive;
+      fixture.bindings.binding = CompanionBinding(
+        'first-screen-session',
+        memoryArchiveId: archive['id']! as String,
+        memoryControlRevision: archive['control_revision']! as int,
+      );
+      await fixture.visit.attachment.submit('旧主机升级前先降级换新会话。');
+      expect(fixture.rebinds, hasLength(1));
+      expect(fixture.preparations.map((update) => update['sessionId']), [
+        'first-screen-session',
+        'replacement-screen-session',
+      ]);
+      expect(fixture.peer.prompts.map((p) => p.session), ['replacement-screen-session']);
+      expect(fixture.visit.ui.failures, isEmpty);
     }, _Loopback()),
   );
 }

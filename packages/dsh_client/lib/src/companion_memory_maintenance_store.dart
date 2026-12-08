@@ -82,20 +82,18 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
     if (!const ['extract', 'organize'].contains(kind) || (offsetMinutes != null && offsetMinutes.abs() > 1440)) {
       throw ArgumentError('Invalid maintenance opportunity');
     }
-    final recoverOriginals = _originalRecoveryFailure != null || _hasNewTranscriptOriginal();
-    if (recoverOriginals || _maintenanceRecoveryLocked) {
-      // A normal opportunity must not wait on another writer or replay stale
-      // material. Reconcile the existing receipt and transcript queues in order.
-      _pollingRecoveryJournal = true;
-      try {
-        if (_maintenanceRecoveryLocked) _retryMaintenanceUsage();
-        if (recoverOriginals) {
-          _retryDeferredScreenUsage(recoverOriginals: true);
-          if (_originalRecoveryFailure != null) return null;
-        }
-      } finally {
-        _pollingRecoveryJournal = false;
-      }
+    final pendingEarlier = _pendingEarlierPhoneScreens?.call() ?? const <String>{};
+    final recoverOriginals = _originalRecoveryFailure != null ||
+        _hasNewTranscriptOriginal(pendingEarlierScreenIds: pendingEarlier);
+    // Maintenance also settles confirmed usage while a screen still belongs
+    // to its display callback. Probe the journal without waiting for a writer.
+    _pollingRecoveryJournal = true;
+    try {
+      if (_maintenanceRecoveryLocked) _retryMaintenanceUsage();
+      _retryDeferredScreenUsage(recoverOriginals: recoverOriginals, pendingEarlierScreenIds: pendingEarlier);
+      if (_originalRecoveryFailure != null) return null;
+    } finally {
+      _pollingRecoveryJournal = false;
     }
     MemoryRow context(
       List<MemoryRow> sources,
@@ -773,24 +771,10 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
   void _retryMaintenanceReceiptTable(Database journal, String table, {required bool notSent}) {
     if (journal.select("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", [table]).isEmpty) return;
     final archiveId = archive['id'];
-    for (final saved in journal.select('SELECT * FROM $table WHERE archive_id=?', [archiveId])) {
-      final binding = [
-        for (final key in [
-          'archive_id',
-          'turn_id',
-          'request_id',
-          'provider',
-          'model',
-          'raw_usage',
-          'observed_sent_at_ms',
-        ])
-          saved[key],
-        if (notSent) false,
-      ];
-      if (_screenUsageChecksum(binding) != saved['checksum']) continue;
-      final usage = jsonDecode(saved['raw_usage'] as String) as Map<String, Object?>;
-      final terminal = usage['terminal'];
-      if (terminal is! String || (usage['usage_semantics'] != null && usage['usage_semantics'] is! String)) continue;
+    for (final saved in _usageReceiptsForArchive(journal, table, archiveId)) {
+      final receipt = _journalUsage(table, saved);
+      if (receipt == null) continue;
+      final usage = receipt.usage, terminal = usage['terminal'] as String;
       _transaction(() {
         final rows = _db.select(
           '''
@@ -817,7 +801,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
             (terminal == 'provider_error' && usage['http_status'] == 200 &&
              const {'rate_limit_error', 'overloaded_error'}.contains(usage['initial_provider_rejection']));
         final mayReopen = !unexamined || turn == null || turn['closed'] == 0 ||
-            !_capturedScreenScope(turn) || _ownsPendingScreenScope(turn['id'] as String);
+            !_screenScopeRequiresMarker(turn) || _ownsPendingScreenScope(turn['id'] as String);
         if (released) {
           _recordUnsentUsage(row, usage);
           // A first reader may already have retired the claim while the
@@ -860,11 +844,8 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
           }
         }
       });
-      journal.execute('DELETE FROM $table WHERE archive_id=? AND request_id=? AND checksum=?', [
-        archiveId,
-        saved['request_id'],
-        saved['checksum'],
-      ]);
+      _deleteReplayedReceipt(journal, false, (table: table, id: saved['request_id'] as String,
+        hostRequest: null, checksum: saved['checksum'] as String));
     }
   }
 
@@ -1266,15 +1247,15 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
       final day = claim['local_day'] as String;
       final zone = claim['zone_id'] as String;
       final sources = _agentMaintenanceSources(claim, role);
-      // A shared screen source belongs to its captured diary date. Reopen
-      // that original opportunity after cooldown instead of dating it anew.
+      // Retry a rejected shared diary on its captured date when that scope
+      // still has sources, including ordinary conversation.
       if (row['reason'] == 'quota') {
         // A private child may retain material that the shared context cannot use.
         final privateWork = unfinished.whereType<String>();
         if (sources.isEmpty && !privateWork.any((child) => _agentMaintenanceSources(claim, child).isNotEmpty)) {
           continue;
         }
-      } else if (!full && !sources.any((s) => s['character_id'] == null && isCompanionScreenMemorySource(s))) {
+      } else if (!full && sources.isEmpty) {
         continue;
       }
       final scopes = jsonDecode(claim['scope_card_revisions'] as String) as Map<String, dynamic>;
@@ -1560,7 +1541,9 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
     }
   }
 
-  bool _capturedScreenScope(Row turn) => _db.select('''
+  // Earlier readers only wrote a pending marker for a screen line with this
+  // exact role. A missing marker has no meaning for their other shared lines.
+  bool _screenScopeRequiresMarker(Row turn) => _db.select('''
     SELECT 1 FROM memory_agent_maintenance_claims p JOIN json_each(p.source_revisions) captured
       JOIN memory_messages m ON m.id=captured.key
     WHERE p.id=? AND m.role='assistant' AND m.character_id IS ? AND substr(m.id,1,7)='screen:' LIMIT 1
@@ -1587,7 +1570,7 @@ extension CompanionMemoryMaintenanceStore on CompanionMemoryStore {
     // Only this actually served scope, never the parent's unserved roles.
     final cards = _agentRevisions(turn['shown_cards'] as String);
     final provisional = !successful && !_agentMaintenanceEffectPossible(turn, includeMissingUsage: false);
-    if (provisional && _capturedScreenScope(turn)) _rememberPendingScreenScope(turn);
+    if (provisional && _screenScopeRequiresMarker(turn)) _rememberPendingScreenScope(turn);
     if (provisional && cards.isNotEmpty) {
       _db.execute('''CREATE TABLE IF NOT EXISTS memory_agent_pending_card_reviews(
         turn_id TEXT NOT NULL REFERENCES memory_agent_turns(id) ON DELETE CASCADE,
