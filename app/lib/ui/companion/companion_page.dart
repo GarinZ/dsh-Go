@@ -416,7 +416,8 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
 
   String _rawEraseQuestion(L10n l10n, CompanionPendingRawErase erase) {
     final preview = erase.previewText.trim();
-    final quote = preview.runes.length > 18 ? '${String.fromCharCodes(preview.runes.take(18))}…' : preview;
+    final prefix = companionGraphemePrefix(preview, 18);
+    final quote = prefix.length < preview.length ? '$prefix…' : preview;
     return erase.rawMessageCount > 1
         ? l10n.companionRawEraseAskMany(quote, erase.rawMessageCount)
         : l10n.companionRawEraseAsk(quote);
@@ -1556,7 +1557,9 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   void _renamedTo(String name) {
     if (!mounted || !_stageReady) return;
     final l10n = context.l10n;
-    _remember('renamed', '对方刚给你起了新名字「$name」');
+    const renamed = '对方刚给你起了新名字';
+    final detail = '$renamed「$name」';
+    _remember('renamed', detail.runes.length <= 160 ? detail : renamed);
     _stage.command('emotion', {'name': 'happy', 'hold': 3200});
     _stage.command('action', {'name': 'hop'});
     _say(l10n.companionRenamed(name));
@@ -2408,7 +2411,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         _showBubble(error, hold: const Duration(seconds: 6), error: true, clearTasks: false);
       } else if (reply.words.isNotEmpty) {
         if (!_replyClearedWidget) {
-          _widgetUpdate(line: reply.words.length > 80 ? '${reply.words.substring(0, 79)}…' : reply.words);
+          _widgetUpdate(line: reply.words.length > 80 ? '${CharacterRange.at(reply.words, 79).stringBefore}…' : reply.words);
         }
         _bubbleTimer?.cancel();
         _bubbleTimer = Timer(Duration(milliseconds: 9000 + reply.words.length * 60), () {
@@ -2758,13 +2761,17 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
       if (store == null) return const [];
       final role = _attachment.characterId;
       // When it was said, and whether about the screen, for the full log.
-      CompanionLogEntry timed(CompanionLogEntry entry, Map<String, Object?> row) {
+      CompanionLogEntry? timed(CompanionLogEntry entry, Map<String, Object?> row) {
         final ms = row['said_at_utc'];
         final at = ms is int ? DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true) : null;
         final screen = (row['id']! as String).startsWith(companionScreenLinePrefix);
+        final words = screen && entry.speaker == CompanionLogSpeaker.her
+            ? companionLogScreenWords(row['text']! as String)
+            : entry.text;
+        if (screen && entry.speaker == CompanionLogSpeaker.her && !companionLogHasVisibleText(words)) return null;
         return switch (entry.speaker) {
           CompanionLogSpeaker.you => CompanionLogEntry.you(entry.text, at: at),
-          CompanionLogSpeaker.her => CompanionLogEntry.her(entry.text, who: entry.who, at: at, screen: screen),
+          CompanionLogSpeaker.her => CompanionLogEntry.her(words, who: entry.who, at: at, screen: screen),
           _ => entry,
         };
       }
@@ -2778,7 +2785,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                   ? CompanionLine.user(row['text']! as String)
                   : CompanionLine.her(row['text']! as String),
             ], legacy: row['character_id'] == null))
-              timed(entry, row),
+              ?timed(entry, row),
       ];
       if (!_logOpen) return project();
       // New/edited messages advance next_seq. Forget can remove older messages
@@ -2868,7 +2875,9 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
               phoneScreenLines: _screenLines(id),
               hostScreenLineIds: {
                 for (final event in controller.events.whereType<AssistantMessageEvent>())
-                  if (event.message.id.startsWith(companionScreenLinePrefix)) event.message.id,
+                  if (event.message.id.startsWith(companionScreenLinePrefix) &&
+                      companionLogHasVisibleText(companionLogScreenWords(event.message.text)))
+                    event.message.id,
               },
               artifacts: ref.watch(sessionArtifactsProvider(id)),
               olderToCome: chat.hasMoreHistory,
@@ -4228,8 +4237,13 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     ref.listen(companionRenamedProvider, (_, name) {
       if (name == null) return;
       ref.read(companionRenamedProvider.notifier).set(null);
-      // After the page over her has gone.
-      Timer(const Duration(milliseconds: 450), () => _renamedTo(name));
+      // The settings page can close just before the person switches companions.
+      final current = _currentRoom();
+      Timer(const Duration(milliseconds: 450), () {
+        if (current()) {
+          _renamedTo(name);
+        }
+      });
     });
     _queueObserve();
     final surfaces = DshSurfaces.of(context);

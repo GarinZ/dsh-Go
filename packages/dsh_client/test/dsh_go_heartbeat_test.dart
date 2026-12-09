@@ -26,6 +26,11 @@ void main() {
       expect(h.host.connections.all, hasLength(1));
       // Settle the probe this window dispatched so teardown cannot race it.
       await h.drainProbeIfSent();
+      expect(
+        original.incoming.all.where((message) => message['t'] == 'pong'),
+        hasLength(original.sent.where((message) => message['t'] == 'ping').length),
+        reason: 'every application heartbeat sent on the original socket has a reply before teardown',
+      );
     });
   });
 
