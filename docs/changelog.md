@@ -2,6 +2,31 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.22-resultonly.1 · 2026-12-09
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `6326eae0b`（1.2.20 的合并终点）以来的 9 个提交（150 个文件，+7327/−1069），到 `276e39655`：
+  - **伙伴（Companion）。** 7 个修复：损坏的屏幕与用量日志按表按行恢复可读记录、等待其他进程释放句柄、隔离的 WAL 随文件保留；Host 用量在归档替换、只读归档和时钟回拨后仍能结算并唤醒；屏幕台词在编辑后保留已读行、按显示文本朗读，不可见行不入账；会话/房间重命名、重启与时钟跳变后保留模型、通知上限与小组件快照；忙碌检查时等待中的原始消息保持在前，其他进程写入的 Host 用量会通知已打开的 room。
+  - **聊天渐进模糊（#3273）。** 换成 Impeller 连续着色器并按羽化对齐，消除聊天顶底栏渐进模糊的硬边界。
+  - **鲸屿（#3234）。** 窗外光束不再穿墙，页面自带的 HUD 收起，海报与小屋观感重做。
+  - **运行时补丁。** 新增伙伴屏幕行回执补丁与 6 个 piai 用量/断连补丁，`pins.json` 与 `series` 同步更新。
+- **版本与文档修正。** 1.2.21 发版时只改了 `app/pubspec.yaml`，`app/lib/state/app_info.dart` 与用户指南仍停在 1.2.20，导致 `guide_sync.py --check` 失败、main 的 CI 在「Generated files, tooling, SDK, web」一项失败；本版把这四处一起对齐到 1.2.22，并恢复 CI。1.2.21 没有独立的更新日志条目，一并记在这里。
+- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；Remote 插件上游 `main` 从 `6d720116` 同步到 `66568a34`（16 个提交，含 #828/#834/#835 安全加固），但上游仍只发布到 `v0.6.9`，`packages/plugin/package.json` 的 `0.6.10` 尚未发版，按发版规则 App pin 保持 `v0.6.9`（`f453609f`），不重做 result-only 补丁；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；上游内测通道不随个人版发布。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、受影响 Flutter 用例（本机 2,107 通过、30 跳过；3 个伙伴日志隔离用例在合并前基线同样失败；全量由 Linux CI 分片复核）、`dsh_client` 除 3 个在基线同样失败的 `/dev/fd` 用例外通过（4 跳过）、`dsh_remote` 674 通过 4 跳过、`tooling` 单元测试（1 个本机 macOS `stat -c` 用例外通过）、指南与文案检查；APK 构建与签名校验；安装启动冒烟见 Release 说明。
+
+### English
+
+- **Upstream sync.** Merges 9 commits (150 files, +7327/−1069) from upstream `main` since `6326eae0b` (the endpoint of 1.2.20) to `276e39655`:
+  - **Companion.** Seven fixes: damaged screen and usage journals recover readable rows table by table and row by row, wait for another process to release its handle, and keep an isolated WAL beside the set-aside file; Host usage still settles and wakes after an archive replacement, a read-only archive or a clock rollback; screen lines keep their read rows after edits, are spoken from the displayed text, and invisible rows never enter the ledger; models, notice caps and widget snapshots survive session/room renames, restarts and clock jumps; while a busy check runs, waiting originals stay in front, and Host usage written by another process notifies the open room.
+  - **Chat progressive blur (#3273).** Switches to an Impeller continuous shader aligned with the feather, removing the hard edge at the top and bottom chat chrome.
+  - **Whale Island (#3234).** Window light shafts no longer pass through walls, the built-in HUD is folded away, and the poster and cottage look are reworked.
+  - **Runtime patches.** Adds the companion screen-line receipt patch and six piai usage/disconnect patches with synchronized `pins.json` and `series`.
+- **Version and docs fix.** The 1.2.21 release only bumped `app/pubspec.yaml`; `app/lib/state/app_info.dart` and the user guide still said 1.2.20, which failed `guide_sync.py --check` and the "Generated files, tooling, SDK, web" job on `main`. This release aligns all four places to 1.2.22 and restores CI. 1.2.21 has no changelog entry of its own and is recorded here.
+- **Known gaps.** Neither the repository nor the key directory has the companion pack, so this APK is built with `--no-companion`; the Remote plugin upstream `main` moves from `6d720116` to `66568a34` (16 commits, including the #828/#834/#835 security hardening), but upstream still only releases `v0.6.9` while `packages/plugin/package.json` already says `0.6.10` without a release, so by the release rules the App pin stays at `v0.6.9` (`f453609f`) and the result-only patch is not rebuilt; HarmonyOS video wallpapers/launch videos, phone-script replay and task-timing export remain unverified; the upstream preview channel does not ship in this personal release.
+- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
+- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the affected Flutter cases (2,107 passed and 30 skipped locally; three companion journal isolation cases fail the same way on the pre-merge baseline, with the full suite rechecked by Linux CI shards), `dsh_client` (all but three `/dev/fd` cases that fail the same way on the baseline, 4 skipped), `dsh_remote` 674 passed and 4 skipped, `tooling` unit tests (all but one pre-existing macOS `stat -c` case), and the guide and localization checks; the APK is built and its signature verified; install/launch smoke results are in the Release notes.
 ## 1.2.20-resultonly.1 · 2026-12-08
 
 ### 中文
