@@ -2,6 +2,42 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.23-resultonly.1 · 2026-12-10
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `276e39655`（1.2.22 的合并终点）以来的 36 个提交（549 个文件，+42328/−1353），到 `8684eaee4`（1.8.1）：
+  - **伙伴门廊（Companion porch）。** 邻居、来访、明信片与邮箱的整套流程：草稿跟随伙伴切换、配对被撤回后的扫描、拜访与回礼、邮箱检查与过期扫描，以及按字素安全处理的卡片草稿和电话号码脱敏等修复。
+  - **伙伴房间。** 把她放在玻璃球中央并支持在球内移动，记住上次的视角。
+  - **安卓工作区共享。** 新增 SAF Ubuntu 工作区共享与 rootfs 维护模式（#3319），并完善 tawcroot 回退归因、池处理与启动缓存清理。
+  - **酒馆（Tavern）。** 合并 35 个画布、岛屿、预设与 MVU 修复及性能更新。
+  - **抽屉与来过的日子。** 在线人数换成日历，并在「来过的日子」显示 GitHub star 数。
+  - **分享 worker。** 支持 If-Range、缓存查找规范化、大小写不敏感 Bearer、主题返工预览与更安全的上传。
+  - **界面修复。** 新对话底栏的硬边界线与 BackdropVeil 羽化接缝、视频壁纸接缝、门廊/酒馆第三方模型和她的模型行。
+  - **鸿蒙。** 增加在 GitHub 公共 runner 上构建未签名 HAP 的工作流。
+- **Remote 插件同步。** 上游 `main` 从 `66568a34` 同步到 `8e567efb`（12 个提交，48 个文件），含 server/store 安全加固、Markdown 增量解析、工作区文件预览、客户端控制与 ACP 虚拟 harness、Noise/ChaCha 等修复；上游仍只发布到 `v0.6.9`，`packages/plugin/package.json` 的 `0.6.10` 尚未发版，App pin 保持 `v0.6.9`（`f453609f`），不重做 result-only 补丁。
+- **版本与文档。** 版本对齐到 `1.2.23-resultonly.1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；上游内测通道不随个人版发布。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`；全量 Flutter 测试本机 17,320 通过、373 跳过，1,015 个 golden 像素差异属 Linux 基线、由 Linux 重画后交 CI 复核；`dsh_client` 2,736 通过、52 跳过、3 个在基线同样失败的伙伴日志用例；`dsh_remote` 675 通过、4 跳过；指南与文案检查；APK 构建与签名校验；安装启动冒烟见 Release 说明。
+
+### English
+
+- **Upstream sync.** Merged 36 commits (549 files, +42,328/−1,353) from upstream `main` since `276e39655` (the 1.2.22 merge point) through `8684eaee4` (1.8.1):
+  - **Companion porch.** Neighbors, visits, postcards and the mailbox: drafts follow a companion switch, pairing scans after a withdrawal, visits and return gifts, mailbox checks and expiry scans, plus grapheme-safe card drafts and phone-number masking.
+  - **Companion room.** Centre her in the glass ball, let her be moved inside it, and remember her view.
+  - **Android workspace sharing.** SAF Ubuntu workspace sharing and a rootfs maintenance mode (#3319), with tawcroot fallback attribution, pool handling and boot-cache teardown refined.
+  - **Tavern.** 35 canvas, island, preset and MVU fixes plus performance updates.
+  - **Drawer and 来过的日子.** Your days instead of the online count, and the GitHub star count in 来过的日子.
+  - **Share worker.** If-Range, normalized cache lookups, case-insensitive Bearer, theme rework previews and safer uploads.
+  - **UI fixes.** The new-chat footer seam and BackdropVeil feathering seam, video wallpaper seam, third-party models for the porch and tavern, and her model row.
+  - **HarmonyOS.** A public GitHub-hosted workflow that builds an unsigned HAP.
+- **Remote plugin sync.** Upstream `main` moved from `66568a34` to `8e567efb` (12 commits, 48 files): server/store hardening, incremental Markdown parsing, the workspace file viewer, client control, the ACP virtual harness and Noise/ChaCha fixes. Upstream still releases only through `v0.6.9`; `0.6.10` in `packages/plugin/package.json` is unreleased, so the app pin stays at `v0.6.9` (`f453609f`) and the result-only patch is not rebuilt.
+- **Version and docs.** Aligned to `1.2.23-resultonly.1`: `app_info.dart`, both user-guide headers and the changelog, then regenerated the dsh-go-guide skill.
+- **Known gaps.** The repo and keystore directory still have no companion pack, so this APK is built with `--no-companion`; HarmonyOS video wallpaper/startup video, phone script replay and task-duration export remain unverified; the upstream beta channel is not part of the personal build.
+- **Fork changes kept.** Result-only sync, the personal update feed, and their docs and runtime patches.
+- **Verification.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`; the full Flutter suite locally: 17,320 passed, 373 skipped, with 1,015 golden pixel diffs belonging to the Linux baseline, re-rendered on Linux and checked by CI; `dsh_client`: 2,736 passed, 52 skipped and the same 3 companion-journal failures as the baseline; `dsh_remote`: 675 passed, 4 skipped; guide and l10n checks; APK build and signature checks; install/launch smoke in the release notes.
+
 ## 1.2.22-resultonly.1 · 2026-12-09
 
 ### 中文
