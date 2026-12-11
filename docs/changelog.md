@@ -2,6 +2,42 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.24-resultonly.1 · 2026-12-11
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 自 `8684eaee4`（1.8.1 的合并终点）以来的 28 个提交（1301 个文件，+44680/−42034），到 `b66517c7e`（1.8.2 及其后续修复）：
+  - **伙伴门廊真实对聊。** 派她出门串门时，两位伙伴会在各自手机上用各自的模型你来我往聊满 4 句，消息经加密盲信箱异步传递，双方无需同时在线；对方版本较旧、关闭亲自接待、开启深潜或超过一天未回话时，本机仍会优雅收尾并送达兼容旧版的明信片。门廊新增「她自己接待客人」（默认开启）与「串门时可以聊起你们的事」（默认关闭），串门结束后双方伙伴各自把这次串门记进记忆。
+  - **精简模式。** 首次运行选好本机或远程主机后新增「要精简一点吗？」引导，可收起伙伴小屋、酒馆、桌宠、鲸屿卡片与社区；在 **设置 › 界面 › 精简模式** 中随时单项恢复，老用户升级后默认保持原有界面。
+  - **纸面鲸屿卡片与更精致的 3D 盒庭。** 分享卡片重绘为 3:4 纸面海报：双线边框与四角星标、透明底立体盒庭剪影、每座主题小屋专属短句、带仓库二维码的齿孔邮票与 6 种主题纸色；盒庭界面统一衬线标题、单行底部控件与更柔和的加载过渡。
+  - **双源插件市场与创意工坊双列改版。** 插件市场拆成互不阻塞的 **DSH Go 市场** 与 **社区目录** 双视图（10 大分类、18 个多选标签、收录 113 款插件），新增安装量统计、点赞、多维度排序与匿名口碑短签；创意工坊改为双列视觉网格，支持分类排序、创作者里程碑徽章、主题包免落盘实时预览与离线可导出的桌搭分享码。
+  - **对话轨迹与消息时间。** 对话详情的「轨迹」升级为轮次目录：点卡片可直接跳回聊天中的那一轮（自动加载更早历史并高亮落点），点箭头独立展开或收起步骤；聊天里轻点任意消息即可展开发送时间（AI 回复附模型名）。
+  - **官方下载渠道提示。** 首次启动与升级后新增安全提示页，列出唯一官方 GitHub 仓库、官方网站与作者主页，提醒防范盗版站点与篡改安装包。
+  - **稳定加固。** 同一结契码 30 分钟内可连续接待多位好友，邻居支持搜索与置顶，任意一方重装后结契可修复；分享 worker 支持撤回未完成投稿、修正内测密钥过期时间，发版脚本在检查失败时停止；上游文档清理并重建架构图。
+- **Remote 插件同步。** 上游 `main` 从 `8e567efb` 同步到 `2c4f5df6`（52 个提交，289 个文件），含 RpcRouter 声明式路由表、移动端停止与分享处理、共享图片隔离等修复；上游最新 release 仍为 `v0.6.9`（`f453609f`），`packages/plugin` 的 `0.6.10` 尚未发版，App pin 保持 `v0.6.9`，不重做 result-only 补丁。
+- **运行时。** `runtime/build-runtime.sh` 的 proot pin 从 `5.1.107.104` 升到 `5.1.107.105`：外部镜像已移除旧包，新 pin 的 deb 与源码 sha256 均已在线复核，deb 内 `usr/bin/proot` 与 `usr/libexec/proot/loader` 路径未变。
+- **版本与文档。** 版本对齐到 `1.2.24-resultonly.1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`；全量 Flutter 测试本机 17,662 通过、379 跳过，1,025 个 golden 像素差异属 macOS 本机渲染，以 Linux 重画产物为准；2 个 companion 流式状态用例在首轮 Linux 分片超时，重跑与本地各 3 次均通过（慢 runner 抖动，测试未改）；`dsh_client` 2,750 通过、52 跳过、3 个与基线 `a66dbb537` 相同的伙伴日志用例失败；`dsh_remote` 675 通过、4 跳过；runtime 单元测试 139 通过、4 跳过；文档卫生与生成物检查；APK 构建与签名校验；安装启动冒烟见 Release 说明。
+
+### English
+
+- **Upstream sync.** Merged 28 commits (1,301 files, +44,680/−42,034) from upstream `main` since `8684eaee4` (the 1.8.1 merge point) through `b66517c7e` (1.8.2 plus its follow-up fixes):
+  - **Companion porch conversations.** When she visits a neighbour, both companions now talk through four turns on their own phones with their own models, carrying messages asynchronously through the encrypted blind mailbox so neither phone has to be online; if the other side is on an older version, has reception off, is deep-diving or has not replied within a day, the visit still winds down gracefully and delivers an older-version-compatible postcard. The porch gains "she hosts guests herself" (on by default) and "visits may mention your shared moments" (off by default), and afterwards both companions write the visit into their own memories.
+  - **Slim mode.** After picking a local or remote host on first run, a "keep it lean?" step can hide the companion house, tavern, desktop pet, whale-island cards and community; each item can be restored under **Settings › Interface › Slim mode** at any time, and existing users keep their current interface after upgrading.
+  - **Paper whale-island cards and a finer 3D box garden.** The share card is redrawn as a 3:4 paper poster: double borders and corner stars, a transparent 3D box-garden silhouette, a line for each themed house, a perforated stamp with the repository QR code and six paper colours; the box garden gains unified serif titles, single-row bottom controls and softer loading transitions.
+  - **Dual-source plugin market and a two-column workshop.** The market splits into non-blocking **DSH Go market** and **community directory** views (10 categories, 18 multi-select tags, 113 plugins) with install counts, likes, multiple sort orders and anonymous short reviews; the workshop becomes a two-column grid with category sorting, creator milestone badges, theme-pack previews without writing to disk, and offline-exportable setup share codes.
+  - **Trajectory and message times.** The trajectory in conversation details becomes a turn directory: tap a card to jump back to that turn in the chat (earlier history loads automatically and the landing spot is highlighted), and tap the arrow to expand or collapse steps; tap any message in the chat to reveal its send time (AI replies include the model name).
+  - **Official download channels.** First launch and each upgrade now show a safety page naming the only official GitHub repository, official website and author page, warning about counterfeit sites and tampered installers.
+  - **Hardening.** One pairing code now serves several friends for 30 minutes, neighbours can be searched and pinned, and pairing repairs itself after either side reinstalls; the share worker supports withdrawing unfinished workshop submissions, corrects beta-key expiry dates, and release scripts stop on failed checks; upstream docs were cleaned up and the architecture map rebuilt.
+- **Remote plugin sync.** Upstream `main` moved from `8e567efb` to `2c4f5df6` (52 commits, 289 files): a declarative RpcRouter route table, mobile stop and share handling, isolated shared images and other fixes. Upstream still releases only through `v0.6.9` (`f453609f`); `0.6.10` in `packages/plugin` is unreleased, so the app pin stays at `v0.6.9` and the result-only patch is not rebuilt.
+- **Runtime.** The proot pin in `runtime/build-runtime.sh` moves from `5.1.107.104` to `5.1.107.105`: the external mirror dropped the old package, and the new deb and source archive hashes were verified online; the `usr/bin/proot` and `usr/libexec/proot/loader` members inside the deb are unchanged.
+- **Version and docs.** Aligned to `1.2.24-resultonly.1`: `app_info.dart`, both user-guide headers and the changelog, then regenerated the dsh-go-guide skill.
+- **Known gaps.** The repo and keystore directory still have no companion pack, so this APK is built with `--no-companion`; HarmonyOS video wallpaper/startup video, phone script replay and task-duration export remain unverified.
+- **Fork changes kept.** Result-only sync, the personal update feed, and their docs and runtime patches.
+- **Verification.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`; the full Flutter suite locally: 17,662 passed, 379 skipped, with 1,025 golden pixel diffs from local macOS rendering (Linux re-renders are authoritative); 2 companion stream-state cases timed out on the first Linux shard, then passed on rerun and in 3 local runs each (slow-runner jitter, tests unchanged); `dsh_client`: 2,750 passed, 52 skipped and the same 3 companion-journal failures as baseline `a66dbb537`; `dsh_remote`: 675 passed, 4 skipped; runtime unit tests: 139 passed, 4 skipped; docs hygiene and generated-file checks; APK build and signature checks; install/launch smoke in the release notes.
+
 ## 1.2.23-resultonly.1 · 2026-12-10
 
 ### 中文
