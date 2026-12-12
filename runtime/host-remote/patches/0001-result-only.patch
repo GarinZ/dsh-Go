@@ -1,16 +1,18 @@
 diff --git a/packages/plugin/src/harness-remote-bridge.ts b/packages/plugin/src/harness-remote-bridge.ts
-index 1829d7d0..04d75ad1 100644
+index 328367f8..37a10a14 100644
 --- a/packages/plugin/src/harness-remote-bridge.ts
 +++ b/packages/plugin/src/harness-remote-bridge.ts
-@@ -1,4 +1,5 @@
+@@ -2,6 +2,7 @@ import { tmpFileRoot } from './tmp-file-root.js'
+ import { WorkspaceDownloadPeer } from './workspace-download-peer.js'
+ import { workspaceUploadMaxBytes } from './workspace-transfer-limits.js'
  import { compactHistory } from './compact-history.js'
 +import { RESULT_ONLY_HISTORY_ENDPOINTS, filterResultOnly, resultOnlyStream, takeResultOnly } from './result-only.js'
  import { randomUUID } from 'node:crypto'
  import { homedir } from 'node:os'
  import { lstat, realpath, stat } from 'node:fs/promises'
-@@ -380,6 +381,12 @@ export class HarnessRemoteBridge {
+@@ -419,6 +420,12 @@ export class HarnessRemoteBridge {
  
-   async call(input: unknown): Promise<TypertRpcResult> {
+   async call(input: unknown, binaryWorkspaceRead = false): Promise<TypertRpcResult> {
      let params = callSchema.parse(input) as HarnessRemoteCallParams
 +    // Only session history endpoints understand the flag; leave every other
 +    // payload byte-for-byte alone.
@@ -18,22 +20,22 @@ index 1829d7d0..04d75ad1 100644
 +      ? takeResultOnly(params.payload)
 +      : { payload: params.payload, resultOnly: false }
 +    params.payload = extracted.payload
-     if ((params.endpoint === 'remoteUploads/upload' || params.endpoint === 'remoteImages/upload') && this.uploadAttachment !== undefined) {
-       const payload = z.object({ args: z.unknown() }).strict().parse(params.payload)
-       return { ok: true, value: await this.uploadAttachment(payload.args) }
-@@ -554,9 +561,10 @@ export class HarnessRemoteBridge {
+     if (params.archivedFilter !== undefined && params.endpoint !== 'session/list') {
+       throw new RpcError('INVALID_MESSAGE', 'archivedFilter is only supported for session/list.')
+     }
+@@ -649,9 +656,10 @@ export class HarnessRemoteBridge {
          }
        }
  
 +      const resultOnlyResult = extracted.resultOnly ? filterResultOnly(params.endpoint, filteredResult) : filteredResult
        const wireResult = normalizeWorkspaceBinaryResult(params.endpoint,
          this.compactHistoryEnabled && ['session/page', 'session/events', 'session/history', 'subagent/history'].includes(params.endpoint)
--          ? compactHistory(filteredResult) : filteredResult)
-+          ? compactHistory(resultOnlyResult) : resultOnlyResult)
+-          ? compactHistory(filteredResult) : filteredResult, binaryWorkspaceRead)
++          ? compactHistory(resultOnlyResult) : resultOnlyResult, binaryWorkspaceRead)
+       this.completeWorkspaceResponseGuard(params, wireResult)?.()
        return reservation === undefined ? wireResult : this.terminal.result(params.endpoint, params.payload, wireResult, reservation)
      } catch (error) {
-       if (reservation !== undefined) this.terminal.result(params.endpoint, params.payload, { ok: false, error: { code: 'FAILED', message: '', details: {} } }, reservation)
-@@ -704,6 +712,10 @@ export class HarnessRemoteBridge {
+@@ -857,6 +865,10 @@ export class HarnessRemoteBridge {
  
    async openStream(input: unknown): Promise<{ opened: true; streamId: string }> {
      const params = streamOpenSchema.parse(input) as HarnessRemoteStreamOpenParams
@@ -42,9 +44,9 @@ index 1829d7d0..04d75ad1 100644
 +      : { payload: params.payload, resultOnly: false }
 +    params.payload = extracted.payload
      this.assertAllowed(params.endpoint)
+     if (MOVED_UNARY_ENDPOINTS.has(params.endpoint)) throw new RpcError('METHOD_NOT_ALLOWED', 'This endpoint is not a stream.')
      if (params.endpoint === 'directoryPicker/createDirectory') throw new RpcError('METHOD_NOT_ALLOWED', 'Folder creation is not a stream.')
-     if (params.endpoint.startsWith('pluginManager/')) throw new RpcError('METHOD_NOT_ALLOWED', 'Plugin management endpoints are not streams.')
-@@ -758,6 +770,7 @@ export class HarnessRemoteBridge {
+@@ -918,6 +930,7 @@ export class HarnessRemoteBridge {
        params.transferFrames,
        params.endpoint === '$events',
        sessionId,
@@ -52,7 +54,7 @@ index 1829d7d0..04d75ad1 100644
      )
      return { opened: true, streamId: params.streamId }
    }
-@@ -891,6 +904,7 @@ export class HarnessRemoteBridge {
+@@ -1052,6 +1065,7 @@ export class HarnessRemoteBridge {
      transferFrames = false,
      forwardedEvents = false,
      sessionId?: string,
@@ -60,15 +62,15 @@ index 1829d7d0..04d75ad1 100644
    ): Promise<void> {
      let reason: HarnessRemoteStreamClosedData['reason'] = 'completed'
      let failure: HarnessRemoteStreamClosedData['failure']
-@@ -914,7 +928,7 @@ export class HarnessRemoteBridge {
-       else signal.addEventListener('abort', notifyClosed, { once: true })
+@@ -1076,7 +1090,7 @@ export class HarnessRemoteBridge {
      }
      try {
+       let followSessionId = sessionId
 -      for await (const value of source) {
 +      for await (const value of resultOnly ? resultOnlyStream(source, signal) : source) {
          if (signal.aborted) break
          if (sessionId !== undefined) this.messageFiles.observe(sessionId, value)
-         if (forwardedEvents) {
+         if (historyFollow && isRecord(value)) {
 diff --git a/packages/plugin/src/result-only.ts b/packages/plugin/src/result-only.ts
 new file mode 100644
 index 00000000..b75c8ad9
@@ -386,30 +388,30 @@ index 00000000..b75c8ad9
 +  const marker = filter.flush()
 +  if (marker !== undefined) yield { type: 'event', event: marker }
 +}
-diff --git a/packages/plugin/src/rpc-router.ts b/packages/plugin/src/rpc-router.ts
-index c85460bf..488cd739 100644
---- a/packages/plugin/src/rpc-router.ts
-+++ b/packages/plugin/src/rpc-router.ts
-@@ -33,6 +33,7 @@ import type { AuthenticatedPeerChannel } from './types.js'
- import type { CodexPeerBridge } from './codex/peer-bridge.js'
- import type { AcpPeerBridge } from './acp/peer-bridge.js'
- import { RpcError, safeErrorCode, workspaceFileFailureReason } from './safe-error.js'
-+import { RESULT_ONLY_CAPABILITY } from './result-only.js'
- import type { WorkspaceGitHost } from './workspace-git.js'
- import type { WorkspaceUploadHost } from './workspace-upload.js'
- import type { PluginRouteBridge } from './plugin-route-bridge.js'
-@@ -236,7 +237,7 @@ export class RpcRouter {
-         const hostCapabilities = (await this.capabilities()).filter(capability => capability !== BINARY_UPLOAD_CAPABILITY && capability !== LAN_UPLOAD_CAPABILITY)
-         const remoteAvailable = hostCapabilities.includes('harness.remote.v1') || hostCapabilities.includes('harness.remote.v3')
-         const capabilities = [...new Set([...hostCapabilities, 'remote.history.compact.v1',
--          ...(this.harnessRemote === undefined || !remoteAvailable ? [] : ['harness.remote.stream.transfer.v1']),
-+          ...(this.harnessRemote === undefined || !remoteAvailable ? [] : ['harness.remote.stream.transfer.v1', RESULT_ONLY_CAPABILITY]),
-           ...(this.compaction === undefined ? [] : [REMOTE_COMPACTION_CAPABILITY]),
-           ...(this.workspaceUpload === undefined || !hostCapabilities.includes('workspace.upload.v1') ? [] : [BINARY_UPLOAD_CAPABILITY, ...(this.lanUpload ? [LAN_UPLOAD_CAPABILITY] : [])]),
-           ...(this.workspaceGit === undefined ? [] : [WORKSPACE_GIT_CAPABILITY]),
+diff --git a/packages/plugin/src/rpc-router/transport-describe.ts b/packages/plugin/src/rpc-router/transport-describe.ts
+index 9b46428c..7eb27d11 100644
+--- a/packages/plugin/src/rpc-router/transport-describe.ts
++++ b/packages/plugin/src/rpc-router/transport-describe.ts
+@@ -20,6 +20,7 @@ import {
+ import { z } from 'zod'
+ import { MODEL_SHARE_CAPABILITY } from '../model-share/protocol.js'
+ import { TRANSPORT_UPGRADE_CAPABILITY } from '../transport-upgrade.js'
++import { RESULT_ONLY_CAPABILITY } from '../result-only.js'
+ import type { NormalizedRpcRouterDeps } from './types.js'
+ 
+ const describeParamsSchema = z.object({
+@@ -52,7 +53,7 @@ function collectGatewayCapabilities(
+   const remoteAvailable = hostCapabilities.includes('harness.remote.v1') || hostCapabilities.includes('harness.remote.v3')
+   const extras: string[] = ['remote.history.compact.v1']
+   if (deps.enableLargeSecureMessages) extras.push(LARGE_SECURE_MESSAGES_CAPABILITY)
+-  if (deps.harnessRemote !== undefined && remoteAvailable) extras.push('harness.remote.stream.transfer.v1')
++  if (deps.harnessRemote !== undefined && remoteAvailable) extras.push('harness.remote.stream.transfer.v1', RESULT_ONLY_CAPABILITY)
+   if (remoteAvailable && deps.harnessRemote?.supportsBinaryWorkspaceRead()) {
+     extras.push(BINARY_WORKSPACE_READ_CAPABILITY, WORKSPACE_DOWNLOAD_CAPABILITY, WORKSPACE_DOWNLOAD_LARGE_CHUNK_CAPABILITY)
+   }
 diff --git a/packages/plugin/tests/result-only.test.ts b/packages/plugin/tests/result-only.test.ts
 new file mode 100644
-index 00000000..0022dff8
+index 00000000..11ac11b1
 --- /dev/null
 +++ b/packages/plugin/tests/result-only.test.ts
 @@ -0,0 +1,200 @@
@@ -603,7 +605,7 @@ index 00000000..0022dff8
 +describe('result-only capability', () => {
 +  it('is advertised only when the native Harness bridge is present', async () => {
 +    const capabilities = () => ['transport.relay', 'harness.remote.v1']
-+    const withBridge = new RpcRouter(undefined, undefined, undefined, {} as never, capabilities)
++    const withBridge = new RpcRouter(undefined, undefined, undefined, { supportsBinaryWorkspaceRead: () => false } as never, capabilities)
 +    const withoutBridge = new RpcRouter(undefined, undefined, undefined, undefined, capabilities)
 +    const describeRouter = async (router: RpcRouter) => {
 +      const response = await router.handle(createRpcRequest('harness.transport.describe', {}))
