@@ -1,6 +1,6 @@
 # ds-harness-remote 结果模式补丁
 
-远程主机侧的 `ds-harness-remote` 补丁：在 0.6.7 上增加 `remote.result.only.v1` 能力，让手机在会话 follow、历史分页时只同步「状态 + 最终答复」，不同步工具调用、思考流、子代理和作业记录。
+远程主机侧的 `ds-harness-remote` 补丁：在 0.6.10 上增加 `remote.result.only.v1` 能力，让手机在会话 follow、历史分页时只同步「状态 + 最终答复」，不同步工具调用、思考流、子代理和作业记录。
 
 设计依据与效果样例见 [docs/design/remote-result-only.md](../../docs/design/remote-result-only.md)。
 
@@ -15,9 +15,16 @@
 
 没有带 `resultOnly` 的请求完全走原逻辑，所以旧客户端、旧 App 的行为不变。
 
+## 我们的定制
+
+除结果模式外，补丁还带两处只属于 dsh-Go 的行为：
+
+- **侧栏入口固定为图标按钮**：标准 footer entry 不再参与 footer lane 的 label 容量协商，始终是 36×36、12px 圆角的方形图标按钮，与旁边的 dsh-favorites 等入口对齐；账号行（Compact）仍按侧栏宽度显示标签。有更新时图标角上出现 6px 品牌点。
+- **更新提示跟随 dsh-Go 的 pin**：检查的是 `GarinZ/dsh-Go` main 分支的 `runtime/host-remote/upstream.json`（raw.githubusercontent，jsDelivr 兜底），不是 npm dist-tags。我们的 result-only 构建不发布 npm，所以只有当我们把上游 pin 合进 main 之后，旧安装才会看到 `↑`；面板里的手动更新链接也指向 dsh-Go releases。
+
 ## 为什么是补丁而不是 fork
 
-上游 `packages/plugin` 有大量源码和提交过的 `dist`，整树复制会让每次上游变动都变成一次手工合并。这里只保留一个补丁，钉在 0.6.7 的 gitHead 上；`build.sh` 从 GitHub 源码归档重新构建（**不能用 npm tarball**：npm 包的 `files` 不含 `src/` 和 `tests/`）。
+上游 `packages/plugin` 有大量源码和提交过的 `dist`，整树复制会让每次上游变动都变成一次手工合并。这里只保留一个补丁，钉在 0.6.10 的 gitHead 上；`build.sh` 从 GitHub 源码归档重新构建（**不能用 npm tarball**：npm 包的 `files` 不含 `src/` 和 `tests/`）。
 
 `upstream.json` 记录包名、版本、gitHead、源码归档 URL、SHA-256、pnpm 版本和补丁路径。构建脚本只信这个文件。
 
@@ -27,7 +34,7 @@
 
 ```bash
 runtime/host-remote/build.sh
-# 产物：runtime/host-remote/dist/ds-harness-remote-0.6.7-result-only.tgz
+# 产物：runtime/host-remote/dist/ds-harness-remote-0.6.10-result-only.tgz
 ```
 
 脚本依次做：
@@ -47,14 +54,14 @@ runtime/host-remote/build.sh
 ```bash
 runtime/host-remote/install.sh desktop
 # 或显式指定 tgz：
-runtime/host-remote/install.sh desktop ./runtime/host-remote/dist/ds-harness-remote-0.6.7-result-only.tgz
+runtime/host-remote/install.sh desktop ./runtime/host-remote/dist/ds-harness-remote-0.6.10-result-only.tgz
 ```
 
 脚本只是转发给 `dsh plugin --profile <profile> add <tgz>`，用当前 `DSH_HOME` 下的 profile。默认 profile 是 `desktop`，可用第一个参数或 `DSH_PROFILE` 覆盖。
 
-补丁不修改包版本号：`package.json` 仍是 `0.6.7`，这样上游的 `verify-version-sync` 才能通过。区分方式是 tgz 文件名的 `-result-only` 后缀；`dsh plugin add` 安装本地文件会替换同版本依赖。
+补丁不修改包版本号：`package.json` 仍是上游版本（当前 `0.6.10`），这样上游的 `verify-version-sync` 才能通过。区分方式是 tgz 文件名的 `-result-only` 后缀；`dsh plugin add` 安装本地文件会替换同版本依赖。
 
-同名构建也发布在 npm：`@garinz/ds-harness-remote`。npm 上最后一次发布是 `0.6.6-resultonly.2`；`0.6.7` 的 result-only 构建目前只由 `build.sh` 产出本地 tgz，未发布 npm。没有本地 tgz 的其他主机可以继续用 npm 上的旧版：
+同名构建也发布在 npm：`@garinz/ds-harness-remote`。npm 上最后一次发布是 `0.6.6-resultonly.2`；`0.6.10` 的 result-only 构建目前只由 `build.sh` 产出本地 tgz，未发布 npm。没有本地 tgz 的其他主机可以继续用 npm 上的旧版：
 
 ```bash
 dsh plugin --profile desktop add @garinz/ds-harness-remote@0.6.6-resultonly.2
@@ -71,7 +78,7 @@ dsh plugin --profile desktop add @garinz/ds-harness-remote@0.6.6-resultonly.2
 ```bash
 runtime/host-remote/reload.sh desktop
 # 或显式指定 tgz：
-runtime/host-remote/reload.sh desktop ./runtime/host-remote/dist/ds-harness-remote-0.6.7-result-only.tgz
+runtime/host-remote/reload.sh desktop ./runtime/host-remote/dist/ds-harness-remote-0.6.10-result-only.tgz
 ```
 
 它做三件事：
@@ -101,13 +108,9 @@ runtime/host-remote/reload.sh desktop ./runtime/host-remote/dist/ds-harness-remo
    ```bash
    cd /tmp/dshr-next
    git init -q && git add -A && git commit -qm base
-   # 把 result-only 的源码改动落到树上后：
-   git add -N packages/plugin/src/result-only.ts packages/plugin/tests/result-only.test.ts
-   git diff -- packages/plugin/src/harness-remote-bridge.ts \
-     packages/plugin/src/rpc-router.ts \
-     packages/plugin/src/result-only.ts \
-     packages/plugin/tests/result-only.test.ts \
-     > <repo>/runtime/host-remote/patches/0001-result-only.patch
+   # 应用旧补丁、解决冲突、落上本次改动后，整树对比就是新补丁：
+   git add -A -N
+   git diff > <repo>/runtime/host-remote/patches/0001-result-only.patch
    ```
 
 4. 跑 `build.sh`，用临时 `DSH_HOME` 装一遍做 smoke test，再更新本文件里的版本号与数字。
