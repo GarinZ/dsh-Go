@@ -4,9 +4,8 @@
 ///   `subagentCatalog` projection, the child's `subagentTiming` and `subagent`
 ///   identity projections, and continuing a continuable child through its
 ///   exact parent (`subagents/prompt`, `subagents/interruptByParent`).
-/// * **Agent teams** (`@deepseek-ai/dsh-experimental-client-ui-agent-team`):
-///   the Lead Session's `agentTeam` projection (roster and shared task board)
-///   and the team messages members receive in their inboxes.
+/// * **Agent teams**: the Lead Session's `agentTeam` projection (shared task
+///   board, plus historical rosters) and team messages in member inboxes.
 ///
 /// A subagent Session is owned by subagent routing: `session/follow`,
 /// `session/page`, `session/prompt` and `session/cancel` reject it under a
@@ -20,6 +19,7 @@
 /// `dsh-experimental-agent-team` client types).
 library;
 
+import 'endpoint_compat.dart';
 import 'errors.dart';
 import 'json.dart';
 import 'models.dart';
@@ -81,8 +81,7 @@ class SubagentCatalogEntry {
   /// Durable creation label (the `description` the parent gave the task).
   final String? label;
 
-  /// Permanent lower-case name (catalog version 3): what the roster calls
-  /// this child once the host sends one.
+  /// Stable sibling name, distinct from the task description. Older hosts omit it.
   final String? name;
   final DateTime? createdAt;
 }
@@ -316,16 +315,28 @@ extension SubagentsApi on DshClient {
     return id;
   }
 
-  /// `subagents/interruptByParent`: stops a continuable child's current turn
-  /// (an idle or finished child is an accepted no-op).
+  /// Stops a continuable child's current turn (an idle or finished child is
+  /// an accepted no-op). Acceptance does not confirm that the turn has settled.
   Future<void> interruptSubagent(SubagentAddress route) async {
     final resolved = await resolveSubagentMode(route);
     if (resolved.mode == SubagentMode.oneShot) return;
-    await rpc.call('subagents/interruptByParent', {
-      'childSessionId': resolved.childSessionId,
-      'parentSessionId': resolved.parentSessionId,
-      'mode': SubagentMode.continuable.wire,
-    });
+    const legacy = 'subagents/interruptByParent';
+    const current = 'subagents/interruptByUser';
+    // Old remote plugins only admit the parent endpoint. A refusal or an
+    // uncertain outcome must not turn into a second interrupt attempt.
+    if (carrier.allowsEndpoint(legacy) || !carrier.allowsEndpoint(current)) {
+      try {
+        await rpc.call(legacy, {
+          'childSessionId': resolved.childSessionId,
+          'parentSessionId': resolved.parentSessionId,
+          'mode': SubagentMode.continuable.wire,
+        });
+        return;
+      } catch (error) {
+        if (!isRemoteEndpointAbsent(error, legacy) || !carrier.allowsEndpoint(current)) rethrow;
+      }
+    }
+    await rpc.call(current, {'childSessionId': resolved.childSessionId});
   }
 }
 
@@ -371,6 +382,7 @@ class TeamTask {
     required this.status,
     this.revision = 0,
     this.description = '',
+    this.ownerId,
     this.ownerName,
     this.ready = false,
     this.blockedBy = const [],
@@ -390,6 +402,7 @@ class TeamTask {
       subject: asString(map['subject']) ?? id,
       description: asString(map['description']) ?? '',
       status: status,
+      ownerId: asString(map['ownerId']),
       ownerName: asString(map['ownerName']),
       ready: map['ready'] == true,
       blockedBy: asStringList(map['blockedBy']),
@@ -406,6 +419,9 @@ class TeamTask {
 
   /// `pending`, `in_progress` or `completed`.
   final String status;
+
+  /// Stable owning Session identity; [ownerName] is its captured agent path.
+  final String? ownerId;
   final String? ownerName;
 
   /// Pending and every dependency completed.
@@ -418,19 +434,14 @@ class TeamTask {
 }
 
 /// The `agentTeam` projection of a Lead Session.
-///
-/// DSH 0.2.3 replaced the roster with `enabled`/`tasks`: the members are now
-/// the Lead's direct subagents (its `subagentCatalog`), and [enabled] says
-/// whether Teams mode is on. Earlier hosts still send `members`.
 class TeamSnapshot {
-  const TeamSnapshot({this.enabled = true, this.members = const [], this.tasks = const [], this.failure});
+  const TeamSnapshot({this.enabled, this.members = const [], this.tasks = const [], this.failure});
 
   static TeamSnapshot? fromJson(Object? json) {
     final map = asMap(json);
     if (map == null) return null;
     return TeamSnapshot(
-      // rc.1 sent no `enabled`: the projection only existed with the bundle on.
-      enabled: map.containsKey('enabled') ? map['enabled'] == true : true,
+      enabled: asBool(map['enabled']),
       members: [for (final m in asListOrEmpty(map['members'])) ?TeamMember.fromJson(m)],
       tasks: [for (final t in asListOrEmpty(map['tasks'])) ?TeamTask.fromJson(t)],
       failure: asString(map['failure']),
@@ -439,11 +450,10 @@ class TeamSnapshot {
 
   static const empty = TeamSnapshot();
 
-  /// Whether Agent Teams mode is on for the Lead.
-  final bool enabled;
+  /// Saved Team mode in 0.3; null when a historical projection omits it.
+  final bool? enabled;
 
-  /// The roster on hosts that still send one (before 0.2.3); empty when the
-  /// members come from the subagent catalog instead.
+  /// Historical roster. In 0.3 the roster lives in `subagentCatalog`.
   final List<TeamMember> members;
   final List<TeamTask> tasks;
 

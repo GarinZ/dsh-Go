@@ -124,55 +124,46 @@ void main() {
       expect(lead.hasTeam, isTrue);
       expect(lead.leadId, parentId);
       expect(lead.team!.teammates, hasLength(2));
+      expect(lead.team!.teammates.map((m) => m.name), ['reviewer', 'tester']);
       final mate = container.read(headerAgentsProvider(testsId));
       expect(mate.leadId, parentId);
     });
 
-    test('a 0.2.3 team without a roster still shows the chip', () {
+    test('a current team counts only direct continuable children from either header', () {
       final sessions = sampleAgentSessions();
-      final parent = sessions[parentId]!;
-      sessions[parentId] = parent.copyWith(
-        projections: SessionProjections(30, {
-          'title': parent.title,
+      sessions[parentId] = sessions[parentId]!.copyWith(
+        projections: const SessionProjections(12, {
+          'agentTeam': {'enabled': true, 'tasks': sampleTasks},
           'subagentCatalog': [
-            {'id': reviewerId, 'mode': 'continuable', 'label': '审查改动'},
-            {'id': testsId, 'mode': 'continuable', 'label': '补连点的测试'},
-            {'id': brokenId, 'mode': 'one-shot', 'label': '查 CI 日志'},
+            {'id': testsId, 'mode': 'continuable', 'name': ' tester ', 'label': '补测试'},
+            {'id': reviewerId, 'mode': 'continuable', 'label': '审查'},
+            {'id': reviewerId, 'mode': 'continuable', 'name': 'duplicate'},
+            {'id': parentId, 'mode': 'continuable'},
+            {'id': brokenId, 'mode': 'one-shot'},
+            {'id': 'other', 'mode': 'external', 'name': 'external'},
           ],
-          'agentTeam': {'enabled': false, 'tasks': []},
         }),
       );
-      final container = ProviderContainer(
-        overrides: [
-          activeConnectionProvider.overrideWithValue(AsyncData<HostConnection?>(fakeConnection)),
-          hostSessionsProvider.overrideWithValue(sessions),
-          teamProvider.overrideWith2((leadId) => FakeTeam(leadId, sessions[parentId]!.projections.agentTeam)),
-        ],
-      );
-      addTearDown(container.dispose);
-      final agents = container.read(headerAgentsProvider(parentId));
-      expect(agents.hasTeam, isTrue);
-      expect(agents.leadId, parentId);
-      expect(agents.team!.members, isEmpty);
-      expect(container.read(teamRosterProvider(parentId)), hasLength(4));
+      final container = _container(sessions);
+      for (final id in [parentId, reviewerId]) {
+        final header = container.read(headerAgentsProvider(id));
+        expect(header.leadId, parentId);
+        expect(header.children, 2);
+        expect(header.running, 1);
+        final board = header.team!;
+        expect(board.members.map((m) => m.name), ['lead', 'tester', '审查']);
+        expect(board.teammates.map((m) => m.id), [testsId, reviewerId]);
+        expect(board.tasks, hasLength(4));
+      }
     });
 
-    test('an empty disabled team adds no chip', () {
-      final container = _container({
-        'lonely': SessionSummary(
-          sessionId: 'lonely',
-          updatedAt: agentsNow,
-          running: false,
-          blank: false,
-          agentAvailable: false,
-          projections: SessionProjections(1, {
-            'agentTeam': {'enabled': false, 'tasks': []},
-          }),
-        ),
-      });
-      final agents = container.read(headerAgentsProvider('lonely'));
-      expect(agents.hasTeam, isFalse);
-      expect(agents.isEmpty, isTrue);
+    test('a disabled team keeps the ordinary subagent list', () {
+      final sessions = sampleAgentSessions();
+      final lead = sessions[parentId]!;
+      sessions[parentId] = lead.copyWith(projections: lead.projections.withValue('agentTeam', {'enabled': false}, 12));
+      final header = _container(sessions).read(headerAgentsProvider(parentId));
+      expect(header.hasTeam, isFalse);
+      expect(header.children, 3);
     });
 
     test('nothing to show for an unknown or lonely conversation', () {
@@ -201,60 +192,6 @@ void main() {
         running: false,
       );
       expect(provisioning.stateLabel, '准备中');
-    });
-
-    test('a rosterless 0.2.3 team derives its members from the subagent catalog', () {
-      final team = SessionProjections(1, {
-        'agentTeam': {'enabled': true, 'tasks': []},
-      }).agentTeam!;
-      final members = teamMembers(team, sampleAgentSessions(), leadId: parentId);
-      expect(members.map((m) => m.member.id), [parentId, reviewerId, testsId, brokenId]);
-      expect(members.map((m) => m.member.name), ['lead', '审查改动', '补连点的测试', '查 CI 日志']);
-      expect(members.first.member.lead, isTrue);
-      expect(members[1].state, AgentRunState.completed);
-      expect(members[2].state, AgentRunState.running);
-      expect(members[3].state, AgentRunState.failed);
-      expect(members[1].duty, subagentModeLabel(SubagentMode.continuable));
-      expect(members[3].mode, SubagentMode.oneShot);
-    });
-
-    test('catalog names and external children shape the derived roster', () {
-      final team = SessionProjections(1, {
-        'agentTeam': {'enabled': true, 'tasks': []},
-      }).agentTeam!;
-      final sessions = {
-        'p': SessionSummary(
-          sessionId: 'p',
-          updatedAt: agentsNow,
-          running: false,
-          blank: false,
-          agentAvailable: false,
-          projections: const SessionProjections(1, {
-            'subagentCatalog': [
-              {'id': 'a', 'mode': 'continuable', 'label': '审查改动', 'name': 'alpha'},
-              {'id': 'x', 'mode': 'external', 'label': '外部代理'},
-            ],
-          }),
-        ),
-        'a': SessionSummary(
-          sessionId: 'a',
-          updatedAt: agentsNow,
-          running: false,
-          blank: false,
-          agentAvailable: false,
-          parentSessionId: 'p',
-          origin: 'subagent',
-          projections: const SessionProjections(1, {
-            'subagent': {'mode': 'continuable', 'label': '审查改动', 'seq': 0},
-            'subagentTiming': {'settledMs': 10, 'lastTurnCompleted': true},
-          }),
-        ),
-      };
-      final members = teamMembers(team, sessions, leadId: 'p');
-      expect(members.map((m) => m.member.id), ['p', 'a']);
-      expect(members[1].member.name, 'alpha');
-      expect(members[1].duty, '审查改动');
-      expect(members[1].state, AgentRunState.completed);
     });
 
     test('tasks parse with readiness and owners', () {

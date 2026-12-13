@@ -56,7 +56,6 @@ class SubagentNode {
     required this.id,
     required this.parentId,
     required this.label,
-    this.name,
     required this.mode,
     required this.state,
     this.title,
@@ -70,9 +69,6 @@ class SubagentNode {
 
   /// The creation label (the task the parent gave it), else its title.
   final String label;
-
-  /// The catalog's permanent name (DSH 0.2.3), when the host sends one.
-  final String? name;
   final SubagentMode mode;
   final AgentRunState state;
 
@@ -163,7 +159,6 @@ List<SubagentNode> _buildLineage(
         id: entry.id,
         parentId: parentId,
         label: label == null || label.isEmpty ? appL10n.stateSubagent : label,
-        name: entry.name,
         mode: mode,
         state: mode == SubagentMode.external ? AgentRunState.idle : _stateOf(summary),
         title: title == null || title.isEmpty || title == label ? null : title,
@@ -226,7 +221,7 @@ class HeaderAgents {
   /// Set in a subagent conversation: the breadcrumb back.
   final SubagentParent? parent;
 
-  /// Direct children and how many of them run.
+  /// Agents shown by the capsule and how many of them run (excluding the Lead).
   final int children;
   final int running;
 
@@ -235,17 +230,7 @@ class HeaderAgents {
   final String? leadId;
 
   bool get isChild => parent != null;
-
-  /// The team is worth a header chip when the host sent a projection with
-  /// something in it: 0.2.3 always sends `enabled`/`tasks` (members are
-  /// derived from the subagent catalog), old hosts send a roster.
-  bool get hasTeam {
-    final team = this.team;
-    return team != null &&
-        leadId != null &&
-        (team.enabled || team.members.isNotEmpty || team.tasks.isNotEmpty || children > 0);
-  }
-
+  bool get hasTeam => team != null && leadId != null;
   bool get isEmpty => !isChild && children == 0 && !hasTeam;
 
   @override
@@ -257,48 +242,54 @@ class HeaderAgents {
       other.children == children &&
       other.running == running &&
       other.leadId == leadId &&
-      other.team?.enabled == team?.enabled &&
-      other.team?.members.length == team?.members.length &&
-      other.team?.tasks.length == team?.tasks.length &&
       (other.team == null) == (team == null);
 
   @override
-  int get hashCode => Object.hash(
-    parent?.address,
-    parent?.label,
-    parent?.parentTitle,
-    children,
-    running,
-    leadId,
-    team?.enabled,
-    team?.members.length,
-    team?.tasks.length,
-    team == null,
-  );
+  int get hashCode =>
+      Object.hash(parent?.address, parent?.label, parent?.parentTitle, children, running, leadId, team == null);
 }
 
 final headerAgentsProvider = Provider.autoDispose.family<HeaderAgents, String>((ref, sessionId) {
   final sessions = ref.watch(hostSessionsProvider);
   if (sessions.isEmpty) return const HeaderAgents();
   final parent = ref.watch(subagentParentProvider(sessionId));
-  final children = ref.watch(subagentLineageProvider(sessionId));
   // Teammates are the Lead's direct children: a teammate's panel is the
   // Lead's.
   final leadId = parent?.address.parentSessionId ?? sessionId;
-  final team = sessions[leadId]?.projections.agentTeam;
-  return HeaderAgents(
-    parent: parent,
-    children: children.length,
-    running: children.where((c) => c.running).length,
-    team: team,
-    leadId: team == null ? null : leadId,
-  );
+  // DSH 0.3 carries the projection on every root; switched off it is no team.
+  final hint = sessions[leadId]?.projections.agentTeam;
+  if (hint != null && hint.enabled != false) {
+    // Counting teammates needs neither a live team subscription nor the whole lineage.
+    final team = _withRoster(ref, leadId, hint);
+    final mates = team.teammates;
+    return HeaderAgents(
+      parent: parent,
+      children: mates.length,
+      running: mates.where((m) => sessions[m.id]?.running == true).length,
+      team: team,
+      leadId: leadId,
+    );
+  }
+  final children = ref.watch(subagentLineageProvider(sessionId));
+  return HeaderAgents(parent: parent, children: children.length, running: children.where((c) => c.running).length);
 });
 
 // -----------------------------------------------------------------------------
 // Agent team
 
-/// The Agent Teams bundle (Team service, tools and the official panel).
+/// Switches team mode for one root conversation (DSH 0.3, where the team is
+/// built in): its teammates keep running and its tasks stay when switched off.
+/// False when this connection cannot switch it (an older Host, or a relay
+/// that does not pass it on); throws what the Host refused with.
+Future<bool> setTeamMode(DshClient client, String leadId, {required bool enabled}) async {
+  final result = await client.setAgentTeamEnabled(leadId, enabled);
+  if (result case RpcError(:final error)) throw error;
+  return result != null;
+}
+
+/// The Agent Teams bundle of DSH 0.2 (Team service, tools and the official
+/// panel). DSH 0.3 has no such bundle: every root carries the projection, with
+/// [TeamSnapshot.enabled] saying whether the conversation uses it.
 const agentTeamBundle = '@deepseek-ai/dsh-experimental-agent-team-profile';
 
 /// The bundle row on the active host; null while unknown or not offered.
@@ -408,16 +399,33 @@ final teamProvider = NotifierProvider.autoDispose.family<TeamController, AsyncVa
   TeamController.new,
 );
 
+// Keep live board updates separate from the session list. A catalog change must
+// not restart the control stream, and an older explicit roster owns its phases.
+TeamSnapshot _withRoster(Ref ref, String leadId, TeamSnapshot board) {
+  if (board.enabled != true || board.members.isNotEmpty) return board;
+  final members = ref.watch(_catalogMembersProvider(leadId));
+  return TeamSnapshot(enabled: board.enabled, members: members, tasks: board.tasks, failure: board.failure);
+}
+
+final _catalogMembersProvider = Provider.autoDispose.family<List<TeamMember>, String>((ref, leadId) {
+  final lead = ref.watch(hostSessionsProvider.select((sessions) => sessions[leadId]?.projections));
+  final seen = {leadId};
+  return [
+    TeamMember(id: leadId, name: 'lead', lead: true, phase: 'active'),
+    for (final entry in lead?.subagentCatalog ?? const <SubagentCatalogEntry>[])
+      if (entry.mode == SubagentMode.continuable && seen.add(entry.id))
+        TeamMember(id: entry.id, name: entry.name ?? entry.label ?? entry.id, lead: false, phase: 'active'),
+  ];
+});
+
+final teamPanelProvider = Provider.autoDispose.family<AsyncValue<TeamSnapshot?>, String>((ref, leadId) {
+  final board = ref.watch(teamProvider(leadId));
+  return board.whenData((team) => team == null ? null : _withRoster(ref, leadId, team));
+});
+
 /// A roster row with its live activity.
 class TeamMemberView {
-  const TeamMemberView({
-    required this.member,
-    required this.running,
-    this.model,
-    this.mode = SubagentMode.continuable,
-    this.stateOverride,
-    this.duty,
-  });
+  const TeamMemberView({required this.member, required this.running, this.model, this.mode = SubagentMode.continuable});
 
   final TeamMember member;
   final bool running;
@@ -426,84 +434,30 @@ class TeamMemberView {
   final ModelSelection? model;
   final SubagentMode mode;
 
-  /// The child's own state when the host sends no roster row (0.2.3):
-  /// activity alone cannot tell completed from idle.
-  final AgentRunState? stateOverride;
-
-  /// What the row says under the name: the task label, or the mode when there
-  /// is none (a derived roster would repeat the name otherwise).
-  final String? duty;
-
   /// `provisioning`/`failed` win over activity.
-  AgentRunState get state =>
-      stateOverride ??
-      switch (member.phase) {
-        'failed' => AgentRunState.failed,
-        _ when running || member.phase == 'provisioning' => AgentRunState.running,
-        _ => AgentRunState.idle,
-      };
+  AgentRunState get state => switch (member.phase) {
+    'failed' => AgentRunState.failed,
+    _ when running || member.phase == 'provisioning' => AgentRunState.running,
+    _ => AgentRunState.idle,
+  };
 
-  String get stateLabel => switch (state) {
-    AgentRunState.running => member.phase == 'provisioning' ? appL10n.statePreparing : appL10n.commonRunning,
-    AgentRunState.failed => appL10n.commonFailed,
-    AgentRunState.completed => appL10n.commonCompleted,
-    AgentRunState.idle => appL10n.stateNotRunning,
+  String get stateLabel => switch (member.phase) {
+    'provisioning' => appL10n.statePreparing,
+    'failed' => appL10n.commonFailed,
+    _ => running ? appL10n.commonRunning : appL10n.stateNotRunning,
   };
 }
 
 /// [team]'s roster with each member's activity from the session list.
-///
-/// Hosts before 0.2.3 send the roster itself; newer ones send only
-/// `enabled`/`tasks`, so the members are the Lead's direct subagents
-/// ([buildLineage]). Pass the team's [leadId] to derive them.
-List<TeamMemberView> teamMembers(TeamSnapshot team, Map<String, SessionSummary> sessions, {String? leadId}) {
-  if (team.members.isNotEmpty) {
-    return [
-      for (final m in team.members)
-        TeamMemberView(
-          member: m,
-          running: sessions[m.id]?.running ?? false,
-          model: sessions[m.id]?.projections.nextModel,
-          mode: sessions[m.id]?.projections.subagentIdentity?.mode ?? SubagentMode.continuable,
-        ),
-    ];
-  }
-  if (leadId == null) return const [];
-  final lead = sessions[leadId];
-  return [
-    // The inbox view also needs the Lead: replies from its teammates land in
-    // the Lead's log, not in the senders' logs.
+List<TeamMemberView> teamMembers(TeamSnapshot team, Map<String, SessionSummary> sessions) => [
+  for (final m in team.members)
     TeamMemberView(
-      member: TeamMember(id: leadId, name: 'lead', lead: true, phase: 'active'),
-      running: lead?.running ?? false,
-      model: lead?.projections.nextModel,
+      member: m,
+      running: sessions[m.id]?.running ?? false,
+      model: sessions[m.id]?.projections.nextModel,
+      mode: sessions[m.id]?.projections.subagentIdentity?.mode ?? SubagentMode.continuable,
     ),
-    for (final node in buildLineage(leadId, sessions))
-      if (node.openable)
-        TeamMemberView(
-          member: TeamMember(
-            id: node.id,
-            name: node.name ?? node.label,
-            lead: false,
-            phase: node.state == AgentRunState.failed ? 'failed' : 'active',
-          ),
-          running: node.running,
-          model: sessions[node.id]?.projections.nextModel,
-          mode: node.mode,
-          stateOverride: node.state,
-          duty: node.name == null ? subagentModeLabel(node.mode) : node.label,
-        ),
-  ];
-}
-
-/// [leadId]'s roster as the panel shows it: the host's roster when it sends
-/// one, else its direct subagents (DSH 0.2.3 keeps the roster in the
-/// `subagentCatalog` projection).
-final teamRosterProvider = Provider.autoDispose.family<List<TeamMemberView>, String>((ref, leadId) {
-  final team = ref.watch(teamProvider(leadId)).value;
-  if (team == null) return const [];
-  return teamMembers(team, ref.watch(hostSessionsProvider), leadId: leadId);
-});
+];
 
 /// One-shot read of a member's recent log (a follow snapshot, then closed).
 Future<List<SessionLogEvent>> _recentEvents(DshClient client, String sessionId) async {
@@ -553,29 +507,33 @@ class TeamMessagesSnapshot {
 /// conversation between members). Re-read when activity changes.
 final teamMessagesProvider = FutureProvider.autoDispose.family<TeamMessagesSnapshot, String>((ref, leadId) async {
   final conn = ref.watch(activeConnectionProvider).value;
-  // The roster rebuilds whenever any member's session changes, which is also
-  // when a new turn may have carried a message.
-  final roster = ref.watch(teamRosterProvider(leadId));
-  if (conn == null || roster.isEmpty) return const TeamMessagesSnapshot();
+  // Task edits alone should not reopen every inbox.
+  final members = ref.watch(teamPanelProvider(leadId).select((panel) => panel.value?.members));
+  if (conn == null || members == null) return const TeamMessagesSnapshot();
+  // A new turn anywhere in the team may have carried a message.
+  ref.watch(
+    hostSessionsProvider.select(
+      (s) => [for (final m in members) '${m.id}:${s[m.id]?.running}:${s[m.id]?.updatedAt}'].join('|'),
+    ),
+  );
   final client = conn.client;
   final out = <TeamMessage>[];
   final unreadable = <String>{};
   await Future.wait([
-    for (final view in roster)
+    for (final m in members)
       () async {
-        final id = view.member.id;
-        if (!view.member.lead) {
-          client.routeSubagent(SubagentAddress(parentSessionId: leadId, childSessionId: id));
+        if (!m.lead) {
+          client.routeSubagent(SubagentAddress(parentSessionId: leadId, childSessionId: m.id));
         }
         try {
-          for (final e in await _recentEvents(client, id)) {
-            final message = TeamMessage.fromEvent(id, e);
+          for (final e in await _recentEvents(client, m.id)) {
+            final message = TeamMessage.fromEvent(m.id, e);
             if (message != null) out.add(message);
           }
         } catch (_) {
           // Preserve the readable members, without presenting a partial result
           // (or all failed reads) as a complete, successfully empty inbox.
-          unreadable.add(id);
+          unreadable.add(m.id);
         }
       }(),
   ]);

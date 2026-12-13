@@ -164,11 +164,11 @@ void main() {
       }).agentTeam!;
       expect(off.enabled, isFalse);
 
-      // rc.1 sent no `enabled`: the projection only existed while the team ran.
+      // rc.1 sent no `enabled`: the host projects null rather than guessing.
       final legacy = SessionProjections(1, {
         'agentTeam': {'members': [], 'tasks': []},
       }).agentTeam!;
-      expect(legacy.enabled, isTrue);
+      expect(legacy.enabled, isNull);
 
       final catalog = SessionProjections(1, {
         'subagentCatalog': [
@@ -286,6 +286,62 @@ void main() {
       await client.cancel(_child);
       expect(interruptArgs, {'childSessionId': _child, 'parentSessionId': _parent, 'mode': 'continuable'});
     });
+
+    for (final missing in ['http', 'gateway']) {
+      test('a child stops through the user endpoint after exact $missing absence', () async {
+        if (missing == 'gateway') {
+          host.handlers['subagents/interruptByParent'] = (_) => {
+            'ok': false,
+            'error': {
+              'code': 'gateway/invocation-unavailable',
+              'message': 'no active export',
+              'details': {'endpoint': 'subagents/interruptByParent'},
+            },
+          };
+        }
+        Map<String, Object?>? interruptArgs;
+        host.handlers['subagents/interruptByUser'] = (args) {
+          interruptArgs = args;
+          return ok({'accepted': true});
+        };
+        final client = await connect();
+        client.routeSubagent(
+          const SubagentAddress(parentSessionId: _parent, childSessionId: _child, mode: SubagentMode.continuable),
+        );
+        await client.cancel(_child);
+        expect(interruptArgs, {'childSessionId': _child});
+        expect(host.rpcCalls.map((call) => call['method']), [
+          'subagents/interruptByParent',
+          'subagents/interruptByUser',
+        ]);
+      });
+    }
+
+    for (final failure in [
+      ('subagent/unauthorized', 'subagents/interruptByParent'),
+      ('gateway/service-unavailable', 'subagents/interruptByParent'),
+      ('gateway/invocation-unavailable', 'another/endpoint'),
+    ]) {
+      test('a refused child interrupt is not replayed: ${failure.$1} at ${failure.$2}', () async {
+        host.handlers['subagents/interruptByParent'] = (_) => {
+          'ok': false,
+          'error': {
+            'code': failure.$1,
+            'message': 'refused',
+            'details': {'endpoint': failure.$2},
+          },
+        };
+        final client = await connect();
+        client.routeSubagent(
+          const SubagentAddress(parentSessionId: _parent, childSessionId: _child, mode: SubagentMode.continuable),
+        );
+        await expectLater(
+          client.cancel(_child),
+          throwsA(isA<DshRemoteException>().having((error) => error.code, 'code', failure.$1)),
+        );
+        expect(host.rpcCalls.map((call) => call['method']), ['subagents/interruptByParent']);
+      });
+    }
 
     test('an unrouted child is adopted from session/list after session/agent-busy', () async {
       final addresses = <Object?>[];

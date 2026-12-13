@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../chat/support/harness.dart' show FixedSession, fakeConnection, testCatalog;
+import '../plugins/support/fake_plugin_host.dart' show FakePluginCarrier, fakeHost;
 import '../providers/support.dart' show goldenTall, settle;
 import '../shell/golden_harness.dart' show goldenApp, loadGoldenFonts;
 import 'support.dart';
@@ -27,14 +28,14 @@ List<Override> _overrides({
   TeamSnapshot? team,
   FakeInstalled? installed,
   String session = parentId,
-  Map<String, SessionSummary>? sessions,
+  HostConnection? connection,
 }) => [
-  activeConnectionProvider.overrideWithValue(AsyncData<HostConnection?>(fakeConnection)),
+  activeConnectionProvider.overrideWithValue(AsyncData<HostConnection?>(connection ?? fakeConnection)),
   currentSessionProvider.overrideWith(() => FixedSession(session)),
   modelCatalogProvider.overrideWith((ref) async => testCatalog),
   localSafeModeProvider.overrideWithValue(false),
   ...agentsOverrides(
-    sessions ?? sampleAgentSessions(withTeam: team != null),
+    sampleAgentSessions(withTeam: team != null),
     team: team,
     messages: sampleMessages(),
     installed: installed,
@@ -46,7 +47,7 @@ Future<ProviderContainer> _pump(
   TeamSnapshot? team,
   FakeInstalled? installed,
   Widget? home,
-  Map<String, SessionSummary>? sessions,
+  HostConnection? connection,
 }) async {
   await tester.runAsync(loadGoldenFonts);
   tester.view.devicePixelRatio = 2;
@@ -56,7 +57,7 @@ Future<ProviderContainer> _pump(
     goldenApp(
       home: home ?? const TeamPage(),
       brightness: Brightness.light,
-      overrides: _overrides(team: team, installed: installed, sessions: sessions),
+      overrides: _overrides(team: team, installed: installed, connection: connection),
     ),
   );
   await settle(tester);
@@ -110,22 +111,6 @@ void main() {
     expect(fakeConnection.client.subagentRoute(testsId)?.parentSessionId, parentId);
   });
 
-  testWidgets('a rosterless 0.2.3 team lists its subagents and opens them', (tester) async {
-    final team = SessionProjections(1, {
-      'agentTeam': {'enabled': false, 'tasks': []},
-    }).agentTeam!;
-    await _pump(tester, team: team, sessions: sampleAgentSessions());
-    expect(find.text('lead'), findsOneWidget);
-    expect(find.text('审查改动'), findsOneWidget);
-    expect(find.text('补连点的测试'), findsOneWidget);
-    expect(find.text('查 CI 日志'), findsOneWidget);
-    expect(find.text('运行中'), findsOneWidget);
-    final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.tap(find.text('审查改动'));
-    await settle(tester);
-    expect(container.read(currentSessionProvider), reviewerId);
-  });
-
   testWidgets('team tabs have three equal segments without duplicate counts', (tester) async {
     await _pump(tester, team: sampleTeam());
     final pill = find.byWidgetPredicate((widget) => widget is SegmentedPill);
@@ -163,6 +148,58 @@ void main() {
     final second = tester.getTopLeft(find.textContaining('防抖改好后'));
     expect(first.dy, lessThan(second.dy));
     expect(find.textContaining('reviewer'), findsWidgets);
+  });
+
+  testWidgets('DSH 0.3: team mode off says what is kept and offers the switch', (tester) async {
+    final team = sampleTeam();
+    await _pump(
+      tester,
+      team: TeamSnapshot(enabled: false, members: team.members, tasks: team.tasks),
+    );
+    expect(find.text('这个对话没开团队模式'), findsOneWidget);
+    expect(find.textContaining('之前的队友和任务都还在'), findsOneWidget);
+    expect(find.text('开启团队模式'), findsOneWidget);
+    expect(find.text('reviewer'), findsNothing);
+  });
+
+  group('DSH 0.3: switching team mode', () {
+    Future<FakePluginCarrier> switchOn(WidgetTester tester, Object? Function(Map<String, Object?>) answer) async {
+      final carrier = FakePluginCarrier()..handlers['agentTeams/setEnabled'] = answer;
+      final client = DshClient.withCarrier(carrier);
+      addTearDown(client.close);
+      final team = sampleTeam();
+      await _pump(
+        tester,
+        team: TeamSnapshot(enabled: false, members: team.members, tasks: team.tasks),
+        connection: fakeHost(client),
+      );
+      await tester.tap(find.text('开启团队模式'));
+      await settle(tester);
+      return carrier;
+    }
+
+    testWidgets('turns it on for the root conversation', (tester) async {
+      final carrier = await switchOn(tester, (_) => null);
+      expect(carrier.argsOf('agentTeams/setEnabled'), [
+        {'agentId': parentId, 'enabled': true},
+      ]);
+      expect(find.text('没切换成，请重试'), findsNothing);
+    });
+
+    testWidgets('a connection that cannot switch it says so', (tester) async {
+      await switchOn(
+        tester,
+        (_) => throw const DshRemoteException('gateway/invocation-unavailable', 'absent', {
+          'endpoint': 'agentTeams/setEnabled',
+        }),
+      );
+      expect(find.text('这条连接还切换不了团队模式'), findsOneWidget);
+    });
+
+    testWidgets('a refusal says it did not switch', (tester) async {
+      await switchOn(tester, (_) => throw const DshRemoteException('agentTeams/not-root', 'not a root'));
+      expect(find.text('没切换成，请重试'), findsOneWidget);
+    });
   });
 
   testWidgets('bundle off: switch it on from the page', (tester) async {
