@@ -2,15 +2,31 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
-## 未发布 · Unreleased
+## 1.2.25-resultonly.1 · 2026-12-13
 
 ### 中文
 
-- **内置引擎。** 升级到 DSH `0.3.0-rc.1`，Android 运行时的 Node.js 同步更新到 `24.22.3`。
+- **上游同步。** 合并上游 `main` 自 `b66517c7e`（1.8.2 合并终点）以来的 40 个提交（1516 个文件，+109853/−37076），到 `c38c48e12`：
+  - **内置引擎升级到 DSH 0.3.0-rc.1。** Android 运行时的 Node.js 同步更新到 `24.22.3`，引擎补丁 pin 随 rc.1 重建并通过补丁测试。
+  - **对话与团队面板。** 新增全屏编辑、按住说话和自定义对话字号；团队面板、工作区切换与子代理名册按 0.3 语义重做，0.2.3 时期的团队兼容补丁被上游吸收。
+  - **伙伴房间。** 她在房间里的完整会话得以保留（上游 #3576）。
+  - **指南。** 补充 DSH 0.3.0 的功能说明（上游 #3583）。
+- **Remote 插件同步。** 上游 `main` 从 `3888e53e`（v0.6.10）同步到 `85e975c2`（148 个提交、493 个文件；`0.6.11` 尚未发版），App pin 保持 `v0.6.10`，result-only 补丁在该 pin 上重建通过；继续保留侧栏 36×36 图标入口与更新提示跟随本仓库 pin 的 fork 定制。
+- **版本与文档。** 版本对齐到 `1.2.25-resultonly.1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`；agents/chat 逻辑用例通过，本机 198 个 golden 为 macOS 渲染差异，以 Linux 重画基线为准；`dsh_client` analyze 干净，测试除 3 个与基线相同的伙伴日志用例外通过；`dsh_remote` 714 通过、4 跳过；runtime 补丁测试通过；l10n 与指南生成物检查、CI 结果见 Release 说明。
 
 ### English
 
-- **Bundled engine.** Upgrade to DSH `0.3.0-rc.1`, with the Android runtime updated to Node.js `24.22.3`.
+- **Upstream sync.** Merged 40 commits (1,516 files, +109,853/−37,076) from upstream `main` since `b66517c7e` (the 1.8.2 merge point) through `c38c48e12`:
+  - **Bundled engine upgraded to DSH 0.3.0-rc.1.** The Android runtime moves to Node.js `24.22.3`, and the engine patch pins are rebuilt against rc.1 and pass the patch tests.
+  - **Chat and team panel.** Full-screen editing, press-and-hold voice and custom chat font sizes; the team panel, workspace switching and subagent roster follow the 0.3 semantics, and the 0.2.3-era team compatibility patch is absorbed upstream.
+  - **Companion room.** Her full session is preserved inside the room (upstream #3576).
+  - **Guide.** DSH 0.3.0 features are documented (upstream #3583).
+- **Remote plugin sync.** Upstream `main` moved from `3888e53e` (v0.6.10) to `85e975c2` (148 commits, 493 files; `0.6.11` is unreleased), so the app pin stays at `v0.6.10` and the result-only patch is rebuilt on that pin; the fork's 36×36 sidebar icon entry and update hint following this repository's pin are kept.
+- **Version and docs.** Aligned to `1.2.25-resultonly.1`: `app_info.dart`, both user-guide headers and the changelog, then regenerated the dsh-go-guide skill.
+- **Fork changes kept.** Result-only sync, the personal update feed, and their docs and runtime patches.
+- **Verification.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`; agent/chat logic tests pass and 198 local golden pixel diffs come from macOS rendering, with the Linux re-rendered baseline authoritative; `dsh_client` analyzes clean and its tests pass except the same 3 companion-journal cases as the baseline; `dsh_remote`: 714 passed, 4 skipped; runtime patch tests pass; l10n and guide generated-file checks and CI results are in the release notes.
 
 ## 1.2.24-resultonly.1 · 2026-12-11
 
