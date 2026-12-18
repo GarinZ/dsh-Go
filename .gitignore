@@ -57,3 +57,4 @@ app/ios/Engine/
 
 # Result-only host plugin build output (runtime/host-remote/build.sh)
 runtime/host-remote/dist/
+tooling/.node-cache/

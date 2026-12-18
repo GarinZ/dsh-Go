@@ -35,6 +35,12 @@ Object shape(ChatRow row) => switch (row) {
   ),
   ToolCallRow(:final item, :final card) => (row.key, toolShape(item), card),
   ToolGroupRow(:final tools, :final live) => [row.key, tools.map(toolShape).toList(), live],
+  PeerTalkRow(:final tools, :final earlier, :final live) => [
+    row.key,
+    tools.map(toolShape).toList(),
+    earlier.map(toolShape).toList(),
+    live,
+  ],
   NoticeRowData(:final item) => (row.key, item),
   OmittedRow(:final item, :final count) => (row.key, item, count),
   ApprovalRow(:final request) => (row.key, request),
