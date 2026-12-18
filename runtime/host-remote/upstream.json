@@ -1,9 +1,9 @@
 {
   "package": "ds-harness-remote",
-  "version": "0.6.10",
-  "gitHead": "3888e53ee8ecb6a0cf2e98b874c4f1fcb6d9b21a",
-  "source": "https://codeload.github.com/liguobao/ds-harness-remote/tar.gz/3888e53ee8ecb6a0cf2e98b874c4f1fcb6d9b21a",
-  "sha256": "2c5d1f798da502051ac1152383c1d908a7b0dc553d020f40e0f960d23bf2e239",
+  "version": "0.6.11",
+  "gitHead": "fe8a6017e4cc4ce6c44ed4c0dd57485d17490cbc",
+  "source": "https://codeload.github.com/liguobao/ds-harness-remote/tar.gz/fe8a6017e4cc4ce6c44ed4c0dd57485d17490cbc",
+  "sha256": "e1e81816c78892999d4a2eaf397bf7fde6b894bfd272f7ea654d45c2c4189a04",
   "pnpm": "9.15.4",
   "patch": "patches/0001-result-only.patch",
   "capability": "remote.result.only.v1",

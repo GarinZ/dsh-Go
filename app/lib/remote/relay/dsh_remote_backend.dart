@@ -212,7 +212,7 @@ class DshRemoteRelayBackend
     final value = _network(snapshot);
     if (_loggedSessions[session] != true) {
       _loggedSessions[session] = true;
-      _logNetwork(value);
+      _logNetwork(value, snapshot.gatewayLane);
     }
     return value;
   }
@@ -226,13 +226,14 @@ class DshRemoteRelayBackend
     final snapshot = inspect == null ? session.networkDiagnostics : await inspect();
     if (carrier?.session != session || session.isClosed || snapshot == null) return null;
     final value = _network(snapshot);
-    _logNetwork(value);
+    _logNetwork(value, snapshot.gatewayLane);
     return value;
   }
 
-  static void _logNetwork(RemoteNetworkStatus value) {
+  static void _logNetwork(RemoteNetworkStatus value, remote.RemoteGatewayLane? lane) {
     debugPrint(
       '[dsh-remote] transport=${value.path?.name ?? 'unknown'} '
+      'gateway=${lane?.name ?? 'unknown'} '
       'setupMs=${value.connectDuration?.inMilliseconds ?? 'unknown'} '
       'rttMs=${value.roundTripTime?.inMilliseconds ?? 'unmeasured'} '
       'fallback=${value.safeFallbackReason ?? 'none'}',
