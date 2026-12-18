@@ -11,11 +11,10 @@
  import { tmpdir } from "node:os";
  import { join } from "node:path";
  import { randomBytes } from "node:crypto";
-@@ -65,6 +65,23 @@
- 		spillDir: internals.spillDir ?? privateSpillDir(),
+@@ -66,6 +66,23 @@
  		onSpillFailure: internals.onSpillFailure ?? reportSpillFailureToStderr
  	};
-+}
+ }
 +// A live read defers only a legal incomplete UTF-8 suffix. Invalid bytes
 +// remain immediately visible, and each reader keeps its own byte cursor.
 +function completeUtf8End(bytes) {
@@ -32,9 +31,10 @@
 +		if (lead === 224 && second < 160 || lead === 237 && second > 159 || lead === 240 && second < 144 || lead === 244 && second > 143) return end;
 +	}
 +	return start;
- }
++}
  /**
  * Collects one stream with a bounded in-memory tail. With spill options, on
+ * first overflow a spill file is created and every chunk (including those
 @@ -82,6 +99,7 @@
  * end of command output; the spill file covers the head.
  */
@@ -109,13 +109,32 @@
  		if (command.length === 0) throw new Error("subprocess-local: executable must be non-empty");
  		signal?.throwIfAborted();
  		const environment = childEnv(env);
-@@ -1667,7 +1668,8 @@
+@@ -1658,16 +1659,24 @@
+ 		let scope;
+ 		let terminal;
+ 		try {
+-			scope = linuxScope === void 0 ? void 0 : prepareLinuxTerminalScope(launch, {
+-				...activity?.env ?? env,
+-				PWD: spec.cwd,
++			const direct = globalThis[Symbol.for("dsh.go.direct")];
++			const target = direct?.command(file, [...launch.argv.slice(1)], options);
++			const scopedLaunch = target === void 0 ? launch : {
++				...launch,
++				argv: [target.file, ...target.args],
++				cwd: target.options.cwd,
++				env: target.options.env
++			};
++			scope = linuxScope === void 0 ? void 0 : prepareLinuxTerminalScope(scopedLaunch, {
++				...target?.options.env ?? activity?.env ?? env,
++				PWD: scopedLaunch.cwd,
+ 				TERM: spec.terminalType
+ 			}, linuxScope.literalArgv);
+ 			if (scope !== void 0) {
  				options.cwd = scope.cwd;
  				options.env = scope.env;
  			}
 -			terminal = loadNodePty().spawn(scope?.command ?? file, scope?.args ?? [...launch.argv.slice(1)], options);
-+			const direct = globalThis[Symbol.for("dsh.go.direct")]?.command(scope?.command ?? file, scope?.args ?? [...launch.argv.slice(1)], options);
-+			terminal = loadNodePty().spawn(direct?.file ?? scope?.command ?? file, direct?.args ?? scope?.args ?? [...launch.argv.slice(1)], direct?.options ?? options);
++			terminal = loadNodePty().spawn(scope?.command ?? target?.file ?? file, scope?.args ?? target?.args ?? [...launch.argv.slice(1)], scope === void 0 && target !== void 0 ? target.options : options);
  		} catch (error) {
  			scope?.cleanup();
  			activity?.dispose();
