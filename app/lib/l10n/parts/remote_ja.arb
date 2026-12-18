@@ -548,5 +548,17 @@
   "remotePrivateKeySavedKeep": "秘密鍵を保存済み（空欄で維持）",
   "remotePasswordSavedKeep": "パスワードを保存済み（空欄で維持）",
   "remotePassphraseSavedKeep": "パスフレーズを保存済み（空欄で維持）",
-  "remoteAttachTokenSavedKeep": "ログイントークンを保存済み（空欄で維持）"
+  "remoteAttachTokenSavedKeep": "ログイントークンを保存済み（空欄で維持）",
+  "remoteResultOnly": "結果のみ",
+  "remoteResultOnlyHint": "対応するリモートホストは状態と最終応答のみを同期し、ツール呼び出しや思考プロセスは 1 行にまとめられます。承認とエラーは通常どおり届きます。古いホストは従来どおり全プロセスを送信します。",
+  "remoteResultOnlyUnsupported": "このホストは結果のみの同期に対応していません。パソコンで DSH Remote プラグインを更新してから再接続してください。",
+  "remoteOmittedProcess": "プロセス記録 {count} 件を省略",
+  "@remoteOmittedProcess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchKwRemoteResultOnly": "結果のみ 省略 プロセス 思考 ツール 帯域 省電力 リモート result only"
 }

@@ -25328,6 +25328,24 @@ class L10nKo extends L10n {
   String get execHostErrUnavailable => '이 컴퓨터에 연결할 수 없어요';
 
   @override
+  String get remoteResultOnly => '결과만 보기';
+
+  @override
+  String get remoteResultOnlyHint =>
+      '지원되는 원격 호스트는 상태와 최종 응답만 동기화하며 도구 호출과 추론 과정은 한 줄로 접힙니다. 승인과 오류는 평소처럼 전달됩니다. 구버전 호스트는 계속 전체 과정을 보냅니다.';
+
+  @override
+  String get remoteResultOnlyUnsupported => '이 호스트는 결과만 보기 동기화를 지원하지 않습니다. 컴퓨터에서 DSH Remote 플러그인을 업데이트한 뒤 다시 연결하세요.';
+
+  @override
+  String remoteOmittedProcess(int count) {
+    return '프로세스 기록 $count개가 생략됨';
+  }
+
+  @override
+  String get searchKwRemoteResultOnly => '결과만 보기 생략 과정 추론 도구 대역폭 배터리 원격 result only';
+
+  @override
   String get remotePairEntry => 'QR 코드로 컴퓨터 페어링';
 
   @override

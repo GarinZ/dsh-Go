@@ -25281,6 +25281,24 @@ class L10nJa extends L10n {
   String get execHostErrUnavailable => 'このパソコンに接続できません';
 
   @override
+  String get remoteResultOnly => '結果のみ';
+
+  @override
+  String get remoteResultOnlyHint =>
+      '対応するリモートホストは状態と最終応答のみを同期し、ツール呼び出しや思考プロセスは 1 行にまとめられます。承認とエラーは通常どおり届きます。古いホストは従来どおり全プロセスを送信します。';
+
+  @override
+  String get remoteResultOnlyUnsupported => 'このホストは結果のみの同期に対応していません。パソコンで DSH Remote プラグインを更新してから再接続してください。';
+
+  @override
+  String remoteOmittedProcess(int count) {
+    return 'プロセス記録 $count 件を省略';
+  }
+
+  @override
+  String get searchKwRemoteResultOnly => '結果のみ 省略 プロセス 思考 ツール 帯域 省電力 リモート result only';
+
+  @override
   String get remotePairEntry => 'QR コードでパソコンをペアリング';
 
   @override

@@ -2,6 +2,30 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.26-resultonly.1 · 2026-12-18
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 的 62 个新提交（2,386 个文件，+586,915/−32,995），到 `b3922cc8a`（含 `v2.1.0` / 2.1.0）：
+  - **多 Agent 与桌面端。** 支持 Claude Code、Codex、ACP 等多 Agent 后端切换与独立 Agent 主机部署；新增蜂巢 / 蜂群多 Agent 协作（Agent Hive）与 Windows 桌面端。
+  - **多语言。** 内置日语、俄语、西班牙语与韩语界面。
+  - **运行时修复。** 带入 `main` 上的 Linux 终端作用域直连 rootfs 修复（`dsh-subprocess-local.diff` 与 `pins.json`）。
+  - **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
+- **Remote 插件同步。** 上游 `main` 从 `3888e53e`（0.6.10）同步到 `fe8a6017`（0.6.11，186 个提交、566 个文件；+33,875/−10,156），App pin 升到 `0.6.11` 并在其上重建 result-only 补丁。旧版 0.6.10 主机仍可连接并自动回退完整过程显示，但缺少 0.6.11 新增的会话修复、工具调用界面与网关重连等改进。
+- **版本与文档。** 版本对齐到 `1.2.26-resultonly.1+1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile` 与 `flutter analyze` 通过；`dsh_remote` 830 通过、4 跳过（1 个超时用例单独重跑 4/4 通过）；`dsh_client` 3156 通过、53 跳过，3 个伙伴日志用例与基线相同；runtime 补丁、文档卫生、memory replay 与 host-remote 构建通过；golden 重画与全量测试由 GitHub Actions 在 Linux 验证。
+
+### English
+
+- **Upstream sync.** Merged 62 new commits from upstream `main` (2,386 files, +586,915/−32,995) through `b3922cc8a` (including `v2.1.0` / 2.1.0):
+  - **Multi-agent & desktop.** Switchable Claude Code, Codex, and ACP agent backends with standalone agent hosts, the Agent Hive multi-agent collaboration mode, and the Windows desktop client.
+  - **Languages.** Built-in Japanese, Russian, Spanish, and Korean UI.
+  - **Runtime fix.** Brought in `main`'s Linux terminal scope direct-rootfs fix (`dsh-subprocess-local.diff` and `pins.json`).
+  - **Fork changes preserved.** Result-only sync, the personal update feed, and their docs and runtime patches.
+- **Remote plugin sync.** Upstream `main` moved from `3888e53e` (0.6.10) to `fe8a6017` (0.6.11, 186 commits, 566 files; +33,875/−10,156); the app pin moves to `0.6.11` with the result-only patch rebuilt on it. Older 0.6.10 hosts still connect and fall back to showing the full process, but miss the session fixes, tool-call UI, and gateway reconnect improvements added in 0.6.11.
+- **Version & docs.** Version bumped to `1.2.26-resultonly.1+1`, with `app_info.dart`, both user-guide headers, and the changelog updated and the dsh-go-guide skill regenerated.
+- **Validation.** Flutter 3.47.7 `pub get --enforce-lockfile` and `flutter analyze` pass; `dsh_remote`: 830 passed, 4 skipped (one timing-out case passes 4/4 when rerun alone); `dsh_client`: 3,156 passed, 53 skipped, with the same 3 companion-journal failures as the baseline; runtime patch, docs-hygiene, memory-replay and host-remote builds pass; golden re-rendering and the full suite are verified on Linux by GitHub Actions.
+
 ## 2.1.0 · 2026-12-17
 
 ### 中文

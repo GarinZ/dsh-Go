@@ -26766,6 +26766,26 @@ class L10nEs extends L10n {
   String get execHostErrUnavailable => 'No se puede conectar con este equipo';
 
   @override
+  String get remoteResultOnly => 'Solo resultados';
+
+  @override
+  String get remoteResultOnlyHint =>
+      'Los hosts remotos compatibles sincronizan solo el estado y la respuesta final; las llamadas a herramientas y el razonamiento se pliegan en una línea. Las aprobaciones y los errores siguen llegando. Los hosts antiguos siguen enviando todo el proceso.';
+
+  @override
+  String get remoteResultOnlyUnsupported =>
+      'Este host no admite la sincronización de solo resultados. Actualiza el plugin DSH Remote en el ordenador y vuelve a conectar.';
+
+  @override
+  String remoteOmittedProcess(int count) {
+    return 'Se omitieron $count registros del proceso';
+  }
+
+  @override
+  String get searchKwRemoteResultOnly =>
+      'solo resultados omitir proceso razonamiento herramientas ancho de banda batería remoto result only';
+
+  @override
   String get remotePairEntry => 'Emparejar equipo con QR';
 
   @override

@@ -548,5 +548,17 @@
   "remotePrivateKeySavedKeep": "Clave privada guardada (déjala vacía para conservarla)",
   "remotePasswordSavedKeep": "Contraseña guardada (déjala vacía para conservarla)",
   "remotePassphraseSavedKeep": "Frase de paso guardada (déjala vacía para conservarla)",
-  "remoteAttachTokenSavedKeep": "Token de acceso guardado (déjalo vacío para conservarlo)"
+  "remoteAttachTokenSavedKeep": "Token de acceso guardado (déjalo vacío para conservarlo)",
+  "remoteResultOnly": "Solo resultados",
+  "remoteResultOnlyHint": "Los hosts remotos compatibles sincronizan solo el estado y la respuesta final; las llamadas a herramientas y el razonamiento se pliegan en una línea. Las aprobaciones y los errores siguen llegando. Los hosts antiguos siguen enviando todo el proceso.",
+  "remoteResultOnlyUnsupported": "Este host no admite la sincronización de solo resultados. Actualiza el plugin DSH Remote en el ordenador y vuelve a conectar.",
+  "remoteOmittedProcess": "Se omitieron {count} registros del proceso",
+  "@remoteOmittedProcess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchKwRemoteResultOnly": "solo resultados omitir proceso razonamiento herramientas ancho de banda batería remoto result only"
 }

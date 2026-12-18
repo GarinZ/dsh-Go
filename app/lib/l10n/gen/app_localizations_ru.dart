@@ -27575,6 +27575,26 @@ class L10nRu extends L10n {
   String get execHostErrUnavailable => 'Не удаётся связаться с этим компьютером';
 
   @override
+  String get remoteResultOnly => 'Только результат';
+
+  @override
+  String get remoteResultOnlyHint =>
+      'Поддерживающие удалённые хосты синхронизируют только статус и итоговый ответ; вызовы инструментов и рассуждения сворачиваются в одну строку. Подтверждения и ошибки приходят как обычно. Старые хосты по-прежнему передают весь процесс.';
+
+  @override
+  String get remoteResultOnlyUnsupported =>
+      'Этот хост не поддерживает синхронизацию «только результат». Обновите плагин DSH Remote на компьютере и переподключитесь.';
+
+  @override
+  String remoteOmittedProcess(int count) {
+    return 'Пропущено записей процесса: $count';
+  }
+
+  @override
+  String get searchKwRemoteResultOnly =>
+      'только результат пропустить процесс рассуждения инструменты трафик батарея удалённо result only';
+
+  @override
   String get remotePairEntry => 'Сопрячь компьютер по QR';
 
   @override
