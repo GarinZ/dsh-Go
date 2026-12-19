@@ -239,12 +239,13 @@ export async function createFixture({ prefix, home: existingHome, keepHome = fal
         if (closed) return;
         closed = true;
         try { coordinator.dispose(); await ctx.fiber.dispose(); }
-        finally { restore(); if (!keepHome) await rm(home, { recursive: true, force: true }); }
+        // The JSONL writer can still be flushing when disposal returns; retry the transient ENOTEMPTY.
+        finally { restore(); if (!keepHome) await rm(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
       },
     };
   } catch (error) {
     try { coordinator?.dispose(); await ctx?.fiber.dispose(); } finally {
-      restore(); if (!keepHome) await rm(home, { recursive: true, force: true });
+      restore(); if (!keepHome) await rm(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
     throw error;
   }

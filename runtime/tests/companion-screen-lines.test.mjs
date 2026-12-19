@@ -678,7 +678,7 @@ test('a failed input restore keeps the real user claim through a fresh-process c
   let f;
   t.after(async () => {
     try { await f?.dispose(); }
-    finally { await rm(home, { recursive: true, force: true }); }
+    finally { await rm(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
   });
   const child = await promisify(execFile)(process.execPath, ['--max-old-space-size=128',
     fileURLToPath(new URL('./fixtures/companion-screen-interrupted.mjs', import.meta.url)), home], {
