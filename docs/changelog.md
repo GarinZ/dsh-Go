@@ -13,7 +13,7 @@
   - **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
 - **Remote 插件同步。** 上游 release 仍为 `v0.6.11`；App pin 为 `0.6.11`（`fe8a6017`），result-only 补丁在其上重建。本轮同时把个人 fork 的 `origin/main` 快进到上游 `main` 的 `3684758e`（未发版的 0.6.12 开发线），因无新 release tag 不改 pin。旧版 0.6.10 主机仍可连接并自动回退完整过程显示，但缺少 0.6.11 新增的会话修复、工具调用界面与网关重连等改进。
 - **版本与文档。** 版本对齐到 `1.2.26-resultonly.1+1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
-- **验证范围。** 待本轮本地验证与 GitHub Actions 完成后更新。
+- **验证范围。** 代码提交 `371cf3e22` 的 CI（run 50458808405）与 Runtime（run 50458811457）工作流全部通过：CI 覆盖 Linux runtime 与回放、Android JVM、Flutter 分片、Dart 包与生成物检查，Runtime 重新产出与提交补丁一致的 arm64 运行时。本机 runtime 定向单测与 `runtime/tests/test_patch_dsh.py` 通过，l10n、指南、回放查看器、插件技能同步与文档卫生检查通过。个人版 arm64 APK（`tooling/build-apk.sh -f arm64 --no-companion`，`1.2.26-resultonly.1+12191525`）签名 v1/v2/v3 均为 true，证书 SHA-256 与上一版一致；在 Pixel 3a API 34（arm64）模拟器覆盖安装后进入主界面，点击 `Start engine` 启动本机引擎并连接（`This phone · workspace`）。未在真机验证，也未验证远程连接。
 
 ### English
 
@@ -24,7 +24,7 @@
   - **Fork changes preserved.** Result-only sync, the personal update feed, and their docs and runtime patches.
 - **Remote plugin sync.** Upstream's latest release remains `v0.6.11`; the app pin is `0.6.11` (`fe8a6017`) with the result-only patch rebuilt on it. This round also fast-forwarded the personal fork's `origin/main` to upstream `main` `3684758e` (the unreleased 0.6.12 development line); no pin change without a new release tag. Older 0.6.10 hosts still connect and fall back to showing the full process, but miss the session fixes, tool-call UI, and gateway reconnect improvements in 0.6.11.
 - **Version & docs.** Version bumped to `1.2.26-resultonly.1+1`, with `app_info.dart`, both user-guide headers, and the changelog updated and the dsh-go-guide skill regenerated.
-- **Validation.** Pending local verification and GitHub Actions results for this round.
+- **Validation.** CI run 50458808405 and Runtime run 50458811457 passed for code commit `371cf3e22`: CI covered Linux runtime and replay, Android JVM, Flutter shards, Dart packages and generated-file checks, and Runtime rebuilt the arm64 runtime matching the commit's patches. Locally, targeted runtime unit tests and `runtime/tests/test_patch_dsh.py` passed, along with l10n, guide, replay-viewer, plugin-skill sync and docs-hygiene checks. The personal arm64 APK (`tooling/build-apk.sh -f arm64 --no-companion`, `1.2.26-resultonly.1+12191525`) verifies v1/v2/v3 signatures with the same certificate SHA-256 as the previous release; over-install on a Pixel 3a API 34 (arm64) emulator opened the main screen, and tapping `Start engine` started the on-device engine and connected (`This phone · workspace`). Not verified on a physical device or over a remote connection.
 
 ## 2.1.2 · 2026-12-19
 
