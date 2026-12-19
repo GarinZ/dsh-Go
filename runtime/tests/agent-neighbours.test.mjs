@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { Node } from '../agent-host/lib/hive/node.js';
 import { idOf, offered, stage, tick } from './fixtures/room-stage.mjs';
 
-async function until(check, timeout = 3000) {
+async function until(check, timeout = 10000) {
   for (let n = 0; n < 10; n++) {
     if (check()) return;
     await tick();

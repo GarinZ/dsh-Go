@@ -19,7 +19,8 @@ export async function fixture(t) {
   const active = new Set();
   t.after(async () => {
     try { for (const close of active) await close(); }
-    finally { await rm(root, { recursive: true, force: true }); }
+    // Detach writes are fire-and-forget; retry a cleanup that races a late cache file.
+    finally { await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
   });
   const id = 'title-projection-' + ++serial;
   // Export the full published controller's private class, without recreating its algorithm.
@@ -34,8 +35,11 @@ export async function fixture(t) {
     const owners = new Set();
     async function close() {
       if (!active.delete(close)) return;
+      const cache = ctx.sessionProjectionCache;
       try { for (const owner of owners) await owner.dispose(); }
       finally { await ctx.fiber.dispose(); }
+      // session/disposed schedules a cache write the fixture would otherwise leave in flight.
+      await Promise.allSettled([...cache.writes.values()]);
     }
     active.add(close);
     async function mount(name, config) {
