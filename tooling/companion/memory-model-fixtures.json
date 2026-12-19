@@ -212,7 +212,7 @@
     },
     {
       "path": "runtime/tests/fixtures/companion-recall-engine.mjs",
-      "sha256": "c6963e98912c5db7cf9f57e39eb59f8d3a056345d8ad964f8ae29bf1704c8f9b"
+      "sha256": "eeb44d9822d377fd3794241d0c8954d4fb6a8f4bc303076df662a7c4c30b3a83"
     },
     {
       "path": "tooling/companion/fixtures/phone-context.json",
