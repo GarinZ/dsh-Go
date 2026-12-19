@@ -114,7 +114,8 @@ async function installFixture(options = {}) {
     `;
     const { stdout } = await run(process.execPath, ['--input-type=module', '-e', script], {
       // Only the fake managers are on PATH (Windows spells the variable Path).
-      env: { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toUpperCase() !== 'PATH')), PATH: bin, CALLS: join(root, 'calls.jsonl'), REGISTRY: options.registry ?? '', SCOPE_REGISTRY: options.scope ?? '', FAILURE: options.failure ?? '', LIFECYCLE: options.lifecycle ? '1' : '', INSTALLED_VERSION: options.version ?? '', EXTRA_OUTPUT: options.output ?? '', STUBBORN: options.disposeProbe ? '1' : '', PID_FILE: join(root, 'installer.pid') },
+      // Isolate host package-manager locations too: the installer falls back to common user dirs when PATH lacks npm/pnpm.
+      env: { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => !['PATH', 'HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'PNPM_HOME', 'VOLTA_HOME'].includes(name.toUpperCase()))), HOME: join(root, 'home'), PATH: bin, CALLS: join(root, 'calls.jsonl'), REGISTRY: options.registry ?? '', SCOPE_REGISTRY: options.scope ?? '', FAILURE: options.failure ?? '', LIFECYCLE: options.lifecycle ? '1' : '', INSTALLED_VERSION: options.version ?? '', EXTRA_OUTPUT: options.output ?? '', STUBBORN: options.disposeProbe ? '1' : '', PID_FILE: join(root, 'installer.pid') },
     });
     const calls = readFileSync(join(root, 'calls.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
     return { ...JSON.parse(stdout.trim()), calls: calls.filter(call => call.args[0] !== 'config') };
