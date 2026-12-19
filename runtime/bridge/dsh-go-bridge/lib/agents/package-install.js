@@ -36,8 +36,9 @@ export function managerCommand(name, { env = process.env } = {}) {
       join(home, '.local', 'share', 'pnpm'),
       join(home, 'Library', 'pnpm'),
       join(home, '.volta', 'bin'),
-      '/opt/homebrew/bin',
-      '/usr/local/bin',
+      // Linux GUI sessions already carry /usr/local/bin in PATH; these two are
+      // the macOS Finder-launched fallbacks (Intel Homebrew and Apple Silicon).
+      ...(process.platform === 'darwin' ? ['/usr/local/bin', '/opt/homebrew/bin'] : []),
     ]).filter(Boolean);
   for (const directory of dedupePathEntries([...pathDirs, ...fallbackDirs])) {
     for (const suffix of process.platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : ['']) {
