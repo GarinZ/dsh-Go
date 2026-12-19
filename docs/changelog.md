@@ -2,29 +2,135 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
-## 1.2.26-resultonly.1 · 2026-12-18
+## 1.2.26-resultonly.1 · 2026-12-19
 
 ### 中文
 
-- **上游同步。** 合并上游 `main` 的 62 个新提交（2,386 个文件，+586,915/−32,995），到 `b3922cc8a`（含 `v2.1.0` / 2.1.0）：
-  - **多 Agent 与桌面端。** 支持 Claude Code、Codex、ACP 等多 Agent 后端切换与独立 Agent 主机部署；新增蜂巢 / 蜂群多 Agent 协作（Agent Hive）与 Windows 桌面端。
-  - **多语言。** 内置日语、俄语、西班牙语与韩语界面。
+- **上游同步。** 合并上游 `main` 的 72 个新提交（2,450 个文件，+596,734/−36,290），到 `v2.1.2`（含 `v2.1.0`、`v2.1.1`、`v2.1.2`）：
+  - **多 Agent 与桌面端。** 支持 Claude Code、Codex、ACP 等多 Agent 后端切换与独立 Agent 主机部署；新增蜂巢 / 蜂群多 Agent 协作（Agent Hive）、Windows 桌面端一键安装器 / 首启向导 / 应用内更新。
+  - **默认启动项与界面。** 双端可按主机选择默认启动引擎，蜂巢升级 v2 单环水晶成员轮盘与群管能力；内置日语、俄语、西班牙语与韩语界面。
   - **运行时修复。** 带入 `main` 上的 Linux 终端作用域直连 rootfs 修复（`dsh-subprocess-local.diff` 与 `pins.json`）。
   - **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **Remote 插件同步。** 上游 `main` 从 `3888e53e`（0.6.10）同步到 `fe8a6017`（0.6.11，186 个提交、566 个文件；+33,875/−10,156），App pin 升到 `0.6.11` 并在其上重建 result-only 补丁。旧版 0.6.10 主机仍可连接并自动回退完整过程显示，但缺少 0.6.11 新增的会话修复、工具调用界面与网关重连等改进。
+- **Remote 插件同步。** 上游 release 仍为 `v0.6.11`；App pin 为 `0.6.11`（`fe8a6017`），result-only 补丁在其上重建。本轮同时把个人 fork 的 `origin/main` 快进到上游 `main` 的 `3684758e`（未发版的 0.6.12 开发线），因无新 release tag 不改 pin。旧版 0.6.10 主机仍可连接并自动回退完整过程显示，但缺少 0.6.11 新增的会话修复、工具调用界面与网关重连等改进。
 - **版本与文档。** 版本对齐到 `1.2.26-resultonly.1+1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile` 与 `flutter analyze` 通过；`dsh_remote` 830 通过、4 跳过（1 个超时用例单独重跑 4/4 通过）；`dsh_client` 3156 通过、53 跳过，3 个伙伴日志用例与基线相同；runtime 补丁、文档卫生、memory replay 与 host-remote 构建通过；golden 重画与全量测试由 GitHub Actions 在 Linux 验证。
+- **验证范围。** 待本轮本地验证与 GitHub Actions 完成后更新。
 
 ### English
 
-- **Upstream sync.** Merged 62 new commits from upstream `main` (2,386 files, +586,915/−32,995) through `b3922cc8a` (including `v2.1.0` / 2.1.0):
-  - **Multi-agent & desktop.** Switchable Claude Code, Codex, and ACP agent backends with standalone agent hosts, the Agent Hive multi-agent collaboration mode, and the Windows desktop client.
-  - **Languages.** Built-in Japanese, Russian, Spanish, and Korean UI.
+- **Upstream sync.** Merged 72 new commits from upstream `main` (2,450 files, +596,734/−36,290) through `v2.1.2` (including `v2.1.0`, `v2.1.1`, `v2.1.2`):
+  - **Multi-agent & desktop.** Switchable Claude Code, Codex, and ACP agent backends with standalone agent hosts, the Agent Hive multi-agent collaboration mode, and a Windows desktop installer / first-run wizard / in-app updater.
+  - **Default startup agent & UI.** Per-host default startup engine on mobile and desktop, the v2 single-ring Hive member dial and room management, plus Japanese, Russian, Spanish, and Korean UI.
   - **Runtime fix.** Brought in `main`'s Linux terminal scope direct-rootfs fix (`dsh-subprocess-local.diff` and `pins.json`).
   - **Fork changes preserved.** Result-only sync, the personal update feed, and their docs and runtime patches.
-- **Remote plugin sync.** Upstream `main` moved from `3888e53e` (0.6.10) to `fe8a6017` (0.6.11, 186 commits, 566 files; +33,875/−10,156); the app pin moves to `0.6.11` with the result-only patch rebuilt on it. Older 0.6.10 hosts still connect and fall back to showing the full process, but miss the session fixes, tool-call UI, and gateway reconnect improvements added in 0.6.11.
+- **Remote plugin sync.** Upstream's latest release remains `v0.6.11`; the app pin is `0.6.11` (`fe8a6017`) with the result-only patch rebuilt on it. This round also fast-forwarded the personal fork's `origin/main` to upstream `main` `3684758e` (the unreleased 0.6.12 development line); no pin change without a new release tag. Older 0.6.10 hosts still connect and fall back to showing the full process, but miss the session fixes, tool-call UI, and gateway reconnect improvements in 0.6.11.
 - **Version & docs.** Version bumped to `1.2.26-resultonly.1+1`, with `app_info.dart`, both user-guide headers, and the changelog updated and the dsh-go-guide skill regenerated.
-- **Validation.** Flutter 3.47.7 `pub get --enforce-lockfile` and `flutter analyze` pass; `dsh_remote`: 830 passed, 4 skipped (one timing-out case passes 4/4 when rerun alone); `dsh_client`: 3,156 passed, 53 skipped, with the same 3 companion-journal failures as the baseline; runtime patch, docs-hygiene, memory-replay and host-remote builds pass; golden re-rendering and the full suite are verified on Linux by GitHub Actions.
+- **Validation.** Pending local verification and GitHub Actions results for this round.
+
+## 2.1.2 · 2026-12-19
+
+### 中文
+
+这是 `2.1.1` 之后的一次体验精修与底层解耦更新：为 Windows 桌面端补齐一键安装器、四步首启向导与应用内自更新，彻底将 Agent 扫描与连接控制面从 `dsh web` 解耦，带来手机与桌面双端一致的默认启动项与蜂巢群管改名能力，并全新升级了单环水晶成员轮盘。
+
+如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+
+#### 新功能
+
+- **Windows 桌面端一键安装器、首启向导与应用内自更新（`dsh-go-windows-x64-2.1.2-setup.exe` / 便携 `.zip`）。**
+  - 新增 Inno Setup 一键安装包（支持免管理员静默覆盖升级与自动更新校验），同时继续提供解压即用的便携版压缩包。
+  - 首启提供 4 步图形化引导向导（本机 Agent 扫描、偏好设置、手机配对与就绪），并接入桌面端侧栏与托盘应用内更新检查和一键安装重启。
+- **双端默认启动项与按需拉起 DSH。**
+  - 手机端与桌面端现均可在「设置 → Agent」中为每台主机单独指定默认启动引擎（跟随上次 / DSH / Antigravity / Codex / Claude / 自定义 ACP），冷启动首帧直达目标引擎且临时切聊不覆盖默认项。
+  - 桌面端默认启动外部 Agent 时不再强制拉起 `dsh web`，SSH 远程主机新增「仅使用外部 Agent（不装 DSH）」模式，启动与切换更轻快。
+- **蜂巢（Agent Hive）群管升级与全新 v2 单环水晶成员轮盘。**
+  - 双端补齐蜂巢解散房间、移出成员与成员自定义改名能力（不中断当前会话、跨设备 CRDT 同步，完整支持中文昵称与多词 `@提及`）。
+  - 全新升级单环水晶弯月成员轮盘 + 底侧一体化正排焦点名片：浅色模式消除右上角暗角，支持桌面右键秒开、停驻悬停高亮、向左下拖拽零延迟拉出、滚轮切人与 `Esc` 独立收起，并将模糊与图标动画隔离至纯合成层。
+
+#### 修复
+
+- **桌面端退出与生命周期根治。** 退出时立即隐藏窗口并优雅清理本机托管 `agent-host` 与 `dsh web`（不再残留后台 `node.exe`），同步修复 Windows Win32 析构顺序导致的偶发崩溃（`0xc0000005`/`0xc000041d`）；升级或卸载安装器前自动精确停机。
+- **解耦 `dsh web` 绑定与打包构建号透传。** 解除首次向导扫描、UI 状态与远程 SSH 路径对 `dsh web` 的强绑定；修复桌面构建脚本未透传 `DSH_APP_VERSION` 导致升级后本机 `~/.dsh-go/host` 跳过热更新的问题；修复宽屏嵌套 `Overlay` 下轮盘偏移与侧栏拖动热区。
+
+### English
+
+This release follows `2.1.1` with major Desktop ergonomics, DSH decoupling, Hive management upgrades, and a redesigned radial member picker: a one-click Windows installer with a 4-step setup wizard and in-app auto-updater, per-host default startup agents across mobile and desktop, Hive room/member management with live custom renaming, and a crisp v2 single-ring Liquid Glass member dial.
+
+If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+
+#### New Features
+
+- **Windows Desktop one-click installer, setup wizard & in-app auto-updater (`dsh-go-windows-x64-2.1.2-setup.exe` / portable `.zip`).**
+  - Ships an Inno Setup one-click installer alongside the portable zip, supporting non-admin upgrades and SHA-256 verified in-app updates from the sidebar and system tray.
+  - Adds a 4-step onboarding wizard covering local Agent discovery, preferences, and phone pairing.
+- **Cross-platform default startup agent & lazy DSH startup.**
+  - Both mobile and desktop now let you choose a per-host default startup engine under Settings → Agents (Follow last used, DSH, Antigravity, Codex, Claude, or custom ACP), preloaded before first frame without temporary chat switches overwriting your default.
+  - Desktop no longer forces `dsh web` to start when launching directly into external agents, and SSH hosts now support an Agents-only mode (`SshDshMode.none`) without installing DSH.
+- **Agent Hive management parity & v2 Liquid Glass member dial.**
+  - Added room deletion, member removal, and live custom seat renaming across desktop and mobile without interrupting running sessions, synced via CRDT with full CJK and multi-word `@mention` support.
+  - Redesigned `HiveDial` into a clean single-ring crystal crescent with an integrated upright nameplate pill, airy light-mode backdrop, instant drag-to-open, desktop right-click/hover/scroll/`Esc` controls, and zero-`saveLayer` compositor-only animations.
+
+#### Fixes
+
+- **Clean Desktop shutdown & Win32 crash fix.** Desktop now hides immediately on quit, gracefully stops the bundled `agent-host` and `dsh web` with zero orphaned `node.exe` processes, stops exact-path bundled hosts during installer upgrades/uninstalls, and fixes Win32 teardown order crashes on Windows.
+- **Decoupled `agent-host` paths & Desktop build version propagation.** Removed unnecessary `dsh web` coupling from wizard scanning, connection state, and non-DSH UI paths; passed UTC+8 `DSH_APP_VERSION` in `build-desktop.ps1` so `~/.dsh-go/host` upgrades cleanly on every release; fixed wide-screen nested-`Overlay` dial anchoring and sidebar drag hotzones.
+
+## 2.1.1 · 2026-12-18
+
+### 中文
+
+这是 `2.1.0` 之后的一次功能增强与全端稳定性更新：把自定义模型渠道与本地协议互转网关带给全部 Agent 后端，新增日/俄/西/韩四语界面与六语 README，大幅升级 Windows 桌面端剪贴板粘贴、文件拖拽上传与本机/WSL Agent CLI 扫描体验，并集中修复蜂巢协作、托管主机、远程 SSH 及 Android / iOS / 鸿蒙三端的多项核心稳定性问题。
+
+如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下！
+
+#### 新功能
+
+- **多 Agent 自定义模型渠道与本地协议互转网关。**
+  - 自定义模型渠道现已覆盖全部 Agent 后端（DSH、Claude Code、Codex 与各类 ACP 智能体），支持独立 OAuth 状态探测与对话中随时切换模型渠道。
+  - 内置本地回环多协议互转网关，自动在 OpenAI / Anthropic 等协议间桥接转换，降低不同 Agent 引擎接入同一模型渠道的配置门槛。
+- **内置日语、俄语、西班牙语与韩语多语言适配。**
+  - App 内置语言扩展至 6 种（中文、英文、日语、俄语、西班牙语、韩语），同步为非中英鲸屿卡片页脚补齐防溢出缩放保护；仓库文档新增六语 README（默认英文）并配齐多 Agent、蜂巢与 Live2D 伙伴小屋实机展示图。
+- **Windows 桌面端体验持续增强（`dsh-go-windows-x64-2.1.1.zip`）。**
+  - **剪贴板粘贴与文件拖拽上传**：聊天输入框支持直接粘贴剪贴板图片/附件以及直接拖入本地文件发送，同时完善截断 DIB 位图处理与拖拽回调稳定性。
+  - **本机与 WSL Agent CLI 扫描引擎升级**：支持实时 PATH 解析、冷启动安全的 WSL 扫描、渐进式后台刷新（SWR）与自定义 CLI 路径覆盖，检测更准、刷新更轻快。
+  - **原生插件插槽与桌面全功能入口对齐**：补齐原生插槽挂载点、`ui.json` 隐藏项控制与桌面端全功能入口。
+
+#### 修复
+
+- **蜂巢多 Agent 协作与跨设备节点完善。** 支持蜂巢房间席位移除与重新绑定、删除会话后死句柄自动自愈、离线同步的单调墓碑删群以及基于 SSH `agent-host` 的跨设备蜂巢节点接入；同步加固通道背压、中继 ACK、房间事务、安装锁与 ACP 生命周期处理。
+- **桌面端、托管主机与会话同步修复。** 修复托管 `dsh web` 启停生命周期与双实例探测，SSH 远程引导支持只读复用存活的 `agent-host` `dsh web` 实例；补齐外部桌面会话工作区同步与通知轮询并避免抢占活跃对话轮次；修复桌面端 DeepSeek 账号登录、本机地址规范化、Windows ANGLE 软件渲染回落与中断对话误报引擎重启文案。
+- **远程 SSH 凭据脱敏与手动回退。** 已保存的 SSH 私钥、口令、密码与附着令牌不再明文回填到编辑框，改以已保存状态展示并支持留空保留、替换或显式清除；自动检测 Agent 失败时直观展示具体原因并提供手动路径与自定义 ACP 回退入口。
+- **Android / iOS / 鸿蒙三端稳定性修复。**
+  - **Android**：区分主动停止与 LMK 外部误杀，即使包装器以退出码 0 退出也能按退避策略自动恢复；重构后台虚拟屏释放流程，先清理专属虚拟屏上的任务再销毁虚拟屏，修复主屏抢焦与销毁卡死问题。
+  - **iOS**：修复语音通话 TTS 与异常崩溃问题。
+  - **鸿蒙**：修复鸿蒙 small-icu 环境下 `Intl.Segmenter` 闪退问题，并同步更新 OHOS/iOS 引擎组合删除钩子校验。
+
+### English
+
+This release follows `2.1.0` with major workflow upgrades and cross-platform stability fixes: custom Model Channels with a local loopback protocol-translation gateway for all Agent backends, 4 new built-in UI languages (Japanese, Russian, Spanish, Korean) with six-language READMEs, clipboard paste & drag-and-drop uploads plus upgraded local/WSL CLI discovery on Windows Desktop, and targeted stability fixes across Agent Hive, managed hosts, SSH remotes, Android, iOS, and HarmonyOS.
+
+If DSH Go helps your workflow, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go)!
+
+#### New Features
+
+- **Custom Model Channels & local protocol-translation gateway across all Agents.**
+  - Custom Model Channels now work across every Agent backend (DSH, Claude Code, Codex, and ACP agents), with independent OAuth probing and seamless mid-workflow channel switching.
+  - A built-in local loopback gateway translates between model protocols automatically so different Agent engines can share the same channel smoothly.
+- **Built-in Japanese, Russian, Spanish & Korean localization.**
+  - Expanded in-app UI localization to 6 languages with overflow-safe Whale Island footer scaling, alongside six-language repository READMEs (English default) featuring multi-Agent, Hive, and Live2D Companion screenshots.
+- **Windows Desktop upgrades (`dsh-go-windows-x64-2.1.1.zip`).**
+  - **Clipboard paste & drag-and-drop attachments:** Paste images/attachments directly from the clipboard or drag files into the Desktop composer, with safer DIB handling and drop callback preservation.
+  - **Upgraded local & WSL Agent CLI discovery:** Live PATH resolution, cold-start-safe WSL scanning, progressive SWR refresh, and per-host custom CLI path overrides.
+  - **Native plugin slots & desktop entry parity:** Aligned native plugin slot mount points, `ui.json` hidden-item controls, and full-feature Desktop entry points.
+
+#### Fixes
+
+- **Agent Hive & cross-device node reliability.** Added Hive seat removal/rebind, dead-handle self-healing after session deletion, monotonic tombstones for offline room deletion sync, and SSH `agent-host` cross-device Hive nodes; hardened tunnel backpressure, relay ACKs, room transactions, install locks, and ACP lifecycle handling.
+- **Desktop, managed host & session sync fixes.** Fixed managed `dsh web` start/stop lifecycle and dual-instance probing, reused live `agent-host` `dsh web` instances read-only during SSH bootstrap, completed external session workspace sync and notification polling without hijacking active turns, and fixed Desktop DeepSeek sign-in, local host normalization, Windows ANGLE software fallback, and interrupted-turn wording.
+- **SSH secret redaction & manual agent fallback.** Saved SSH private keys, passphrases, passwords, and attach tokens are no longer prefilled into text fields (keep-if-empty semantics with explicit replace/clear); failed agent auto-detection now surfaces actionable error reasons with direct manual CLI path and custom ACP fallback entries.
+- **Android, iOS & HarmonyOS stability fixes.**
+  - **Android:** Distinguishes intentional stops from unexpected external/LMK kills even when wrappers exit with code 0 so automatic backoff recovery works reliably; drains tasks scoped to the owned virtual display before tearing it down to prevent main-screen focus steal and teardown deadlocks.
+  - **iOS:** Fixed voice-call TTS and exception crashes.
+  - **HarmonyOS:** Fixed `Intl.Segmenter` crashes under HarmonyOS small-icu and synced OHOS/iOS session-deletion composition checks.
 
 ## 2.1.0 · 2026-12-17
 
@@ -272,362 +378,163 @@ This major release upgrades DSH Go across all platforms to **DSH `0.3.0-rc.1`**,
 - **Remote alignment & smoother long conversations.** Aligned DSH Remote multi-gateway routing, session controls, compaction, remote speech settings, and media transfers; Tavern now keeps your reading position steady during long streaming replies instead of pulling to the bottom; failed turns offer one-tap continue/retry, and file searches note when unreadable folders leave results incomplete.
 - **Companion Cabin, Porch & visual polish.** Companion Cabin keeps her full session intact as memory advances; floating companion respects pixel-pet styling; Porch improves reasoning-model compatibility for card drafts and visits alongside wall-clock jump resilience and mailbox reliability; fixed Android collapsed-capsule and button-shadow artifacts, refined question-card drafts, workspace search, and Whale Island haptics; and updated all bundled guides (EN/ZH/HarmonyOS).
 
-## 1.2.25-resultonly.1 · 2026-12-13
+## 1.8.2 · 2026-12-11
 
 ### 中文
 
-- **上游同步。** 合并上游 `main` 自 `b66517c7e`（1.8.2 合并终点）以来的 40 个提交（1516 个文件，+109853/−37076），到 `c38c48e12`：
-  - **内置引擎升级到 DSH 0.3.0-rc.1。** Android 运行时的 Node.js 同步更新到 `24.22.3`，引擎补丁 pin 随 rc.1 重建并通过补丁测试。
-  - **对话与团队面板。** 新增全屏编辑、按住说话和自定义对话字号；团队面板、工作区切换与子代理名册按 0.3 语义重做，0.2.3 时期的团队兼容补丁被上游吸收。
-  - **伙伴房间。** 她在房间里的完整会话得以保留（上游 #3576）。
-  - **指南。** 补充 DSH 0.3.0 的功能说明（上游 #3583）。
-- **Remote 插件同步。** 上游 `main` 从 `3888e53e`（v0.6.10）同步到 `85e975c2`（148 个提交、493 个文件；`0.6.11` 尚未发版），App pin 保持 `v0.6.10`，result-only 补丁在该 pin 上重建通过；继续保留侧栏 36×36 图标入口与更新提示跟随本仓库 pin 的 fork 定制。
-- **版本与文档。** 版本对齐到 `1.2.25-resultonly.1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`；agents/chat 逻辑用例通过，本机 198 个 golden 为 macOS 渲染差异，以 Linux 重画基线为准；`dsh_client` analyze 干净，测试除 3 个与基线相同的伙伴日志用例外通过；`dsh_remote` 714 通过、4 跳过；runtime 补丁测试通过；l10n 与指南生成物检查、CI 结果见 Release 说明。
+这一版迎来重磅升级：伙伴串门现在支持跨手机真实对聊并写进各自记忆，还带来「精简模式」、纸面鲸屿分享卡片、双源插件市场与双列创意工坊改版、对话轨迹直跳轮次、轻点消息查看时间以及官方渠道安全提示。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下，让更多人发现它！
+
+#### 新功能
+
+- **伙伴门廊真实对聊与串门记忆。** 派她出门串门时，两位伙伴现在会在各自手机上用各自的模型你来我往聊满 4 句（打招呼 → 邻居回话 → 再聊一句 → 邻居送别），消息通过加密盲信箱异步传递，双方手机无需同时在线；若对方版本较旧、关闭了亲自接待、开启深潜模式或超过一天未回话，本机仍会优雅收尾并送达兼容旧版的明信片。门廊「正在串门」实时逐句浮现对话与当前轮次状态（等待对方回话 / 正在想下一句），串门结束后双方伙伴还会用各自口吻把这次串门记进记忆里（邻居的话以引用区分，手动删掉的记忆不会重新回来）。门廊设置同步新增**「她自己接待客人」**（默认开启）与**「串门时可以聊起你们的事」**（默认关闭，开启后会挑一件最近的小事并在脱敏隐私后聊起）。
+- **精简模式：按需收起用不上的功能。** 首次运行选好本机或远程主机后，新增「要精简一点吗？」引导：可保持完整体验不变，也可勾选收起暂时用不上的功能（伙伴小屋、酒馆、桌宠、鲸屿卡片、社区），随时都能在 **设置 → 界面 → 精简模式** 中单项开启或恢复（老用户升级后默认保持原有界面不变）。收起后对应入口会从侧栏、模式面板、设置首页、全部功能与新对话小技巧中隐去；收起伙伴小屋时同步停掉主动提醒与前台门廊同步，聊天与记忆完好保留，放回即无缝续接。
+- **纸面鲸屿卡片与更精致的 3D 盒庭界面。** 鲸屿分享卡片全新重绘为 3:4 纸面海报：双线边框与四角星标、衬线体小屋名与光影地平线、透明底立体盒庭剪影、每座主题小屋专属短句、带仓库二维码的齿孔邮票，以及底部 `@handle | 日期 | 相伴天数` 落款；内置 6 种主题纸色，分享面板中可自由切换。3D 盒庭界面同步精修为统一衬线标题、单行底部控件（机位预设与三款手绘光影图标）、浅色 Star 按钮与更柔和的加载过渡，截卡后自动恢复实时画面的泛光分辨率。
+- **双源插件市场与创意工坊双列改版。** 插件市场升级为互不阻塞的 **DSH Go 市场** 与 **社区目录** 双视图，覆盖 10 大分类、18 个多选标签并收录 113 款插件；新增安装量统计、点赞、多维度排序（默认 / 热门 / 最多安装 / 最多赞 / 最新）以及无需登录即可匿名参与的「大家怎么看」口碑短签，详情页清晰展示原生适配能力与风险标注。创意工坊焕新为双列视觉网格，支持分类排序、创作者里程碑徽章、**主题包免落盘全 App 实时预览**（退出自动还原、满意一键安装）以及离线也可导出的**桌搭分享码**。
+- **对话轨迹直跳聊天轮次与点消息看时间。** 对话详情的「轨迹」升级为轮次目录：每张轮次卡片显示开始时间，已结束轮次默认折叠、仅展开进行中的一轮；点卡片可直接跳回聊天里那一轮（支持自动加载更早历史并以落点高亮提示），点击右侧箭头区域可独立展开或收起步骤。聊天中轻点任意消息即可在下方展开它的发送时间（AI 回复同步显示模型名），再点收起，且不影响双击选词、长按选字与链接/按钮点击。
+- **官方下载渠道与防投毒提示页。** 首次启动与升级后新增「认准官方下载渠道」安全提示页，明确列出唯一官方 GitHub 仓库（`github.com/ccch1mneyyy/dsh-go`）、官方网站（`go.chimneys.ai`）与作者本人主页，提醒防范盗版站点与篡改安装包。
+
+#### 体验优化与稳定加固
+
+- **伙伴门廊体验升级与全面加固。** 同一枚结契码在 30 分钟有效期内现在可连续接待多位好友，并实时列出通过该码结邻的对象；邻居达到 6 位及以上时自动出现搜索栏，支持在详情卡片或长按列表项一键置顶常用邻居。任意一方重装 App 后，保存过的邻居只需重扫新结契码即可无缝修复结契；安全存储丢失后的身份与手账恢复更加可靠。同步增强第三方模型对包裹式与思考前缀 JSON 回复的解析及异常字符重试，对方繁忙或限流时清晰提示，切换伙伴或取消串门时立即中止在途请求，并修复纯数字 GitHub 用户名生成首张名片受阻、名片草稿保存失败卡态等细节问题，进一步减少无谓扫描。
+- **市场缓存、工坊投稿与使用说明完善。** 插件市场自动修复异常 304 缓存并串行化落盘，刷新仅作用于当前视图；工坊未完成投稿支持撤回，下载链接刷新失败的反馈更明确；用户使用说明（含鸿蒙版与内置指南技能）同步更新并独立整理伙伴小屋、门廊与鲸屿章节。
 
 ### English
 
-- **Upstream sync.** Merged 40 commits (1,516 files, +109,853/−37,076) from upstream `main` since `b66517c7e` (the 1.8.2 merge point) through `c38c48e12`:
-  - **Bundled engine upgraded to DSH 0.3.0-rc.1.** The Android runtime moves to Node.js `24.22.3`, and the engine patch pins are rebuilt against rc.1 and pass the patch tests.
-  - **Chat and team panel.** Full-screen editing, press-and-hold voice and custom chat font sizes; the team panel, workspace switching and subagent roster follow the 0.3 semantics, and the 0.2.3-era team compatibility patch is absorbed upstream.
-  - **Companion room.** Her full session is preserved inside the room (upstream #3576).
-  - **Guide.** DSH 0.3.0 features are documented (upstream #3583).
-- **Remote plugin sync.** Upstream `main` moved from `3888e53e` (v0.6.10) to `85e975c2` (148 commits, 493 files; `0.6.11` is unreleased), so the app pin stays at `v0.6.10` and the result-only patch is rebuilt on that pin; the fork's 36×36 sidebar icon entry and update hint following this repository's pin are kept.
-- **Version and docs.** Aligned to `1.2.25-resultonly.1`: `app_info.dart`, both user-guide headers and the changelog, then regenerated the dsh-go-guide skill.
-- **Fork changes kept.** Result-only sync, the personal update feed, and their docs and runtime patches.
-- **Verification.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`; agent/chat logic tests pass and 198 local golden pixel diffs come from macOS rendering, with the Linux re-rendered baseline authoritative; `dsh_client` analyzes clean and its tests pass except the same 3 companion-journal cases as the baseline; `dsh_remote`: 714 passed, 4 skipped; runtime patch tests pass; l10n and guide generated-file checks and CI results are in the release notes.
+This release introduces real cross-phone companion conversations with shared visit memories, alongside Slim Mode, redesigned paper-style Whale Island share cards, a dual-source Plugin Market and 2-column Creative Workshop, turn-jumping from Session Trajectory, tap-to-view message timestamps, and an official-channels safety notice. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) so more people can discover it!
 
-## 1.2.24-resultonly.1 · 2026-12-11
+#### New Features
+
+- **Real cross-phone Porch conversations & visit memories.** When she visits a neighbor, each phone now writes its own companion's lines using its own model across a four-line exchange (greeting → reply → follow-up → farewell) over encrypted async mail, so both phones don't need to be online at once; if the neighbor is on an older version, has hosting off, is hidden, or doesn't reply within a day, her own phone completes the visit and still delivers a compatible postcard. The Porch shows live progress as each line arrives ("Waiting for … to reply", "… is thinking what to say"), and when a visit ends each companion remembers it in her own voice with the neighbor's words kept as quotes (deleted memories stay deleted). Two new Porch toggles sit beside outing pace: **"She hosts visitors herself"** (on by default) and **"She may talk about your days together"** (off by default; shares one recent redacted moment when enabled).
+- **Slim Mode: hide features you don't need.** After choosing a local or remote host on first launch, a new "Want a slimmer setup?" step lets you keep everything or tuck away optional modules (Companion Cabin, Tavern, Desktop Pet, Whale Island card, Community). Toggle each module anytime under **Settings → Appearance → Slim Mode** (existing installs stay unchanged after updating). Hidden modules disappear cleanly from the drawer, mode switcher, settings hub, All Features, and new-chat tips; hiding Companion Cabin pauses proactive nudges and foreground Porch sync while preserving all chats and memories so bringing it back picks up seamlessly.
+- **Paper-style Whale Island cards & refined 3D stage.** Share cards are redrawn as 3:4 paper posters with double frames and corner stars, a serif room title over a lighting horizon, a transparent-background 3D diorama cut-out, a per-room verse, a perforated QR-code stamp, and `@handle | date | days together` along the bottom, with 6 room-themed paper colourways selectable in the share sheet. The 3D stage adopts matching serif typography, a single-row dock (camera presets and three drawn lighting glyphs), a lighter Star button, and a calmer loading state, while restoring live bloom buffer sizing right after card capture.
+- **Dual-source Plugin Market & 2-column Creative Workshop.** The Plugin Market now separates **DSH Go Market** and **Community Catalog** into independent, non-blocking views across 10 categories, 18 multi-select tags, and 113 plugins, adding install counts, likes, sorting (Default / Popular / Most installed / Most liked / Newest), anonymous community tags (no login needed), and clear native capability badges and risk indicators. Creative Workshop gets a 2-column visual grid with category/sort filters, creator milestone badges, **zero-persistence full-app live theme preview** (auto-reverts on exit, or install directly), and offline-ready **setup share codes**.
+- **Jump from Trajectory to any chat turn & tap messages for timestamps.** Session Detail's Trajectory now acts as a turn directory: each card shows its start time, completed turns start collapsed while the active turn stays expanded, tapping a card jumps straight to that turn in chat (loading older history when needed with a brief arrival highlight), and the right-hand chevron expands or collapses steps independently. Tap any chat message to reveal or hide its timestamp (and model name for replies) without interfering with double-tap word selection, long-press selection, links, or code actions.
+- **Official download channels notice.** First launch and post-upgrade flows now display an official-channels safety page listing the sole official GitHub repository (`github.com/ccch1mneyyy/dsh-go`), official website (`go.chimneys.ai`), and author profiles to guard against fake sites and tampered builds.
+
+#### Improvements & Fixes
+
+- **Companion Porch upgrades & hardening.** A single pairing code now welcomes multiple friends during its 30-minute window and lists everyone who arrived under it; lists with 6 or more neighbors gain a search bar, and neighbors can be pinned from their sheet or by long-pressing a row. Reinstalling the app on either side can now repair an existing pairing by rescanning a fresh code, with stronger identity and journal recovery when secure storage is cleared. Outings also better parse wrapped or reasoning-prefixed JSON replies across third-party models, retry unrenderable text, report busy or rate-limited hosts accurately, stop in-flight visits on companion switches or cancels, unblock all-digit GitHub handles on first cards, recover from failed draft saves, and cut down redundant mailbox and contact rescans.
+- **Market caching, Workshop management & guides.** The Plugin Market auto-heals corrupt 304 caches with serialized writes and view-scoped refreshes; unfinished Workshop submissions can be withdrawn; download refresh errors surface clearly; and user guides (including HarmonyOS and bundled guide skills) are refreshed with a dedicated Companion Cabin, Porch & Whale Island chapter.
+
+## 1.8.1 · 2026-12-10
 
 ### 中文
 
-- **上游同步。** 合并上游 `main` 自 `8684eaee4`（1.8.1 的合并终点）以来的 28 个提交（1301 个文件，+44680/−42034），到 `b66517c7e`（1.8.2 及其后续修复）：
-  - **伙伴门廊真实对聊。** 派她出门串门时，两位伙伴会在各自手机上用各自的模型你来我往聊满 4 句，消息经加密盲信箱异步传递，双方无需同时在线；对方版本较旧、关闭亲自接待、开启深潜或超过一天未回话时，本机仍会优雅收尾并送达兼容旧版的明信片。门廊新增「她自己接待客人」（默认开启）与「串门时可以聊起你们的事」（默认关闭），串门结束后双方伙伴各自把这次串门记进记忆。
-  - **精简模式。** 首次运行选好本机或远程主机后新增「要精简一点吗？」引导，可收起伙伴小屋、酒馆、桌宠、鲸屿卡片与社区；在 **设置 › 界面 › 精简模式** 中随时单项恢复，老用户升级后默认保持原有界面。
-  - **纸面鲸屿卡片与更精致的 3D 盒庭。** 分享卡片重绘为 3:4 纸面海报：双线边框与四角星标、透明底立体盒庭剪影、每座主题小屋专属短句、带仓库二维码的齿孔邮票与 6 种主题纸色；盒庭界面统一衬线标题、单行底部控件与更柔和的加载过渡。
-  - **双源插件市场与创意工坊双列改版。** 插件市场拆成互不阻塞的 **DSH Go 市场** 与 **社区目录** 双视图（10 大分类、18 个多选标签、收录 113 款插件），新增安装量统计、点赞、多维度排序与匿名口碑短签；创意工坊改为双列视觉网格，支持分类排序、创作者里程碑徽章、主题包免落盘实时预览与离线可导出的桌搭分享码。
-  - **对话轨迹与消息时间。** 对话详情的「轨迹」升级为轮次目录：点卡片可直接跳回聊天中的那一轮（自动加载更早历史并高亮落点），点箭头独立展开或收起步骤；聊天里轻点任意消息即可展开发送时间（AI 回复附模型名）。
-  - **官方下载渠道提示。** 首次启动与升级后新增安全提示页，列出唯一官方 GitHub 仓库、官方网站与作者主页，提醒防范盗版站点与篡改安装包。
-  - **稳定加固。** 同一结契码 30 分钟内可连续接待多位好友，邻居支持搜索与置顶，任意一方重装后结契可修复；分享 worker 支持撤回未完成投稿、修正内测密钥过期时间，发版脚本在检查失败时停止；上游文档清理并重建架构图。
-- **Remote 插件同步。** 上游 `main` 从 `8e567efb` 同步到 `2c4f5df6`（52 个提交，289 个文件），含 RpcRouter 声明式路由表、移动端停止与分享处理、共享图片隔离等修复；上游最新 release 仍为 `v0.6.9`（`f453609f`），`packages/plugin` 的 `0.6.10` 尚未发版，App pin 保持 `v0.6.9`，不重做 result-only 补丁。
-- **运行时。** `runtime/build-runtime.sh` 的 proot pin 从 `5.1.107.104` 升到 `5.1.107.105`：外部镜像已移除旧包，新 pin 的 deb 与源码 sha256 均已在线复核，deb 内 `usr/bin/proot` 与 `usr/libexec/proot/loader` 路径未变。
-- **版本与文档。** 版本对齐到 `1.2.24-resultonly.1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
-- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`；全量 Flutter 测试本机 17,662 通过、379 跳过，1,025 个 golden 像素差异属 macOS 本机渲染，以 Linux 重画产物为准；2 个 companion 流式状态用例在首轮 Linux 分片超时，重跑与本地各 3 次均通过（慢 runner 抖动，测试未改）；`dsh_client` 2,750 通过、52 跳过、3 个与基线 `a66dbb537` 相同的伙伴日志用例失败；`dsh_remote` 675 通过、4 跳过；runtime 单元测试 139 通过、4 跳过；文档卫生与生成物检查；APK 构建与签名校验；安装启动冒烟见 Release 说明。
+1.8.0 的修复版：只配了第三方模型也能用门廊和酒馆了，动态壁纸和伙伴小屋的显示也顺手理顺。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go)。
+
+#### 修复
+
+- **门廊串门不再只认 DeepSeek 官方 Key。** 替她草拟外出名片、派她串门和回访，现在都跟着「她的模型」走：完整模式下用她这个会话绑定的模型，本机引擎里配的第三方服务商也可以；没有会话时才用手机上的 DeepSeek Key。连不上本机引擎时提示离线，不再误报「先在设置里配好模型」。
+- **酒馆直接用 App 里配好的第三方模型。** 酒馆还在 DeepSeek 官方渠道、又没填 Key 时，会把本机引擎里已经配好的 OpenAI 兼容服务商（连同手机上存的 Key 和请求头）加成酒馆渠道并切换过去，不用再配一遍；远程主机上的服务商不会自动接入。没有可用的服务商时，提示改为「还没配模型」，可以选填 DeepSeek Key，也可以添加任意渠道。
+- **动态壁纸下底栏不再有接缝。** 视频壁纸时，聊天底栏上方那条一像素的暗线去掉了，底栏和壁纸自然过渡。
+- **伙伴小屋「她的模型」不再竖排。** 模型名很长时不再把标题挤成一列一个字，名字单行显示、放不下就省略；「厂商/模型」格式里重复的厂商前缀会去掉（`deepseek/deepseek-v4.1-flash` 显示为 `V4.1 Flash`）。
+- **门廊细节加固。** 取消了的名片草稿不再继续请求模型；出门前和手动串门时，会重新核对名片是否已撤回、单个邻居的每日上限；`www.` 链接只在词首识别；信箱确认后少做无谓的重扫。
 
 ### English
 
-- **Upstream sync.** Merged 28 commits (1,301 files, +44,680/−42,034) from upstream `main` since `8684eaee4` (the 1.8.1 merge point) through `b66517c7e` (1.8.2 plus its follow-up fixes):
-  - **Companion porch conversations.** When she visits a neighbour, both companions now talk through four turns on their own phones with their own models, carrying messages asynchronously through the encrypted blind mailbox so neither phone has to be online; if the other side is on an older version, has reception off, is deep-diving or has not replied within a day, the visit still winds down gracefully and delivers an older-version-compatible postcard. The porch gains "she hosts guests herself" (on by default) and "visits may mention your shared moments" (off by default), and afterwards both companions write the visit into their own memories.
-  - **Slim mode.** After picking a local or remote host on first run, a "keep it lean?" step can hide the companion house, tavern, desktop pet, whale-island cards and community; each item can be restored under **Settings › Interface › Slim mode** at any time, and existing users keep their current interface after upgrading.
-  - **Paper whale-island cards and a finer 3D box garden.** The share card is redrawn as a 3:4 paper poster: double borders and corner stars, a transparent 3D box-garden silhouette, a line for each themed house, a perforated stamp with the repository QR code and six paper colours; the box garden gains unified serif titles, single-row bottom controls and softer loading transitions.
-  - **Dual-source plugin market and a two-column workshop.** The market splits into non-blocking **DSH Go market** and **community directory** views (10 categories, 18 multi-select tags, 113 plugins) with install counts, likes, multiple sort orders and anonymous short reviews; the workshop becomes a two-column grid with category sorting, creator milestone badges, theme-pack previews without writing to disk, and offline-exportable setup share codes.
-  - **Trajectory and message times.** The trajectory in conversation details becomes a turn directory: tap a card to jump back to that turn in the chat (earlier history loads automatically and the landing spot is highlighted), and tap the arrow to expand or collapse steps; tap any message in the chat to reveal its send time (AI replies include the model name).
-  - **Official download channels.** First launch and each upgrade now show a safety page naming the only official GitHub repository, official website and author page, warning about counterfeit sites and tampered installers.
-  - **Hardening.** One pairing code now serves several friends for 30 minutes, neighbours can be searched and pinned, and pairing repairs itself after either side reinstalls; the share worker supports withdrawing unfinished workshop submissions, corrects beta-key expiry dates, and release scripts stop on failed checks; upstream docs were cleaned up and the architecture map rebuilt.
-- **Remote plugin sync.** Upstream `main` moved from `8e567efb` to `2c4f5df6` (52 commits, 289 files): a declarative RpcRouter route table, mobile stop and share handling, isolated shared images and other fixes. Upstream still releases only through `v0.6.9` (`f453609f`); `0.6.10` in `packages/plugin` is unreleased, so the app pin stays at `v0.6.9` and the result-only patch is not rebuilt.
-- **Runtime.** The proot pin in `runtime/build-runtime.sh` moves from `5.1.107.104` to `5.1.107.105`: the external mirror dropped the old package, and the new deb and source archive hashes were verified online; the `usr/bin/proot` and `usr/libexec/proot/loader` members inside the deb are unchanged.
-- **Version and docs.** Aligned to `1.2.24-resultonly.1`: `app_info.dart`, both user-guide headers and the changelog, then regenerated the dsh-go-guide skill.
-- **Known gaps.** The repo and keystore directory still have no companion pack, so this APK is built with `--no-companion`; HarmonyOS video wallpaper/startup video, phone script replay and task-duration export remain unverified.
-- **Fork changes kept.** Result-only sync, the personal update feed, and their docs and runtime patches.
-- **Verification.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`; the full Flutter suite locally: 17,662 passed, 379 skipped, with 1,025 golden pixel diffs from local macOS rendering (Linux re-renders are authoritative); 2 companion stream-state cases timed out on the first Linux shard, then passed on rerun and in 3 local runs each (slow-runner jitter, tests unchanged); `dsh_client`: 2,750 passed, 52 skipped and the same 3 companion-journal failures as baseline `a66dbb537`; `dsh_remote`: 675 passed, 4 skipped; runtime unit tests: 139 passed, 4 skipped; docs hygiene and generated-file checks; APK build and signature checks; install/launch smoke in the release notes.
+A fix release for 1.8.0: the Porch and the Tavern now work with only a third-party model set up, and the video wallpaper and companion room read cleanly. If DSH Go helps you, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go).
 
-## 1.2.23-resultonly.1 · 2026-12-10
+#### Fixes
+
+- **Porch visits no longer need a DeepSeek key.** Drafting her card, sending her visiting and return visits now follow "Her model": in Full mode, the model bound to her conversation, third-party providers on the on-device engine included; only without a conversation does it use the phone's DeepSeek key. An engine that can't be reached now reads as offline instead of "set up a model first".
+- **The Tavern uses third-party models already set up in the app.** On the built-in DeepSeek channel with no key, the Tavern adds an OpenAI-compatible provider set up on the on-device engine (with the key the phone keeps, and its headers) as a channel and switches to it, so nothing is set up twice; a remote host's providers are not taken automatically. With none available, the banner says no model is set up yet and offers a DeepSeek key or any channel.
+- **No seam above the bar on video wallpapers.** The one-pixel dark line above the chat bar is gone; the bar blends into the wallpaper.
+- **"Her model" no longer stacks vertically.** A long model name keeps to one line and is shortened when it doesn't fit, instead of squeezing the title one character per line; a `vendor/model` name drops the vendor when the model's own name repeats it (`deepseek/deepseek-v4.1-flash` shows as `V4.1 Flash`).
+- **Porch hardening.** A cancelled card draft no longer goes on to ask the model; outings and manual visits recheck a withdrawn card and per-neighbor daily caps; `www.` is recognized as a link only at the start of a word; mailbox acknowledgements skip needless rescans.
+
+## 1.8.0 · 2026-12-10
 
 ### 中文
 
-- **上游同步。** 合并上游 `main` 自 `276e39655`（1.2.22 的合并终点）以来的 36 个提交（549 个文件，+42328/−1353），到 `8684eaee4`（1.8.1）：
-  - **伙伴门廊（Companion porch）。** 邻居、来访、明信片与邮箱的整套流程：草稿跟随伙伴切换、配对被撤回后的扫描、拜访与回礼、邮箱检查与过期扫描，以及按字素安全处理的卡片草稿和电话号码脱敏等修复。
-  - **伙伴房间。** 把她放在玻璃球中央并支持在球内移动，记住上次的视角。
-  - **安卓工作区共享。** 新增 SAF Ubuntu 工作区共享与 rootfs 维护模式（#3319），并完善 tawcroot 回退归因、池处理与启动缓存清理。
-  - **酒馆（Tavern）。** 合并 35 个画布、岛屿、预设与 MVU 修复及性能更新。
-  - **抽屉与来过的日子。** 在线人数换成日历，并在「来过的日子」显示 GitHub star 数。
-  - **分享 worker。** 支持 If-Range、缓存查找规范化、大小写不敏感 Bearer、主题返工预览与更安全的上传。
-  - **界面修复。** 新对话底栏的硬边界线与 BackdropVeil 羽化接缝、视频壁纸接缝、门廊/酒馆第三方模型和她的模型行。
-  - **鸿蒙。** 增加在 GitHub 公共 runner 上构建未签名 HAP 的工作流。
-- **Remote 插件同步。** 上游 `main` 从 `66568a34` 同步到 `8e567efb`（12 个提交，48 个文件），含 server/store 安全加固、Markdown 增量解析、工作区文件预览、客户端控制与 ACP 虚拟 harness、Noise/ChaCha 等修复；上游仍只发布到 `v0.6.9`，`packages/plugin/package.json` 的 `0.6.10` 尚未发版，App pin 保持 `v0.6.9`（`f453609f`），不重做 result-only 补丁。
-- **版本与文档。** 版本对齐到 `1.2.23-resultonly.1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
-- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；上游内测通道不随个人版发布。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`；全量 Flutter 测试本机 17,320 通过、373 跳过，1,015 个 golden 像素差异属 Linux 基线、由 Linux 重画后交 CI 复核；`dsh_client` 2,736 通过、52 跳过、3 个在基线同样失败的伙伴日志用例；`dsh_remote` 675 通过、4 跳过；指南与文案检查；APK 构建与签名校验；安装启动冒烟见 Release 说明。
+这是一次分量很足的大版本更新，带来伙伴「门廊」、3D 鲸屿藏品、小屋全记录玻璃球、Ubuntu 目录共享以及一轮覆盖超长对话、酒馆、高刷续航与界面质感的深度优化。如果 DSH Go 帮到了你，欢迎去 [GitHub 给仓库点一颗 Star](https://github.com/ccch1mneyyy/dsh-go) 支持一下，让更多人发现它！
+
+#### 新功能
+
+- **伙伴「门廊」：邻里、串门与明信片。** 伙伴小屋新增第 5 个页签「门廊」，可以按她的名字与设定替她起草「外出名片」（只读人设，不碰聊天与记忆），每一项都支持点哪里改哪里，Star 持有者还会自动带上编号鲸屿印记。通过一次性「结契码」（二维码、口令或 `dshgo://` 链接）即可和朋友结为邻居；选一份伴手礼和一句留言就能派她出门串门，外出期间名牌会实时显示去向，回来后双方都会收到一张明信片，可以翻看它俩的对话、收进手账本、派她回访，或是只读逛逛 TA 的鲸屿。支持调节自主出门频率、单邻每日上限以及一键「深潜模式」隐身；跨设备信件全程采用本地 X25519 + Ed25519 签名与 Noise IK 盲信箱密封，外发文本自动遮蔽手机号、邮箱、链接与本地路径。
+- **鲸屿 3D 盒庭藏品与视觉重做。** 新增离线程序化 3D 鲸屿盒庭藏品与全球顺号发号，每位收藏者都能拥有独一无二的编号岛屿，并可一键导出分享海报（固定总览正面机位，不受系统字号放大变形）。同步重做小屋暮色底色、读图渐变与加载态，修复窗外体积光穿墙与加载期遮挡状态栏的问题；关于页新增 3D 像素观星者铭牌。
+- **伙伴小屋视图记忆与全记录可调玻璃球。** 再次进入伙伴小屋会自动恢复上次选中的视图（舞台 / 半屏记录 / 全屏记录），不用每次反复切换。在全屏记录顶部新增居中「玻璃球」悬浮视窗，框住她的上半身与状态：双击玻璃球回到舞台、下拉切回半屏记录；**长按玻璃球**可单指拖动、双指缩放自定义构图（按不同模型分别记住位置，随时一键复位），展开记录时来源、笔记、地图与工作对话链接均可直接点开，静置时自动降帧省电。
+- **Android Ubuntu 目录共享（SAF）与根目录维护模式。** 在 **设置 → 引擎 → Ubuntu 目录共享** 中，支持通过 Android 存储访问框架（SAF）将 `/root/workspace` 开放给 MT 管理器、Material Files 等外部文件管理器，引擎运行期间即可并发读写，关闭开关后授权立即收回。同时提供「Ubuntu 根目录（维护模式）」，开启后自动停机并锁定启动入口，方便用外部文件管理器直接检修或替换 rootfs 里的配置与系统库，用完关闭即可一键恢复启动。
+- **抽屉「来过的日子」日历与高频效率功能。** 侧边栏顶部新增「来过 N 天」与月度泡泡日历「来过的日子」（带弹性数字滚动与项目 GitHub Star 计数），记录每一次相遇；「网页界面」入口整合进「模式」切换菜单，侧边栏更清爽。聊天中选中任意文字段落可直接点「引用」回复；Android 手机操控支持从 Markdown 导入技能脚本试跑；既有伙伴会话支持一键重绑并平滑接管旧版绑定。
+
+#### 性能与体验优化
+
+- **超长对话、冷启动与 120 Hz 高刷续航全面提速。** 重构超长对话（200+ 轮 / 600+ 工具调用）的列表行缓存、消息版本索引与 Markdown 局部缓存，流式输出和回翻历史大幅减少卡顿与重算；引入高刷智能回落机制，无交互时自动过滤空闲光标与桌宠帧让高刷屏顺滑省电，并自动暂停隐藏 WebView、复用液态玻璃滤镜路径、降低浮窗 Live2D 空闲读回频次，在保持原有画质的同时明显降低发热与耗电；并行初始化配置与密钥库、优化 Android 开屏等待与音效缓存、引擎模块按需懒加载并缓存 DNS 解析，冷启动与日常响应更轻快。
+- **酒馆与远程连接深度优化（35+ 项改进）。** 世界书扫描加入 bigram 预筛与按轮缓存，未读楼层按视口裁剪并延迟拷贝变量，跳过未变更画布的重复序列化与正则扫描，长剧情卡滑动和切换更跟手；远程会话控制合并为共享订阅中心，断连重连更稳；集中修复画布与视觉小说阅读位置保持、预设与全局正则异步保存、MVU 启动与续写顺序、快捷回复与音频面板控制以及脚本事件归属问题。
+- **聊天渐进模糊、自定义壁纸材质融合与全新动效细节。** 聊天顶 / 底栏（含新对话空态）改用 Impeller 连续着色器与羽化对齐，滚动时彻底消除消息边缘的模糊硬分界线；修复伙伴小屋底栏切换时液态滑块失效的问题；开启自定义壁纸时自动柔化卡片、行内代码、表格表头、提问输入框与工具/审批井表面，自然透出壁纸色调并保持清晰对比度；在 **设置 → 性能 → 动效细节** 新增可自由开关的克制动效，包括文字扫光、长按发送键弹簧展开玻璃工具栏、可选文字乱序解码（默认关闭）以及回底未读数字滚动与手绘打钩反馈；升级运行时安装页呼吸进度光环，并在升级或重置时隐藏首次引导步骤条。
+- **伙伴记忆、用量统计与多端稳定性加固。** 支持损坏记忆日志逐行恢复，在存储紧张、系统校时、编辑屏幕话术或流式生成中途停止（Gemini / OpenAI / Anthropic）时完整保留记忆与用量记录；优化 `tawcroot` 启动回退与缓存清理、ChatGPT 令牌刷新恢复、手机操控后台收尾清理，以及鸿蒙端本地附件持久化与桌面小组件状态同步。
+
+喜欢 1.8.0 的新功能和优化的话，别忘了去 [GitHub 点颗 Star](https://github.com/ccch1mneyyy/dsh-go) 或安利给身边的朋友，你的每一次支持都是我们持续打磨 DSH Go 的动力！
 
 ### English
 
-- **Upstream sync.** Merged 36 commits (549 files, +42,328/−1,353) from upstream `main` since `276e39655` (the 1.2.22 merge point) through `8684eaee4` (1.8.1):
-  - **Companion porch.** Neighbors, visits, postcards and the mailbox: drafts follow a companion switch, pairing scans after a withdrawal, visits and return gifts, mailbox checks and expiry scans, plus grapheme-safe card drafts and phone-number masking.
-  - **Companion room.** Centre her in the glass ball, let her be moved inside it, and remember her view.
-  - **Android workspace sharing.** SAF Ubuntu workspace sharing and a rootfs maintenance mode (#3319), with tawcroot fallback attribution, pool handling and boot-cache teardown refined.
-  - **Tavern.** 35 canvas, island, preset and MVU fixes plus performance updates.
-  - **Drawer and 来过的日子.** Your days instead of the online count, and the GitHub star count in 来过的日子.
-  - **Share worker.** If-Range, normalized cache lookups, case-insensitive Bearer, theme rework previews and safer uploads.
-  - **UI fixes.** The new-chat footer seam and BackdropVeil feathering seam, video wallpaper seam, third-party models for the porch and tavern, and her model row.
-  - **HarmonyOS.** A public GitHub-hosted workflow that builds an unsigned HAP.
-- **Remote plugin sync.** Upstream `main` moved from `66568a34` to `8e567efb` (12 commits, 48 files): server/store hardening, incremental Markdown parsing, the workspace file viewer, client control, the ACP virtual harness and Noise/ChaCha fixes. Upstream still releases only through `v0.6.9`; `0.6.10` in `packages/plugin/package.json` is unreleased, so the app pin stays at `v0.6.9` (`f453609f`) and the result-only patch is not rebuilt.
-- **Version and docs.** Aligned to `1.2.23-resultonly.1`: `app_info.dart`, both user-guide headers and the changelog, then regenerated the dsh-go-guide skill.
-- **Known gaps.** The repo and keystore directory still have no companion pack, so this APK is built with `--no-companion`; HarmonyOS video wallpaper/startup video, phone script replay and task-duration export remain unverified; the upstream beta channel is not part of the personal build.
-- **Fork changes kept.** Result-only sync, the personal update feed, and their docs and runtime patches.
-- **Verification.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`; the full Flutter suite locally: 17,320 passed, 373 skipped, with 1,015 golden pixel diffs belonging to the Linux baseline, re-rendered on Linux and checked by CI; `dsh_client`: 2,736 passed, 52 skipped and the same 3 companion-journal failures as the baseline; `dsh_remote`: 675 passed, 4 skipped; guide and l10n checks; APK build and signature checks; install/launch smoke in the release notes.
+This is a major release packing nearly 200 updates — introducing the Companion Porch, 3D Whale Island collectibles, the adjustable full-log glass ball, Android Ubuntu SAF directory sharing, and a deep round of full-stack performance and visual polish. If DSH Go helps you out, please consider [giving the repository a Star on GitHub](https://github.com/ccch1mneyyy/dsh-go) — it really helps more people discover the project!
 
-## 1.2.22-resultonly.1 · 2026-12-09
+#### New
+
+- **Companion Porch: neighbors, visits, and postcards.** Adds the Porch tab to the companion room. Draft an outfit card from her name and persona (never touching your chats or memories) and edit any field in place, with numbered Whale Island stamps for Star holders. Pair with friends using one-time codes, QR codes, or `dshgo://` links, then send her visiting with a small gift and note. Both homes receive a postcard containing the visit transcript, journal keeping, a return-visit button, and read-only access to the neighbor's Whale Island. Includes configurable autonomous visit pacing, per-neighbor daily caps, and one-tap hidden mode. Cross-device mail uses local X25519 + Ed25519 identities over a Noise IK blind mailbox and automatically masks phone numbers, emails, links, and local paths.
+- **3D Whale Island collectible & visual rework.** Adds an offline procedural 3D Whale Island diorama with global serial claiming and shareable posters framed from a fixed overview independent of system font scaling. Reworks the cabin dusk backdrop, reading gradients, and loading state, fixes stray exterior window beams and startup HUD overlap, and adds a 3D voxel Stargazer nameplate in About.
+- **Remembered room view & adjustable full-log glass ball.** Reopens the companion room in the view you last used (stage, half log, or full log). Over the full log, she sits inside a centered glass ball at the top — double-tap to return to stage, pull down to halve the log, or **long-press the glass ball** to pan with one finger and pinch-to-zoom with two (saved per model with one-tap Reset). Sources, notes, maps, and active chat links stay directly clickable over the open log, and the ball settles to a lower frame rate while at rest.
+- **Android Ubuntu directory sharing (SAF) & rootfs maintenance mode.** Under **Settings → Engine → Ubuntu directory sharing**, shares `/root/workspace` via Android's Storage Access Framework (SAF) with external file managers such as MT Manager and Material Files, supporting live concurrent access while the engine runs and revoking bookmarks immediately when turned off. Also includes a rootfs maintenance mode that stops and locks engine starts so you can safely inspect or repair system libraries and configs before resuming with one tap.
+- **Drawer visit calendar (`来过的日子`) & everyday upgrades.** Adds your active-day counter and a monthly bubble calendar with spring-rolling numbers and the live GitHub Star count at the top of the drawer, and moves Web UI cleanly into the mode switcher. You can now quote selected text passages directly in chats, import Markdown trial scripts in Android phone control, and smoothly rebind or adopt existing companion sessions.
+
+#### Performance & Experience Improvements
+
+- **Faster long threads, quicker cold starts & better 120 Hz battery life.** Rebuilds row caching, message-version indexing, and incremental Markdown caching for long chats (200+ turns / 600+ tool calls) to keep streaming and scrolling smooth; introduces automatic high-refresh-rate drop-back when idle, pauses hidden WebViews, reuses liquid-glass filters and paths, and cuts idle Live2D GPU readbacks to lower heat and battery drain without sacrificing visual quality; speeds up startup with parallel config/keystore initialization, lazy-loaded engine modules, DNS TTL caching, and on-demand phone-control polling.
+- **Tavern & remote connection overhaul (35+ improvements).** Adds bigram pre-filtering and per-turn caching for World Info scans, viewport-bounded live island views, deferred variable copies for unread floors, and skips redundant serialization and regex scans on unchanged canvases; unifies remote session subscriptions into a shared hub for smoother reconnects; and fixes reading-position preservation, async preset/regex saves, MVU startup/regenerate ordering, quick-reply/audio controls, and frame-scoped script events.
+- **Continuous progressive blur, wallpaper surface harmony & Motion details.** Switches chat top/bottom progressive blur (including the new-chat composer) to an Impeller continuous shader with aligned feathering to eliminate hard scroll seams; restores liquid pill sliding across companion room tabs; softens cards, inline code, table headers, recessed inputs, and tool/approval wells to blend harmoniously over custom wallpapers while keeping text crisp; adds configurable **Settings → Performance → Motion details** (Text Shimmer, long-press Send Expandable Toolbar, opt-in Text Scramble, rolling unread counters, and drawn-check feedback); and upgrades the runtime setup screen with a smooth breathing progress halo while hiding the first-run step bar during upgrades and resets.
+- **Companion memory, usage tracking & platform stability.** Adds line-by-line recovery for damaged memory journals and preserves memory logs, spoken screen history, and engine-reported usage across tight storage, clock adjustments, screen-line edits, and interrupted Gemini/OpenAI/Anthropic streams; refines `tawcroot` fallback and boot-cache teardown, ChatGPT token-rejection recovery, phone-control background cleanup, and HarmonyOS local attachment persistence and widget snapshot sync.
+
+If you enjoy 1.8.0, [starring DSH Go on GitHub](https://github.com/ccch1mneyyy/dsh-go) or sharing it with friends means a lot and keeps development going strong!
+
+## 1.7.0 · 2026-12-06
 
 ### 中文
 
-- **上游同步。** 合并上游 `main` 自 `6326eae0b`（1.2.20 的合并终点）以来的 9 个提交（150 个文件，+7327/−1069），到 `276e39655`：
-  - **伙伴（Companion）。** 7 个修复：损坏的屏幕与用量日志按表按行恢复可读记录、等待其他进程释放句柄、隔离的 WAL 随文件保留；Host 用量在归档替换、只读归档和时钟回拨后仍能结算并唤醒；屏幕台词在编辑后保留已读行、按显示文本朗读，不可见行不入账；会话/房间重命名、重启与时钟跳变后保留模型、通知上限与小组件快照；忙碌检查时等待中的原始消息保持在前，其他进程写入的 Host 用量会通知已打开的 room。
-  - **聊天渐进模糊（#3273）。** 换成 Impeller 连续着色器并按羽化对齐，消除聊天顶底栏渐进模糊的硬边界。
-  - **鲸屿（#3234）。** 窗外光束不再穿墙，页面自带的 HUD 收起，海报与小屋观感重做。
-  - **运行时补丁。** 新增伙伴屏幕行回执补丁与 6 个 piai 用量/断连补丁，`pins.json` 与 `series` 同步更新。
-- **版本与文档修正。** 1.2.21 发版时只改了 `app/pubspec.yaml`，`app/lib/state/app_info.dart` 与用户指南仍停在 1.2.20，导致 `guide_sync.py --check` 失败、main 的 CI 在「Generated files, tooling, SDK, web」一项失败；本版把这四处一起对齐到 1.2.22，并恢复 CI。1.2.21 没有独立的更新日志条目，一并记在这里。
-- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；Remote 插件上游 `main` 从 `6d720116` 同步到 `66568a34`（16 个提交，含 #828/#834/#835 安全加固），但上游仍只发布到 `v0.6.9`，`packages/plugin/package.json` 的 `0.6.10` 尚未发版，按发版规则 App pin 保持 `v0.6.9`（`f453609f`），不重做 result-only 补丁；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；上游内测通道不随个人版发布。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、受影响 Flutter 用例（本机 2,107 通过、30 跳过；3 个伙伴日志隔离用例在合并前基线同样失败；全量由 Linux CI 分片复核）、`dsh_client` 除 3 个在基线同样失败的 `/dev/fd` 用例外通过（4 跳过）、`dsh_remote` 674 通过 4 跳过、`tooling` 单元测试（1 个本机 macOS `stat -c` 用例外通过）、指南与文案检查；APK 构建与签名校验；安装启动冒烟见 Release 说明。
+#### 新功能
+
+- **手机操控快车道与技能脚本回放。** 新增可选的手机操控快车道与本地执行计划：成功跑通的任务流程会自动整理成带参数的技能脚本，可在技能页查看、编辑并直接回放；支持把 OCR 识别到的文字区域作为可点目标，在等待页面时本地自动关闭已记住的弹窗，并记住各应用已验证的页面特征。
+- **语音通话后台与锁屏保持。** Android、iOS、鸿蒙三端均支持在语音通话期间切到后台或锁屏后继续保持通话、字幕恢复与远程流式连接。
+- **伙伴小屋重塑与看屏陪伴升级。** 重塑伙伴小屋界面与动效，支持自定义外观背景；可在小屋内直接悬浮展开聊天并切换模型；细化看屏陪伴控制项，看屏吐槽会留存在对话里并进入长期记忆，便于后续接着聊。
+- **对话消息原地切换版本。** 对话中重新生成或编辑重发消息时，可直接在原位置切换不同版本，不用重开分支。
+- **内联读图预览与富文件预览。** 工具读取图片时，对话流支持内联预览，折叠工具组与回合摘要右侧显示微缩图条；文件预览现已支持直接渲染网页与 SVG、播放音视频以及浏览 ZIP 压缩包目录。
+- **自定义主题工作室升级。** 新增 4 种背景渐变模式、交叉/波浪纹理、浮起表面预设、渐变用户气泡、玻璃助手卡片、渐隐分割线和气泡最大宽度，编辑器加入撤销、模板、随机配色与和谐调色，并打磨全部 5 套内置主题的明暗对比度。
+- **独立内测包与更新通道（DSH Run）。** 新增可与正式版并存的独立内测版构建（包名后缀 `.run`）与专属更新通道，后续内测版可直接在应用内接收内测更新。
+
+#### 改进与修复
+
+- **域名迁移至 `chimneys.ai`。** 官网、分享页、创意工坊与自有下载更新源统一切换至 `go.chimneys.ai` 与 `dl.chimneys.ai`，同时保留旧版插件深链兼容。
+- **动态壁纸、界面动效与触感。** 修复动态壁纸预览黑屏、起播延迟和无缝循环；提纯深色玻璃材质、消缝高频动效并统一按压手感；界面音效改为跟随媒体音量，线性马达改用机型原生点按，并修复晚到停止后残留排队震动。
+- **手机操控交互与稳定性。** 收窄确认弹窗触发范围（搜索提交等不再重复确认，仅在真实发送、支付或删除前询问，任务授权空闲保留 30 分钟）；修复 Android 17 后台虚拟屏启动、后台任务复用与 OCR 敏感区域局部遮罩；内置 PRoot 升级至 `5.1.107.104`。
+- **看屏记忆与悬浮聊天。** 视觉读屏失败时自动回落纯文本；修复悬浮聊天回复在看屏吐槽上反复循环、锁屏期间保持安静以及精确遗忘逻辑。
+- **稳健性细节。** 修复消息草稿写前恢复、损坏备份清单拒收、SSH 凭据读取失败保护、托管分享请求超时中止以及跨夏令时日期标签偏差。
+
+#### 验证情况
+
+这版改动已通过 CI 全量自动化测试（Flutter 分片、Dart 包、Android JVM 单测、运行时与记忆回放、iOS 模拟器引擎冒烟与归档校验、鸿蒙 ArkTS 编译检查），尚未在所有机型上逐项实机验收；手机操控快车道、各厂商系统下的后台语音保活、iOS / 鸿蒙侧载安装以及新域名应用内覆盖升级以实机为准。
 
 ### English
 
-- **Upstream sync.** Merges 9 commits (150 files, +7327/−1069) from upstream `main` since `6326eae0b` (the endpoint of 1.2.20) to `276e39655`:
-  - **Companion.** Seven fixes: damaged screen and usage journals recover readable rows table by table and row by row, wait for another process to release its handle, and keep an isolated WAL beside the set-aside file; Host usage still settles and wakes after an archive replacement, a read-only archive or a clock rollback; screen lines keep their read rows after edits, are spoken from the displayed text, and invisible rows never enter the ledger; models, notice caps and widget snapshots survive session/room renames, restarts and clock jumps; while a busy check runs, waiting originals stay in front, and Host usage written by another process notifies the open room.
-  - **Chat progressive blur (#3273).** Switches to an Impeller continuous shader aligned with the feather, removing the hard edge at the top and bottom chat chrome.
-  - **Whale Island (#3234).** Window light shafts no longer pass through walls, the built-in HUD is folded away, and the poster and cottage look are reworked.
-  - **Runtime patches.** Adds the companion screen-line receipt patch and six piai usage/disconnect patches with synchronized `pins.json` and `series`.
-- **Version and docs fix.** The 1.2.21 release only bumped `app/pubspec.yaml`; `app/lib/state/app_info.dart` and the user guide still said 1.2.20, which failed `guide_sync.py --check` and the "Generated files, tooling, SDK, web" job on `main`. This release aligns all four places to 1.2.22 and restores CI. 1.2.21 has no changelog entry of its own and is recorded here.
-- **Known gaps.** Neither the repository nor the key directory has the companion pack, so this APK is built with `--no-companion`; the Remote plugin upstream `main` moves from `6d720116` to `66568a34` (16 commits, including the #828/#834/#835 security hardening), but upstream still only releases `v0.6.9` while `packages/plugin/package.json` already says `0.6.10` without a release, so by the release rules the App pin stays at `v0.6.9` (`f453609f`) and the result-only patch is not rebuilt; HarmonyOS video wallpapers/launch videos, phone-script replay and task-timing export remain unverified; the upstream preview channel does not ship in this personal release.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the affected Flutter cases (2,107 passed and 30 skipped locally; three companion journal isolation cases fail the same way on the pre-merge baseline, with the full suite rechecked by Linux CI shards), `dsh_client` (all but three `/dev/fd` cases that fail the same way on the baseline, 4 skipped), `dsh_remote` 674 passed and 4 skipped, `tooling` unit tests (all but one pre-existing macOS `stat -c` case), and the guide and localization checks; the APK is built and its signature verified; install/launch smoke results are in the Release notes.
-## 1.2.20-resultonly.1 · 2026-12-08
+#### New
 
-### 中文
+- **Phone-control fast lane and scripted skill replay.** Added an opt-in fast lane and typed local execution plans: successful phone tasks compile into parameterized skill scripts that you can inspect, edit and replay from the Skills page. Recognized OCR text regions can be tapped directly, remembered per-app pop-ups close locally during waits, and verified page features are reused per app.
+- **Background and lock-screen voice calls.** Android, iOS and HarmonyOS now keep active voice calls running in the background and with the screen locked, including subtitle recovery and remote streaming keep-alive.
+- **Redesigned companion room and screen-watching upgrades.** Refreshed the companion room UI and animations with customizable backgrounds, added in-room overlay chat with model switching, polished screen-watching controls, and turned screen remarks into lasting chat context and shared memories.
+- **In-place message version switching.** Regenerated or edited-and-resent messages can now be switched right in place without forking the thread.
+- **Inline image-read previews and rich file preview.** Tool image reads now preview inline in the chat stream with thumbnail strips on collapsed tool groups and turn summaries. File preview now renders web pages and SVG, plays audio and video, and lists ZIP archives.
+- **Expanded Theme Studio.** Added four backdrop gradient modes, cross/waves patterns, elevated surface presets, gradient user bubbles, glass assistant cards, fade dividers, configurable bubble width, plus undo, templates, randomizer and harmonize tools, along with refined light/dark contrast across all five built-in presets.
+- **Standalone preview track (`DSH Run`).** Added a side-by-side preview build (`.run` package ID) with its own dedicated in-app update feed so test builds can self-update independently of stable releases.
 
-- **上游同步。** 合并上游 `main` 自 `fd511b764`（1.2.19 的合并终点）以来的 59 个提交（683 个文件，+65058/−9535），到 `6326eae0b`：
-  - **酒馆（Tavern）。** 约 40 个画布与岛屿修复：消息只构建可见行、复用显示样式与草稿、按楼层读取并释放离屏渲染器与订阅，重开后保留阅读位置；变量写入乱序时读取保持最新，脚本按钮、事件注册与音频面板绑定所属画布；世界书条目减少克隆，正则预算只扫描一次；兼容旧 WebKit 样式，舞台页面跟随系统字号。
-  - **伙伴（Companion）。** 损坏的屏幕与用量日志按表按行恢复可读记录，被其他进程持有的日志等待句柄释放，已提交的 WAL 随隔离文件保留；Host 用量在归档替换或只读期间保留并重试，回复写入遇到损坏日志会向调用方报错且下次可重试；屏幕台词按显示文本朗读，离开房间取消空闲回复；会话重新绑定兼容 1.7.0 之前的绑定，屏幕记忆权限在展示时申请、重启后恢复采样。
-  - **鲸屿（Whale Island）。** 新增 3D 盒庭藏品、原生毛玻璃入口与全球顺号发号服务；界面按原生风格重做，去掉「漫游别人家的小屋」，修复窗口光束穿墙。
-  - **全栈性能与架构（#3177）。** 聊天、酒馆、远程、UI/GPU、冷启动与运行时优化；新增 OKLCH 主题、语义色与表面层，引擎设置 schema 字段与分节，诊断密钥打码、媒体格式与链接路由等模块。
-  - **动效与壁纸（#3194）。** 修复伙伴小屋底栏液态动效、聊天渐进模糊与壁纸表面和谐，新增可选动效细节、文本微光与流式动效。
-  - **测试与修复。** 对齐酒馆分页、页面性能与 WebView 设置测试，补齐主分支回归修复。
-- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；Remote 插件上游 `main` 从 `4ddc4338` 同步到 `6d720116`（1 个提交，限制 Antigravity 全文读取），`packages/plugin/package.json` 已是 `0.6.10` 但未发布 `v0.6.10` tag/release，按发版规则 App pin 保持 `v0.6.9`（`f453609f`），不重做 result-only 补丁；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；上游内测通道不随个人版发布。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、Flutter 全量测试（本机 16,724 通过、359 跳过；失败项为 golden 像素对比，以及 5 个依赖 Linux `/proc` 的伙伴日志用例、3 个品牌字体度量用例和 3 个 Node/macOS 的 `ui_config` 用例；品牌与 `ui_config` 用例已在合并前 `fd511b764` 基线上复现同类失败，golden 与平台用例由 Linux CI 复核）、三个 Dart 包全量测试（`dsh_client` 2,650 通过、`dsh_remote` 674 通过、`dsh_tavern` 3,800 通过，另有 3 个 macOS `/dev/fd` 与 1 个 `/private/var` 路径用例为环境差异）、指南与文案检查；runtime 由 Runtime workflow 重出；APK 构建与签名校验；安装启动冒烟结果见 Release 说明。
+#### Improvements & Fixes
 
-### English
+- **Migrated domains to `chimneys.ai`.** Moved the home page, share links, Workshop and self-hosted update/download bucket to `go.chimneys.ai` and `dl.chimneys.ai` while keeping legacy plugin deep links compatible.
+- **Live wallpapers, motion and haptics.** Fixed live wallpaper preview, startup latency and seamless looping; refined dark glass surfaces, high-frequency transitions and press feedback; routed UI sounds through media volume, switched linear-motor clicks to native device primitives and cleared queued vibration beats on late stops.
+- **Phone-control prompts and reliability.** Narrowed confirmation prompts to real outgoing, payment and deletion actions (no extra prompt on search submit; task approvals stay valid for 30 idle minutes); fixed Android 17 background display startup, background task reuse and localized OCR secret masking; updated bundled PRoot to `5.1.107.104`.
+- **Screen memories and floating chat.** Added text fallback when screen vision fails, stopped floating-chat answers from looping on screen comments, kept watching quiet while locked, and refined memory forgetting.
+- **General reliability.** Fixed pre-write draft recovery, rejection of unreadable backup catalogs, SSH secret preservation after read errors, hosted share request timeouts, and calendar date labels across daylight-saving changes.
 
-- **Upstream sync.** Merges 59 commits (683 files, +65058/−9535) from upstream `main` since `fd511b764` (the endpoint of 1.2.19) to `6326eae0b`:
-  - **Tavern.** About 40 canvas and island fixes: messages build only visible rows, display styles and drafts are reused, floors are read on demand and offscreen renderers and subscriptions are released while the reading position survives reopening; variable reads stay current when writes arrive out of order, and script buttons, event registration and the audio panel bind to their owning canvas; worldbook entries clone less and regex budgets scan once; older WebKit styles stay compatible and stage pages follow the system text scale.
-  - **Companion.** Damaged screen and usage journals recover readable rows table by table and row by row, journals held by another process wait for that handle to be released, and a committed WAL stays with the set-aside file; Host usage survives an archive replacement or a read-only archive and is retried, reply writes report a damaged journal to the caller and can retry later; screen lines are spoken from the displayed text and leaving a room cancels idle replies; session rebinding adopts pre-1.7.0 bindings, screen-memory permission is requested when shown and sampling resumes after a restart.
-  - **Whale Island.** Adds 3D box-garden collectibles, a native frosted entry and a global serial-number claim service; the UI is rebuilt in the native style, roaming other people's rooms is removed, and window light shafts no longer pass through walls.
-  - **Full-stack performance and architecture (#3177).** Optimizations across chat, tavern, remote, UI/GPU, cold start and the runtime; adds the OKLCH theme, semantic colors and surface layers, engine-settings schema fields and sections, diagnostics secret masking, media formats and link routing.
-  - **Motion and wallpaper (#3194).** Fixes the companion-room bottom-bar fluid motion, chat progressive blur and wallpaper surface harmony, and adds optional motion detail, text shimmer and streaming motion.
-  - **Tests and fixes.** Aligns tavern paging, page performance and WebView settings tests, and brings main back to green.
-- **Known gaps.** Neither the repository nor the key directory has the companion pack, so this APK is built with `--no-companion`; the Remote plugin upstream `main` moves from `4ddc4338` to `6d720116` (one commit bounding Antigravity transcript reads) while `packages/plugin/package.json` already says `0.6.10` without a released `v0.6.10` tag/release, so by the release rules the App pin stays at `v0.6.9` (`f453609f`) and the result-only patch is not rebuilt; HarmonyOS video wallpapers/launch videos, phone-script replay and task-timing export remain unverified; the upstream preview channel does not ship in this personal release.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the full Flutter suite (16,724 passed and 359 skipped locally; the failures were golden pixel comparisons plus five companion journal cases that depend on Linux `/proc`, three brand font-metric cases and three Node/macOS `ui_config` cases, with the brand and `ui_config` cases reproduced on the pre-merge `fd511b764` baseline and the golden and platform cases left to Linux CI), full tests for all three Dart packages (`dsh_client` 2,650 passed, `dsh_remote` 674 passed, `dsh_tavern` 3,800 passed, with three macOS `/dev/fd` and one `/private/var` path case as environment differences), and the guide and localization checks; the runtime is rebuilt by the Runtime workflow; the APK is built and its signature verified; install/launch smoke results are in the Release notes.
-## 1.2.19-resultonly.1 · 2026-12-07
+#### Testing
 
-### 中文
-
-- **上游同步。** 合并上游 `main` 自 `97f76d7c5`（1.2.18 的合并终点）以来的 97 个提交（全部为非合并提交），到 `0c6e3688c`（296 个文件，+27367/−1818）：
-  - **酒馆（Tavern）。** 约 80 个性能与正确性提交：角色卡 PNG 元数据直接投影与写回，滑动文档只校验当前项，用量查询在最后一个读取者离开后停止；恢复日志、正则读取器、分组进度、提示词标识索引与拖拽顺序在重开后保持；CHARX 解压缓冲、资源 data URI、JSONL 字段与脚本消息视图复用，导入的对话不再按头部切分；书签编辑落到已加载的对话状态，代理对在导入导出中保持；MVU 变量、补丁与 schema 扫描减少克隆和重复解析；画布前端隔离到独立文档并回收离屏帧，字体样式在前端文档就绪后加载；搜索按物理消息 ID 命中，世界书同优先级条目保持来源顺序。
-  - **伙伴（Companion）。** 12 批修复：看屏行、回复与角色切换在写锁下按序落盘，Host 用量日志按宿主与锁结算，未应用的写入可以重试；预检结算、损坏回执清理、SSE 分隔符与部分 OpenAI 用量；评分按子句，提醒日期与上下文租约；Full 模式空回复与重试去重，本地日整理可续做。
-  - **DS Bot。** 单聊和群聊里长按选中文字即可「引用」，引文随下一条消息发送；群聊引文中的 `@` 不会重新通知成员。
-  - **手机操控。** 新增「导入手机技能」：选择单个 UTF-8 Markdown（`SKILL.md`），预览适用应用与脱敏后的五节正文，确认后存为试用技能；不覆盖同名技能或草稿，也不导入回放脚本。
-  - **设置与社交。** 新增 3D 体素 Stargazer 铭牌、作者彩蛋页与社交设计说明（`docs/design/companion-social.md`）。
-  - **鸿蒙与认证。** 修复鸿蒙本地附件持久化与 JPEG 扫描；ChatGPT 请求在 token 被拒后可以恢复。
-  - **运行时补丁与 CI。** 新增 4 个上游运行时补丁（伙伴初始 provider 拒绝、PIA Anthropic 初始拒绝、部分 OpenAI 用量、responses completed 断连），pins/series 同步更新；CI 重新平衡 Flutter 分片、增加 iOS `archive_only` 并修复自托管 runner 缓存。
-- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；Remote 插件上游 `main` 从 `1b4e2c78` 同步到 `4ddc4338`（16 个提交，仅移动端界面），`packages/plugin/package.json` 仍是 `0.6.10` 且未发布 `v0.6.10` tag/release，按发版规则 App pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做，这些插件界面改动不随本版 App 发布；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；上游 `v1.7.0-run.1` 内测通道不随个人版发布。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、Flutter 全量测试（本机 16,120 通过、359 跳过；失败项为 golden 像素对比，以及 3 个与本机 Node/macOS 环境相关的 `ui_config` 用例——它们在合并前的 `main` 上同样失败；golden 与平台用例由 Linux CI 复核）、三个 Dart 包全量测试（`dsh_client` 2,492 通过、`dsh_remote` 670 通过、`dsh_tavern` 3,787 通过，另有 1 个 macOS `/private/var` 路径用例在合并前即失败）、指南与文案检查；runtime 由 Runtime workflow 重出；APK 在模拟器上从 1.2.18 升级安装并启动。
-
-### English
-
-- **Upstream sync.** Merges 97 commits (all non-merge) from upstream `main` since `97f76d7c5` (the endpoint of 1.2.18) to `0c6e3688c` (296 files, +27367/−1818):
-  - **Tavern.** About 80 performance and correctness commits: character-card PNG metadata is projected and written directly, a swipe document validates only the selected swipe, and usage queries stop once the last reader leaves; restore journals, regex readers, group progress, prompt identifier indexes and drag order survive reopening; CHARX inflate buffers, resource data URIs, JSONL fields and script message views are reused, and imported chats are no longer split after the header; bookmark edits land on the loaded chat state and surrogate pairs survive import/export; MVU variables, patches and schema scans clone and re-parse less; front-end canvases get their own documents and offscreen frames are recycled, with font styles loading after those documents are ready; search hits open by physical message ID and worldbook entries with equal priority keep source order.
-  - **Companion.** Twelve batches of fixes: screen lines, replies and character switches land in order across write locks, Host usage journals settle per owner and lock, and unapplied writes can be retried; preflight settlement, damaged receipt cleanup, SSE separator bytes and partial OpenAI usage; scoring by clause, reminder dates and context leases; Full-mode empty replies and retry dedupe, and daily organizing can resume.
-  - **DS Bot.** Long-press to select text and quote it in single or group chats; the quote rides with the next message, and an `@` inside a group quote does not notify members again.
-  - **Phone control.** Adds "Import phone skill": pick one UTF-8 Markdown file (`SKILL.md`), preview its apps and redacted five-section body, and confirm it as a trial skill; it never overwrites a same-name skill or draft and never imports replay scripts.
-  - **Settings and social.** Adds the 3D voxel Stargazer nameplate, the author easter-egg page and the social design notes (`docs/design/companion-social.md`).
-  - **HarmonyOS and auth.** Repairs local attachment persistence and JPEG scanning on HarmonyOS; ChatGPT requests recover after a token rejection.
-  - **Runtime patches and CI.** Adds four upstream runtime patches (companion initial provider rejection, PIA Anthropic initial rejection, partial OpenAI usage, responses completed disconnect) with synchronized pins/series; CI rebalances Flutter shards, adds iOS `archive_only` and fixes self-hosted runner caching.
-- **Known gaps.** Neither the repository nor the key directory has the companion pack, so this APK is built with `--no-companion`; the Remote plugin upstream `main` moves from `1b4e2c78` to `4ddc4338` (16 commits, mobile UI only) while `packages/plugin/package.json` stays at `0.6.10` without a `v0.6.10` tag/release, so by the release rules the App pin stays at `v0.6.9` (`f453609f`), the result-only patch and host plugin bundle are not rebuilt, and those plugin UI changes do not ship with this App; HarmonyOS video wallpapers/launch videos, phone-script replay and task-timing export remain unverified; the upstream `v1.7.0-run.1` preview channel does not ship in this personal release.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the full Flutter suite (16,120 passed and 359 skipped locally; the failures were golden pixel comparisons and three `ui_config` cases tied to this machine's Node/macOS environment that fail the same way on pre-merge `main`, with goldens and platform cases rechecked by Linux CI), full tests for all three Dart packages (`dsh_client` 2,492 passed, `dsh_remote` 670 passed, `dsh_tavern` 3,787 passed with one macOS `/private/var` path case that already failed before the merge), and the guide and localization checks; the runtime is rebuilt by the Runtime workflow; the APK is installed as an upgrade from 1.2.18 and launched on an emulator.
-## 1.2.18-resultonly.1 · 2026-12-06
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 自 `6678a8c11`（1.2.17 的合并终点）以来的 18 个提交，到 `97f76d7c5`（394 个文件，+17021/−4384），包含 `v1.7.0`（`68de249c6`）：
-  - **手机操控第 6–8 批。** 后台交接保留应用和任务进度，「接管」只作用于当前交接；任务屏随会话保留并在会话关闭或空闲时清理，死对端释放任务槽位，停放屏清理失败可在设置里重试；编号目标跨最近两屏有效，分页收集遵守每页绝对截止时间并把截断页报告为部分结果，可选编号动作不再撤销其他编号绑定；详情收集在每页补读紧凑前缀之外的列表，窗口已关闭时干净跳过；手机技能草稿在保存与重试中保留编辑，草稿通知直达该草稿，本地列表保持会话选择与稳定顺序，粘贴的技能统一换行；普通失败、拒绝确认或手动交接也能生成可审阅草稿（回放与评分仍走严格路径），两次点按只建议文本草稿、仍不可回放；评估工具复用指标与运行 id。
-  - **伙伴。** 看屏行与记忆回执跨写锁和时钟变更保持一致；各适配器下的空看屏回复、重试去重与屏幕行索引；看屏检查新鲜度、本地日整理与存储满时的抽取重试；最终快照文本、Gemini 评分重试与邀请感知的抽取重试；带标点的时间标签后仍保留计时器/倒计时措辞；修复悬浮聊天回复在屏幕吐槽上反复循环。
-  - **更新与域名。** 新增独立 `DSH Run` 内测构建与更新通道（本个人版发布的是正式通道，不含该内测包）；官网、分享页与下载域名迁移到 `chimneys.ai`，保留旧版分享深链兼容。个人更新源仍指向 GitHub 的 `GarinZ/dsh-Go`。
-- **已知功能缺口。** 仓库与密钥目录仍没有 companion pack，本轮 APK 以 `--no-companion` 构建；Remote 插件上游 `main` 把 `packages/plugin/package.json` 提到 `0.6.10` 但仍未发布 `v0.6.10` tag/release，按发版规则 App pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做，新版 Remote 插件功能未随 App 发布；鸿蒙的视频壁纸/启动视频、手机脚本回放与任务耗时导出仍未验证；`DSH Run` 内测通道未随本版发布。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、Flutter 全量测试（本机 15,972 通过、359 跳过；失败项为 1,007 个 golden 像素对比和 1 个 macOS 字体度量用例，golden 与平台用例如期由 Linux CI 复核）、两个 Dart 包全量测试（`dsh_client` 2,180 通过、`dsh_remote` 670 通过）、指南与文案检查；runtime 由 Runtime workflow 重出；APK 在模拟器上从 1.2.17 升级安装并启动。
-
-### English
-
-- **Upstream sync.** Merges 18 commits from upstream `main` since `6678a8c11` (the endpoint of 1.2.17) to `97f76d7c5` (394 files, +17021/−4384), including `v1.7.0` (`68de249c6`):
-  - **Phone control batches 6–8.** A background handoff keeps the app and task progress in place and "Take over" only joins the handoff that offered it; task screens live with the conversation and are cleaned up when it closes or goes idle, a dead peer releases its slots, and failed parked-screen cleanup can be retried from settings; numbered targets stay valid across the last two screens, paged collection honours the per-page absolute deadline and reports truncated pages as partial, and optional numbered actions no longer revoke other bound numbers; detail collection reads lists beyond the compact prefix on every page and skips cleanly when a window has closed; phone-skill drafts keep edits during save and retry, a draft notification opens that draft, the local list keeps its session selection and stable order, and pasted skills normalise line endings; ordinary failures, declined confirmations and manual handoffs can now yield a reviewable draft (replay and scoring stay strict), two taps only suggest a text draft and still cannot replay; evaluation tooling reuses metrics and run ids.
-  - **Companion.** Screen lines and memory receipts stay consistent across write locks and clock changes; empty screen replies across adapters, retry dedupe and screen-line indexes; screen-check freshness, local-day organize and storage-full extraction retries; final-snapshot text, scored Gemini retries and invitation-aware extraction retries; running-timer and countdown wording survives a punctuated time label; fixed her floating-chat answer looping over screen comments.
-  - **Updates and domains.** Added the standalone `DSH Run` preview build and update channel (this personal release ships the stable channel, not that preview package); the home page, share links and download domains move to `chimneys.ai` while legacy share deep links stay compatible. The personal update feed still points at GitHub `GarinZ/dsh-Go`.
-- **Known gaps.** Neither the repository nor the key directory has the companion pack, so this APK is built with `--no-companion`; upstream plugin `main` bumps `packages/plugin/package.json` to `0.6.10` but still has not cut a `v0.6.10` tag/release, so by the release rules the App pin stays at `v0.6.9` (`f453609f`), the result-only patch and host plugin bundle are not rebuilt, and the new Remote plugin features do not ship with the App; HarmonyOS video wallpapers/launch videos, phone-script replay and task-timing export remain unverified; the `DSH Run` preview channel does not ship in this release.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the full Flutter suite (15,972 passed and 359 skipped locally; the failures were 1,007 golden pixel comparisons and one macOS font-metric case, with goldens and platform cases rechecked by Linux CI), full tests for both Dart packages (`dsh_client` 2,180 passed, `dsh_remote` 670 passed), and the guide and localization checks; the runtime is rebuilt by the Runtime workflow; the APK is installed as an upgrade from 1.2.17 and launched on an emulator.
-## 1.2.17-resultonly.1 · 2026-12-05
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 自 `64f295f70`（1.2.16 的合并终点）以来的 67 个提交（全部非合并），到 `f4d19b554`（415 个文件，+35493/−3441）：
-  - **对话。** 重新生成与「编辑后重发」的历史版本可在原处左右切换，提示词与回复各自的版本锚点、撤回与揭示保持同步。
-  - **伙伴。** 伙伴小屋界面、动效与可自定义外观背景重做；屏幕吐槽记住当时看到的内容与应用名，Host 绑定的屏幕路由在重启后仍有效；安静/暂停可恢复，屏幕行失败会重试，Full 模式空回复有冷却，带重音的遗忘规则修复；看屏视觉失败时回退到文本。
-  - **语音。** Android、iOS 与鸿蒙支持语音通话在后台与锁屏保持。
-  - **手机操控。** 合入第 1–5 批：完成证据只看可见文字，失败/否定行不算完成；不确定的写入回读确认，原生写入独立校验；受保护页面（设置、DSH Go）只读/只打开，不点按不输入；坐标扫描与 OCR 目标对齐已发布的观测，刷新后的后台输入区域重新计算，应用限制应用到已知后台窗口；列表身份匹配包含原生类名，滚动回执报告实际解析到的列表；部分屏幕条件按已观测区域判断，坐标来源拒绝原因更明确，密钥检查限定在坐标路径；快速通道计划可恢复未知字段与越界等待；Android 17 后台显示启动恢复；《》标题按名称读取而不是行状态。
-  - **技能。** 技能读取绑定到已记录的工具结果消息；本地运行时安装后重新读取技能；参数重命名经详情回读串行化，标签在重命名前后保持诚实；技能桥回复按 JSONL 帧检查大小；计划恢复警告不再进入技能回执；草稿票据在报价传输失败后释放；输入标签采集源分开清理；跨轮技能读取见证限定在当前请求内。
-  - **运行时与 CI。** proot 升级到 5.1.107.104；CI 调整覆盖 Flutter 分片、运行时前缀缓存、发布 APK 工作流与外部 PR 定时关闭。
-- **Remote 插件：只记录漂移。** 插件 `main` 从 `e5029364` 同步到 `3d0b3192`（16 个提交，197 个文件，+8089/−15335），含安全消息协商、工作区下载、授权的 Host Web 服务、传输升级 RPC 列表对齐、ACP 历史与名称修复、DS-Bot 允许列表 v0.4.6、Antigravity 监视器性能。上游在 `5016e3f5` 把 `packages/plugin/package.json` 提到 `0.6.10`，但仍未发布 `v0.6.10` tag/release；按发版规则，App 的 pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做。
-- **已知功能缺口。** 视频壁纸与启动视频在鸿蒙上仍不可用；手机操控的脚本重放与任务耗时导出在鸿蒙上尚未验证；本轮仓库与密钥目录都没有 companion pack，APK 以 `--no-companion` 构建；本轮 Remote 插件的新功能（新版协商、工作区下载、Host Web 服务等）尚未随 App 发布。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、非 golden 的 Flutter 全量测试（本机 14893 通过；失败项为 golden 像素或 macOS 平台差异，golden 与平台用例如期由 Linux CI 复核）、两个 Dart 包全量测试（`dsh_client` 2095 通过、`dsh_remote` 670 通过）、指南与文案检查；runtime 由 Runtime workflow 重出；APK 在模拟器上从 1.2.16 升级安装并启动。
-
-### English
-
-- **Upstream sync.** Merges 67 commits (all non-merge) from upstream `main` since `64f295f70` (the endpoint of 1.2.16) to `f4d19b554` (415 files, +35493/−3441):
-  - **Chat.** Regenerate and edit-and-resend versions can be switched in place with arrows, keeping the prompt and reply version anchors, retractions and reveals in sync.
-  - **Companion.** Reworked companion room UI, motion and customizable appearance/backgrounds; screen remarks remember what she saw plus the app name, and Host-bound screen routing survives restarts; quiet/pause recovery, screen-line retries, a Full-mode empty-reply cooldown and accented forgets are fixed; falls back to text when screen vision fails.
-  - **Speech.** Android, iOS and HarmonyOS keep voice calls alive in the background and on the lock screen.
-  - **Phone control.** Lands batches 1–5: completion evidence only counts visible text and excludes failed/negative rows; uncertain writes are read back and native writes are verified separately; protected pages (Settings, DSH Go) are only read/opened, never tapped or typed; coordinate scans and OCR targets align with published observations, refreshed background input regions are recomputed, and app restrictions apply to known background windows; list identity includes native class names and scroll receipts report the resolved list; partial screen conditions are judged on observed regions, coordinate source refusals are clearer, and secret checks are scoped to coordinate paths; fast-lane plans recover unknown fields and out-of-range waits; Android 17 background display startup is restored; 《》 titles are read as names rather than row status.
-  - **Skills.** Skill reads bind to the logged tool result message; skills are reread after the local runtime is installed; parameter renames are serialized through detail readback and labels stay honest across renames; skill bridge replies are size-checked per JSONL frame; plan-recovery warnings stay out of skill receipts; draft tickets are released after offer transport failures; input-label capture sources are cleaned up separately; cross-turn skill read witnesses stay within the current request.
-  - **Runtime and CI.** proot moves to 5.1.107.104; CI changes cover Flutter sharding, runtime-prefix caching, a release APK workflow and a scheduled outside-PR sweep.
-- **Remote plugin: drift only.** The plugin `main` moves from `e5029364` to `3d0b3192` (16 commits, 197 files, +8089/−15335), including secure message negotiation, workspace downloads, authorized Host web services, transport-upgrade RPC list alignment, ACP history and name fixes, the DS-Bot allowlist v0.4.6 and Antigravity watcher performance. Upstream bumps `packages/plugin/package.json` to `0.6.10` in `5016e3f5` but still has not cut a `v0.6.10` tag/release; by the release rules the App pin stays at `v0.6.9` (`f453609f`), and the result-only patch and host plugin bundle are not rebuilt.
-- **Known gaps.** Video wallpapers and launch videos are still unavailable on HarmonyOS; phone-script replay and task-timing export are not yet verified on HarmonyOS; neither the repository nor the key directory has the companion pack this round, so the APK is built with `--no-companion`; this round's new Remote plugin features (new negotiation, workspace downloads, Host web services) do not ship with the App yet.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the non-golden Flutter suite (14,893 passed locally; failures were golden pixel diffs or macOS-only platform differences, with goldens and platform cases rechecked by Linux CI), full tests for both Dart packages (`dsh_client` 2,095 passed, `dsh_remote` 670 passed), and the guide and localization checks; the runtime is rebuilt by the Runtime workflow; the APK was installed as an upgrade from 1.2.16 and launched on an emulator.
-
-## 1.2.16-resultonly.1 · 2026-12-04
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 自 `bb583c34a`（1.2.15 的合并终点）以来的 89 个提交（87 个非合并），到 `64f295f70`（343 个文件，+27156/−2199）：
-  - **手机操控。** 流式计划能恢复含未知字段或越界等待的步骤，按目标完整覆盖才按序号点选，未结算的步骤继续等待；坐标点击按目标身份匹配，小范围界面变化时复用截图，快速通道省去默认屏幕参数，后台点击只按目标校验、跨无关文字更新仍有效；搜索提交不再二次确认，既有文本提交的确认文案随界面语言，坐标点击与聚焦复用应用授权、一次截图点击只问一次，确认卡等待延长到两分钟，任务授权在空闲三十分钟内保持；OCR 密钥区域改打码、不再丢弃整张图，点击前复查敏感字段；屏幕行按层级缩进，编号 OCR 文字进入屏幕身份，代理对裁剪不拆字；无可截图时仍可用可读屏幕，不可读系统窗口标记为不完整；动作收据在解析失败、效果校验异常与越界手势后保留，原生交接保留超时诊断，无可用模型时保留启动插话，桥接配置与本次启动绑定。
-  - **技能。** 补齐「最近五次可评价使用里有三次不灵会自动停用」的说明；草稿跳过分别在原生与引擎侧记录原因并标注阶段；训练文本受长度限制，参数标签不吸收被裁剪的输入回显，保留声明的应用包名，修复区域限定在声明范围，存储前校验渲染后的文档；重放等待任务真正到达的状态与已认领的运行，恢复保留技能时保留新批准的技能，坏技能事件不再影响页面；用户插话不再计为技能失败，旧评分窗口在评分规则变更后重开。
-  - **伙伴。** 记住一段屏幕吐槽开始时的对话并带回相关故事，先说完俏皮话再进入会话，按标点精确遗忘，锁屏时保持安静，到点结束聊天里的「先别吵」；睡着时保留更多记忆并暂停看屏，采样遵守冷却，台词按经过时间而不是墙钟节奏；长记忆编辑不再截断，屏幕行去掉 NUL，等待中的录音请求只发一次；打磨看屏控制，并可从房间打开她的聊天和选择模型。
-  - **触感与声音。** 声音走媒体音量，线性马达点击重新调校；迟到的停止仍会丢弃排队节拍，迟到的开始仍算在播放，Android 8 与勿扰模式下音量键不再打断。
-  - **鸿蒙与运行时。** 鸿蒙 TinyEMU 的 DNS 转发改用默认网络；运行时基座被替换时重置技能日志。
-  - **基准与测试。** 基准按每次 Core 调用统计截屏次数，计时不完整时保留报告，取消运行时保留已完成回复；补齐技能、坐标、OCR、后台点击、伙伴与运行时的回归测试。
-- **Remote 插件：只记录漂移。** 插件 `main` 从 `e81735f6` 同步到 `e5029364`（16 个提交），含工作区文本预览的行分页、ACP 空闲会话淘汰与恢复、移除 `workspaceList` 的 `process.cwd()` 兜底并拦截危险工作区路径、补全安装器 profile 与注册、合并 Stone/Graphite 中性色板到 Paper、原生 WebRTC 改为独立子进程以避免插件热更新崩溃、长文本删除时输入框抖动修复、重新配对不再丢弃新令牌、Codex 目标状态与权限回读。上游仍未发布新版本（`packages/plugin/package.json` 仍为 `0.6.9`），所以 App 的 pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做。
-- **已知功能缺口。** 视频壁纸与启动视频在鸿蒙上仍不可用；手机操控的脚本重放与任务耗时导出在鸿蒙上尚未验证；本轮仓库与密钥目录都没有 companion pack，APK 以 `--no-companion` 构建，伙伴语音素材需放回后再构建；本轮 Remote 插件的新功能尚未随 App 发布。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、非 golden 的 Flutter 全量测试（golden 由 Linux CI 比对）、两个 Dart 包全量测试、指南与文案检查；`git diff --check` 仅剩上游继承的空白告警；runtime 由 Runtime workflow 重出；APK 在模拟器安装并启动，真机结果见本次 Release 说明。
-
-### English
-
-- **Upstream sync.** Merges 89 commits (87 non-merge) from upstream `main` since `bb583c34a` (the endpoint of 1.2.15) to `64f295f70` (343 files, +27156/−2199):
-  - **Phone control.** Streaming plans recover unknown fields and out-of-range waits, pick by index only when the target is fully covered, and keep waiting on unsettled steps; coordinate taps match targets by identity, reuse screenshots across small window changes, omit the default screen argument on the fast lane, and check background taps against the target only while surviving unrelated text updates; search submit no longer asks first, the existing-text submit confirmation follows the UI language, coordinate taps and focus reuse an app's approval with one question per screenshot tap, confirmation cards wait up to two minutes, and task approvals last thirty idle minutes; OCR secret regions are masked instead of dropping the whole image, and sensitive fields are rechecked before tapping; screen rows indent by level, numbered OCR text joins screen identity, and surrogates are not split when clipping; readable screens stay usable without screenshots and unreadable system windows are marked incomplete; action receipts survive post-screen parse failures, effect-check errors and out-of-bounds gestures, native handoffs keep the timeout diagnostic, startup interjections survive with no model, and bridge configuration is tied to its launch.
-  - **Skills.** Documents the rule that three misses in the latest five scored uses suspend a skill; skipped drafts record native and engine-side reasons with the phase; compiled training text stays within its limit, learned parameter labels stop absorbing clipped input echoes, declared app package names are kept, repair regions stay inside the declared scope, and rendered skill documents are validated before storage; replays wait for what the task actually reached and for claimed runs, restoring kept skills keeps newly approved ones, and bad skill events no longer break the page; user interventions no longer count as skill failures, and old score windows restart after the scoring change.
-  - **Companion.** Remembers the talk a screen remark starts and brings back related stories, speaks the quip before entering the chat, forgets precisely across punctuation, stays quiet while locked, and ends a chat-set 先别吵 on time; keeps more memories and rests screen watching while asleep, samples respect their cooldown, and lines are paced on elapsed time instead of the wall clock; long memory text is not cut when editing, screen lines drop NUL, and a waiting recording request is made once; polishes the screen-watching controls and opens her chat over the room with a model picker.
-  - **Feel and sound.** Sounds play at the media volume, clicks are tuned for linear motors; a late stop still drops queued beats, a late start still counts as playing, and the volume keys no longer interfere on Android 8 or in Do Not Disturb.
-  - **HarmonyOS and runtime.** TinyEMU DNS forwarding on HarmonyOS uses the default network; the skill journal resets when the runtime base is replaced.
-  - **Benchmarks and tests.** Benchmarks count screen captures per Core call, keep reports when timing is incomplete, and keep completed replies when a run is cancelled; added regression coverage for skills, coordinates, OCR, background taps, companion and runtime.
-- **Remote plugin: drift only.** The plugin `main` moves from `e81735f6` to `e5029364` (16 commits), including workspace text preview line pagination, ACP idle-session eviction and recovery, removal of the `workspaceList` `process.cwd()` fallback with a dangerous workspace-path guard, complete installer profile setup and registration, Stone/Graphite neutral palettes merged into Paper, native WebRTC in a separate child process to avoid plugin hot-reload crashes, the long-text delete composer shake fix, pairing no longer dropping a new token, and Codex goal status and permission readback. Upstream still has not cut a release (`packages/plugin/package.json` is still `0.6.9`), so the App pin stays at `v0.6.9` (`f453609f`) and the result-only patch and host plugin bundle are not rebuilt.
-- **Known gaps.** Video wallpapers and launch videos are still unavailable on HarmonyOS; phone-script replay and task-timing export are not yet verified on HarmonyOS; neither the repository nor the key directory has the companion pack this round, so the APK is built with `--no-companion` and the companion voice assets must be restored before a build with her; this round's new Remote plugin features do not ship with the App yet.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the non-golden Flutter suite (goldens are compared by Linux CI), full tests for both Dart packages, and the guide and localization checks; `git diff --check` leaves only upstream-inherited whitespace; the runtime is rebuilt by the Runtime workflow; the APK was installed and launched on an emulator, with device results in this release's notes.
-
-## 1.2.15-resultonly.1 · 2026-12-03
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 自 `3b6d89208`（1.2.14 的合并终点）以来的 139 个提交（137 个非合并），到 `bb583c34a`（747 个文件，+65374/−12751）：
-  - **手机操控。** 新增可选的快速通道（fast lane）及配套的屏幕增量与稳定元素 id、可点击的 OCR 文字区域、按应用记住弹窗关闭控件与已验证页面特征、一次确认计划会打开的应用、每个不可逆动作前校验任务截止时间、后台动作按运行时等待器结算、计划收集到停止文本、技能回放脚本的查看/编辑与最后一步修复；trace 收据覆盖直发调度与快速通道步骤。
-  - **界面。** 消缝高频动效、统一按压手感、软羽化与主题穿透；动态壁纸预览与起播更快，自定义主题与预设打磨；对话流内联预览读图结果，折叠工具组与回合摘要右侧显示微缩图条；精简中英文核心文案，活动胶囊新增 Tips 轮播；声音、ZIP、网页、SVG 与视频改用真实预览播放器；键盘收起后多行长草稿保持上方全宽两排布局。
-  - **伙伴与语音。** 菜单绑定、语音源切换与页面切换时保持她的角色和声音；停止手机任务时停止语音；提醒沿用选定时间；重开房间与引擎重启后保留各自的手机记忆。
-  - **修复。** 日程重复本地时间取较早一次、跨夏令时的日期标签与日历比较、聊天草稿恢复、备份/酒馆/SSH/分享/媒体写入的失败处理、模型目录错误定位到提供方、语音账号提示简化等。
-- **Remote 插件：只记录漂移。** 插件 `main` 从 `f9fdd3f9` 同步到 `e81735f6`（6 个提交），含按 Turn Diff 视图、代码行级批注与审查草稿，近黑深色画布与单调亮度阶梯，全屏图片双指缩放/平移与长按保存，ColorOS 内置 JetBrains Mono，以及 Android 长文本删除闪回和健康/在线语义绿的修复。上游仍未发布新版本（`packages/plugin/package.json` 仍为 `0.6.9`），所以 App 的 pin 保持 `v0.6.9`（`f453609f`），result-only 补丁与宿主插件包不重做；这些新能力要等上游发版并前移 pin 后才进入 App。
-- **已知功能缺口。** 视频壁纸与启动视频在鸿蒙上仍不可用；手机操控的脚本重放与任务耗时导出在鸿蒙上尚未验证；本轮 Remote 插件的新功能尚未随 App 发布。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、受影响的功能测试、两个 Dart 包全量测试、指南与文案检查；golden 由 Linux workflow 重画并在 CI 比对；`git diff --check` 仅剩上游继承的 CRLF/补丁文件空白告警；runtime 由 Runtime workflow 重出；APK 在模拟器安装并启动，真机结果见本次 Release 说明。
-
-### English
-
-- **Upstream sync.** Merges 139 commits (137 non-merge) from upstream `main` since `3b6d89208` (the endpoint of 1.2.14) to `bb583c34a` (747 files, +65374/−12751):
-  - **Phone control.** An opt-in fast lane with screen deltas and stable element ids, tappable OCR text regions, per-app memory of pop-up close controls and verified page features, one confirmation for the apps a plan will open, the task deadline enforced before every irreversible action, background actions settled through the runtime waiter, run plans collecting until a stop text, viewing/editing and last-step repair for a skill's replay script, and trace receipts covering direct dispatch and fast-lane steps.
-  - **UI.** Seamless high-frequency animations, consistent press feedback, soft feathering and theme penetration; faster dynamic-wallpaper preview and start, refined custom themes and presets; inline image previews in the chat stream, with thumbnails beside folded tool groups and turn summaries; trimmed core Chinese/English copy and a practical-tips carousel for the activity capsule; real preview players for sound, ZIPs, web pages, SVG and video; a multi-line long draft keeps its full-width two-row layout above the keyboard after it closes.
-  - **Companion and voice.** Keeps her role and voice across menu binding, voice-source changes and page changes; stops her voice on a Full phone stop; keeps a reminder's chosen time; keeps each room's phone memory across reopening and engine restarts.
-  - **Fixes.** The earlier occurrence of schedule times that repeat locally, date labels and calendar comparisons across daylight saving, chat draft recovery, failure handling for backups, tavern, SSH, sharing and media writes, model catalog errors attributed to their provider, a simpler voice-account prompt, and more.
-- **Remote plugin: drift only.** The plugin `main` moves from `f9fdd3f9` to `e81735f6` (6 commits), including the per-turn diff view with line-level code annotations and review drafts, a near-black dark canvas with a monotonic brightness ladder, pinch-to-zoom/pan and long-press save for fullscreen images, built-in JetBrains Mono for ColorOS, and fixes for the Android long-text delete flashback and the health/online semantic green. Upstream has not cut a new version (`packages/plugin/package.json` is still `0.6.9`), so the App pin stays at `v0.6.9` (`f453609f`) and the result-only patch and host plugin bundle are not rebuilt; the new plugin work reaches the App only after upstream releases and the pin moves.
-- **Known gaps.** Video wallpapers and launch videos are still unavailable on HarmonyOS; phone-script replay and task-timing export are not yet verified on HarmonyOS; this round's new Remote plugin features do not ship with the App yet.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the affected functional tests, full tests for both Dart packages, and the guide and localization checks; goldens are re-rendered by the Linux workflow and compared in CI; `git diff --check` leaves only upstream-inherited CRLF/patch whitespace; the runtime is rebuilt by the Runtime workflow; the APK was installed and launched on an emulator, with device results in this release's notes.
-
-## 1.2.14-resultonly.1 · 2026-12-02
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 自 `v1.6.0`（`c45015711`）以来的 74 个提交（70 个非合并），到 `main` `3b6d89208`（`v1.6.1` `f990e0694` 之后又有 70 个提交）：手机操控加入流式操作计划、按既有动作门禁执行的本地计划、把成功操作记录编译成带参数的脚本、每个受管技能可保留并重放脚本、任务耗时追踪与导出、按屏幕元素解析字面选择器、按观察到的界面变化结算动作；伙伴小屋会记住并主动提起你分享过的屏幕内容，屏幕吐槽按顺序进入她的会话；修复日程重复本地时间与未来日期时区规则、PR 显式 push URL、SSH AES-GCM 私钥、Gemini 工具思考签名、Coding Plan 端点系统指令、PRoot 链接在扫描不完整或直接启动后的保留、中文搜索补充匹配、酒馆书签与备份、横屏刘海留白、视频壁纸无缝循环；`v1.6.1` 修复启动动画播完后停在最后一帧、要点一下才进入。
-- **Remote 插件：pin 前移到 `v0.6.9`。** 上游发布 `v0.6.9`（`f453609f`），插件主分支从 `9fc41b89` 同步到 `f9fdd3f9`（158 个文件，+11393/−3736），含会话列表缓存与上游失败提示、ACP 会话进入 Remote Agent 工具与网关修复、worktree 路由校验、注意力收件箱去重、主题与排版统一、Android Markdown 链接图标对齐，以及移除旧的 file viewer 集成；`dsBot/call`、`dsBot/feed` 桥接（上游 #605）已进入这个 pin。result-only 补丁已按 v0.6.9 结构重新移植，宿主插件包重新构建。
-- **已知功能缺口。** 视频壁纸与启动视频在鸿蒙上仍不可用；手机操控的脚本重放与任务耗时导出在鸿蒙上尚未验证。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、受影响的功能测试、两个 Dart 包的分析与全量测试、`git diff --check`、指南与文案检查；golden 在 Linux CI 比对；runtime 由 Runtime workflow 重出；模拟器上安装并启动，真机结果见本次 Release 说明。
-
-### English
-
-- **Upstream sync.** Merges 74 commits (70 non-merge) from upstream `main` since `v1.6.0` (`c45015711`) to `main` `3b6d89208` (70 commits past `v1.6.1` `f990e0694`): phone control gains streaming operator plans, typed local plans executed through the existing action gates, successful phone records compiled into parameterized scripts, a script kept with each managed skill and replayed, task timing traces and exported summaries, literal selectors resolved from screen elements, and actions settled on observed screen changes; the companion room remembers and brings up what you shared, and turns what she says about the screen into shared memories in order; fixes cover schedule times that repeat locally and timezone rules for future dates, explicit PR push URLs, AES-GCM OpenSSH keys, Gemini tool thought signatures, system instructions on Coding Plan endpoints, PRoot links after an incomplete scan or a direct launch, supplementary Han search matches, tavern bookmarks and backups, landscape cutouts, and a seamless video wallpaper loop; `v1.6.1` makes the launch animation leave on its own again instead of waiting for a tap.
-- **Remote plugin: pin moves to `v0.6.9`.** Upstream released `v0.6.9` (`f453609f`), and the plugin main branch moves from `9fc41b89` to `f9fdd3f9` (158 files, +11393/−3736), including a session-list cache with upstream-failure guidance, ACP sessions in Remote Agent tools with gateway fixes, worktree route guards, attention-inbox dedupe, unified themes and typography, aligned Android Markdown link icons, and the removal of the old file viewer integration; the `dsBot/call` and `dsBot/feed` bridge (upstream #605) is now inside this pin. The result-only patch was ported to the v0.6.9 structure and the host plugin bundle rebuilt.
-- **Known gaps.** Video wallpapers and launch videos are still unavailable on HarmonyOS; phone-script replay and task-timing export are not yet verified on HarmonyOS.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the affected functional tests, analysis plus full tests for both Dart packages, `git diff --check`, and the guide and localization checks; goldens are compared on Linux CI; the runtime is rebuilt by the Runtime workflow; the APK was installed and launched on an emulator, and device results are in this release's notes.
-
-## 1.2.13-resultonly.1 · 2026-12-01
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 自 `f1e83213f`（`v1.5.0`）以来的 66 个提交（53 个非合并），到 `v1.6.0`（`c45015711`）：满月纪念小卡片（更新后弹一次，12 月 14 日后不再出现）；声音与触感重做，发送、回复完成、等你确认、提问、出错、开关、长按、删除各有自己的震动节奏和提示音，回复输出时有轻微纹理震动，Android 线性马达与 iPhone Taptic 都用上并跟随系统触摸反馈和静音设置，设置 → 界面 → 声音与触感 可分别关掉；默认启动画面换成约 4 秒的小鲸鱼动画，轻点随时跳过，开了「减少动画」只显示静止图标；可用 30 MB 以内的 MP4 当视频壁纸（鸿蒙暂不支持）并给自定义启动视频开声音，循环、默认静音、后台暂停，减少动效或轻量模式下只显示第一帧；Android 可从本地 `.tgz` 导入插件；侧栏 PR 行改为按分支提交认 PR、状态用小图标、检查默认只列没通过的；修复鸿蒙图像编解码库的构建配方，以及启动视频、启动音效与触感在各平台上的衔接问题。
-- **Remote 插件：只记录漂移。** 插件主分支从 `201f1e6d` 同步到 `9fc41b89`（33 个提交），含 Host 网关发现与 24 小时路由缓存、移动端从缓存网关恢复连接、QQ 网页登录的同设备支持、传输升级两阶段 drain 防脑裂、ACP 历史折叠与分页、Codex 完成后补回合、iOS 聊天滚动与灵动岛重试修复，以及清理冗余代码后抽出的 protocol/plugin/app-core 共享层和 musl 上改用 werift、glibc 保持原生 WebRTC 的隔离；上游仍未发布 `v0.6.9`（`packages/plugin/package.json` 还是开发版 `0.6.9`），所以 pin 保持 `v0.6.8`，result-only 补丁与宿主插件包不重做。
-- **已知功能缺口。** 与上一版相同：`dsBot/call`、`dsBot/feed` 的桥接（上游 #605）仍在 pin 之后，DS Bot 经中继的路径不可用；新版 Remote 插件的网关路由发现、ACP 历史加速等能力要等 `v0.6.9` 发版并前移 pin 后才进入 App。旧插件不影响本机引擎和其余远程连接；视频壁纸与启动视频在鸿蒙上不可用。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** 本地跑了 Flutter 3.47.7 `pub get --enforce-lockfile`、`flutter analyze`、受影响的功能测试（功能性用例全过，88 例 golden 像素比对因 macOS 渲染差异不符，按仓库约定只在 Linux CI 比对）、两个 Dart 包的分析与全量测试、`git diff --check`、指南与文案检查；golden 在 Linux CI 上重画；运行时由 Runtime workflow 重出；模拟器上安装并启动，真机结果见本次 Release 说明。
-
-### English
-
-- **Upstream sync.** Merges 66 commits (53 non-merge) from upstream `main` since `f1e83213f` (`v1.5.0`) to `v1.6.0` (`c45015711`): a one-month card shown once after updating (it no longer comes after December 14); sound and haptics redone, so sending, a finished reply, waiting for approval, a question, an error, switches, long presses and deletes each have their own rhythm and sound, replies get a light texture while they stream, Android linear motors and the iPhone's Taptic Engine are used and follow the system's touch feedback and silent settings, and each can be turned off in Settings → Interface → Sound and haptics; the default launch screen becomes a short whale animation of about 4 seconds, tap to skip, and with reduced motion it is just the still icon; an MP4 of up to 30 MB can be a video wallpaper (not yet on HarmonyOS) and a custom launch video can play its sound, looping, muted by default, paused in the background, with only its first frame under reduced motion or Lightweight mode; on Android a plugin can be imported from a local `.tgz`; the side panel's PR row now finds the pull request by branch commits, shows its states as small icons and lists only the failing checks by default; and the HarmonyOS image codec build recipe is fixed, along with launch-clip, launch-sound and haptics hand-offs across platforms.
-- **Remote plugin: drift recorded only.** The plugin main branch moves from `201f1e6d` to `9fc41b89` (33 commits), including Host gateway discovery with a 24-hour route cache, mobile recovery from a cached gateway, same-device QQ web sign-in, a two-phase drain on transport upgrade to prevent split-brain, folded ACP history with pagination, Codex turn backfill after completion, iOS chat scrolling and Dynamic Island retry fixes, a shared protocol/plugin/app-core layer extracted from a redundant-code cleanup, and native WebRTC kept in process on glibc while musl uses werift; upstream still has not published `v0.6.9` (`packages/plugin/package.json` stays the dev version `0.6.9`), so the pin stays at `v0.6.8` and the result-only patch and host plugin bundle are not rebuilt.
-- **Known gaps.** As in the previous release: the `dsBot/call` and `dsBot/feed` bridge (upstream #605) is still past the pin, so DS Bot over the relay remains unavailable; the new Remote plugin's gateway route discovery and ACP history acceleration only reach the app once `v0.6.9` is released and the pin moves. The old plugin leaves the local engine and other remote connections unaffected; video wallpapers and launch videos are not available on HarmonyOS.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Locally ran Flutter 3.47.7 `pub get --enforce-lockfile`, `flutter analyze`, the affected functional tests (all functional cases pass; 88 golden pixel comparisons differ under macOS rendering and are only compared on Linux CI as the repository requires), analysis plus full tests for both Dart packages, `git diff --check`, and the guide and localization checks; goldens are re-rendered on Linux CI; the runtime is rebuilt by the Runtime workflow; the APK was installed and launched on an emulator, and device results are in this release's notes.
-
-## 1.2.12-resultonly.1 · 2026-11-30
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 自 `0d72cb8b7`（`v1.4.1` 之后）以来的 22 个提交，到 `v1.5.0`（`f1e83213f`）：右侧栏「信息」按卡片重做，最上面是能看、能改的对话基本信息（标题、用时、步骤、改动文件、`tokens/秒`、上下文占用），模型、思考深度、权限和计划模式可直接改，详情页多一个「后台」页签，顶栏状态行写出仍在跑的后台任务数；工作区是 GitHub 仓库且当前分支有 PR 时，信息页显示 PR 编号、CI 通过项与评审结论，开着的 PR 可列出每项检查（最多 100 项）和能否合并，公开仓库不用登录、私有仓库可在这一行登录 GitHub；小屋里可以半屏或全屏看聊天记录，她不离场，完整模式下按聊天页样式显示 Markdown、图片和交互组件，并可按图片/文件、看屏吐槽筛选和搜索；App 外看屏吐槽在悬浮气泡里显示完整内容，点开就是她说这句话的那段对话；插件市场第一次进入先说明第三方插件风险；长按选中文字后可跨屏滚动、把手柄拖到屏幕边缘继续滚动；内存紧张时释放机器人头像静帧，离开图片预览释放整图解码，运行时零页不再占磁盘，朗读少一份整句拷贝。修复：排队消息「立即发送」等主机真正空闲再发；本机非安全模式新对话的权限默认值与「设回工作区权限」按钮；桌宠冷启动保留自定义大小和位置；看屏吐槽记在说话时的对话里，晚到的悬浮聊天历史不再冲掉刚发的话。
-- **Remote 插件：只记录漂移。** 插件主分支从 `c9d74298` 同步到 `201f1e6d`（17 个提交，比 `v0.6.8` tag 多 78 个），含 ACP 历史同步加速与分页、Host 凭据变更时的注册/吊销保护、按范围的 CodeX 项目管理、传输/中继修复、会话重开后补回合与滚动修复；上游仍未发布 `v0.6.9`（`packages/plugin/package.json` 还是开发版 `0.6.9`），所以 pin 保持 `v0.6.8`，result-only 补丁与宿主插件包不重做。
-- **已知功能缺口。** 与上一版相同：`dsBot/call`、`dsBot/feed` 的桥接（上游 #605）仍在 pin 之后，DS Bot 经中继的路径不可用；新版 Remote 插件的 ACP 历史加速、CodeX 项目管理等能力要等 `v0.6.9` 发版并前移 pin 后才进入 App。旧插件不影响本机引擎和其余远程连接。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** 本地跑了 Flutter analyze、受影响的功能测试、两个 Dart 包的分析与全量测试、指南与文案检查；golden 像素比对只在 Linux CI 上进行；模拟器上安装并启动，真机结果见本次 Release 说明。
-
-### English
-
-- **Upstream sync.** Merges 22 commits from upstream `main` since `0d72cb8b7` (after `v1.4.1`) to `v1.5.0` (`f1e83213f`): the side panel's Info is redone as cards, leading with the conversation basics you can see and change (title, time, steps, changed files, `tokens/sec`, context use), with model, thinking depth, permissions and plan mode editable in place, a Background tab in chat details, and a header status line counting the jobs still running; when the workspace is a GitHub repository and its branch has a PR, Info shows the PR number, how many checks passed and the review, an open PR lists each check (up to 100) and whether it can merge, public repositories need no sign-in and a private one can be signed in from that row; the companion room shows chat history half or full screen while she stays on stage, rendering Markdown, images and interactive components as in chats in full mode and filtering by images/files or screen comments, with search; whole screen comments appear in the floating bubble and open the conversation she said them in; the plugin market explains third-party plugin risks on first visit; long-press selection survives scrolling and keeps scrolling when a handle is dragged to the edge; under memory pressure the bots' still avatars are released, leaving an image preview drops its full decoded image, whole pages of zeros in the runtime no longer take disk blocks, and read-aloud makes one less copy of each sentence. Fixes: Send now on a queued message waits until the host is really idle; a local engine outside safe mode shows the right new-conversation permission defaults and the button back to the workspace's permissions; a custom pet size and position survive a cold start; screen comments are recorded in the conversation she said them in, and late-arriving floating-chat history no longer wipes what you just sent.
-- **Remote plugin: drift recorded only.** The plugin main branch moves from `c9d74298` to `201f1e6d` (17 commits, 78 past the `v0.6.8` tag), including faster ACP history sync with server pagination, Host enrollment/revocation guards across credential changes, scoped CodeX project management, transport/relay fixes, and turn backfill plus scroll fixes when a session reopens; upstream still has not published `v0.6.9` (`packages/plugin/package.json` stays the dev version `0.6.9`), so the pin stays at `v0.6.8` and the result-only patch and host plugin bundle are not rebuilt.
-- **Known gap.** As in the previous release: the `dsBot/call` and `dsBot/feed` bridge (upstream #605) is still past the pin, so DS Bot over the relay remains unavailable; the new Remote plugin's ACP history acceleration and CodeX project management only reach the app once `v0.6.9` is released and the pin moves. The old plugin leaves the local engine and other remote connections unaffected.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Locally ran Flutter analyze, the affected functional tests, analysis plus full tests for both Dart packages, and the guide and localization checks; golden pixel comparisons run on Linux CI only; the APK was installed and launched on an emulator, and device results are in this release's notes.
-## 1.2.11-resultonly.1 · 2026-11-29
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 的 5 个提交（到 `0d72cb8b7`，`v1.4.1` 之后）：插件市场首次使用前显示风险声明；聊天文字选区在上下滚动时保留、可跨屏拖选手柄，选择手柄与工具栏改为玻璃质感并按浅色/深色主题保持轮廓对比（选词有轻触觉）；「立即发送」会等主机空闲后再发，断线时已移出的排队消息不再丢失；权限面板的新对话默认值与实际默认对齐；内存吃紧时释放机器人头像静帧缓存，离开图片预览时放掉整图解码，桥接朗读少一次整句拷贝，记忆整理预检在没有候选卡时不再读整个角色域。
-- **Remote 插件：只记录漂移。** 插件主分支从 `848922d9` 同步到 `c9d74298`（15 个提交，含 DS-Bot v0.4.1 对齐、凭据刷新与身份重置竞态修复、iOS 归档闪退、Windows 凭据锁误判与离线重连恢复、DSH Go 配对退出/重置后的第三方登录与扫码轮询修复、移除 VS Code 扩展，以及 `0.6.9` 的版本号提交）；上游仍未发布 `v0.6.9`，所以 pin 保持 `0.6.8`，result-only 补丁与宿主插件包不重做。
-- **已知功能缺口。** `dsBot/call`、`dsBot/feed` 的桥接（上游 #605）仍在 `v0.6.8` tag 之后，pin 未前移，DS Bot 经中继的路径继续不可用；本机引擎与其余远程连接不受影响。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** 本地跑了 Flutter analyze、受影响的功能测试、两个 Dart 包的分析与全量测试、指南与文案检查；golden 像素比对因 macOS 渲染差异不符，按仓库约定只在 Linux CI 上比对。真机/模拟器结果见本次 Release 说明。
-
-### English
-
-- **Upstream sync.** Merges 5 upstream `main` commits (to `0d72cb8b7`, after `v1.4.1`): the plugin marketplace shows a risk notice before first use; chat text selection survives scrolling and supports cross-screen handle dragging, with glass-styled selection handles and toolbar that keep their outline contrast in light and dark themes (with a light haptic on word selection); "send now" waits for the host to go idle before sending, and queued messages already removed are no longer lost on disconnect; the permission panel's new-conversation defaults now match the real defaults; under memory pressure the bot avatar still-frame caches are released, leaving the image preview drops the full-image decode, bridge read-aloud saves a whole-sentence copy, and the memory-maintenance precheck no longer reads the whole character domain when there are no candidate cards.
-- **Remote plugin: drift recorded only.** The plugin's main branch moves from `848922d9` to `c9d74298` (15 commits, including DS-Bot v0.4.1 alignment, credential-refresh and identity-reset race fixes, the iOS archive crash, Windows credential-lock misdetection and offline reconnect recovery, third-party sign-in and QR polling after DSH Go pairing exit/reset, removal of the VS Code extension, and the `0.6.9` version bump); upstream still has not published `v0.6.9`, so the pin stays at `0.6.8` and the result-only patch and host plugin bundle are not rebuilt.
-- **Known gap.** The `dsBot/call` and `dsBot/feed` bridge (upstream #605) is still past the `v0.6.8` tag and the pin has not moved, so DS Bot over the relay remains unavailable; the local engine and other remote connections are unaffected.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Locally ran Flutter analyze, the affected functional tests, analysis plus full tests for both Dart packages, and the guide and localization checks; golden pixel comparisons differ under macOS rendering and are only compared on Linux CI as the repository requires. Device and emulator results are in this release's notes.
+Covered by full CI suites (Flutter shards, Dart packages, Android JVM unit tests, runtime and memory replay, iOS simulator engine smoke and archive verification, and HarmonyOS ArkTS checks); not every item has been verified on real devices across all OEMs, including fast-lane phone control, background voice calls, sideloaded iOS/HarmonyOS packages and in-app updates over the new domain.
 
 ## 1.6.1 · 2026-12-01
 
@@ -749,196 +656,84 @@ Most of this version has only been checked by automated tests and builds and has
 
 Most of this version has only been checked by automated tests and builds and has not each been verified on a real device. The GitHub lookups behind the PR row were checked against the live API (checks and merge state match `gh`); the path from reading the workspace's branch to the row in the panel has not been walked on a phone.
 
-## 1.2.10-resultonly.1 · 2026-11-28
+## 1.4.1 · 2026-11-27
 
 ### 中文
 
-- **上游同步。** 合并上游 `main` 的 `release: 1.4.1`（`3b9fbbbb5`）。上游这次只改版本号与发布说明，1.4.1 的代码改动（解码速度、远程后台保活、更新检查、DS Bot 中继等）上一版已全部包含；因此本版代码与 `1.2.9-resultonly.1` 相同，仅把 fork 的版本名与说明对齐到上游 1.4.1 的发布状态。
-- **Remote 插件：只记录漂移。** 插件主分支从 `1e857d01` 同步到 `848922d9`（比 `v0.6.8` tag 多 46 个提交，含 Kimi Code ACP、Host 重连与上传修复，以及 `0.6.9` 的版本号提交）；上游仍未发布 `v0.6.9`，所以 pin 保持 `0.6.8`，result-only 补丁与宿主插件包不重做。
-- **已知功能缺口。** `dsBot/call`、`dsBot/feed` 的桥接（上游 #605）仍在 `v0.6.8` tag 之后，pin 未前移，DS Bot 经中继的路径继续不可用；本机引擎与其余远程连接不受影响。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** 合并结果与上一版代码一致：本地跑了 Flutter analyze、版本相关测试、两个 Dart 包的分析与全量测试、指南与文案检查；完整 CI 在 Linux 上跑。真机与模拟器结果见本次 Release 说明。
+#### 改进
+
+- **对话显示解码速度。** 每轮结束的脚注、用量弹层和对话详情新增 `tokens/秒`（输出 token ÷ 解码时长，与单步详情同一口径）；子代理数量按会话谱系统计。
+- **远程主机后台连接。** 连上远程主机后由独立的前台服务维持连接：切到后台或息屏不再受 App 自设时限，也不会顺带启动本机引擎。后台运行页新增「远程连接保活」，可选静音音频和保护性后台定位（默认关闭，定位只用大致位置，不保存也不发送坐标）。
+- **状态显示更清楚。** 远程主机时顶栏把「主机连接」和「会话同步」分开显示，中继连接直接显示实际线路。
+
+#### 修复
+
+- **DS Bot 走中继。** 中继上通过 `dsBot/call`、`dsBot/feed` 访问 DS Bot（需要远端 Host 插件包含 ds-harness-remote#605）；只对可以安全重放的读操作重试，操作不会被执行两次。
+- **更新检查。** 多个官方源并行比较，选出版本最新的一个，旧的内测源不会再挡住 GitHub 正式版；打开 App 和从后台返回都会检查（成功检查后 24 小时内不重复）；检查失败时，已下载的安装包仍可校验并安装。
+- **OpenAI 订阅渠道支持图片。** ChatGPT 订阅渠道按官方声明的模型能力接收图片，可以直接发图。
+- **创意工坊投稿。** 可以投稿主题包，也可以直接选择 ZIP；投稿完成后回到「我的投稿」并看到这一条。
+- **tawcroot 启动。** 显式的 `/dev/shm` 绑定优先，不再被进程内的共享内存模拟覆盖。
+- **鸿蒙。** 修复真机图像打包、Inspector 与生命周期同步。
+
+#### 验证情况
+
+这版改动大多只经过自动测试和编译检查；1.4.1 的测试包在一台 vivo X200 Pro（Android 16）上装过并启动。远程主机后台保活、DS Bot 中继、OpenAI 订阅图片和更新检查需要相应的主机或账号，尚未逐项在真机上验证。
 
 ### English
 
-- **Upstream sync.** Merges upstream `main`'s `release: 1.4.1` (`3b9fbbbb5`). This upstream commit only changes versions and release notes; all of 1.4.1's code changes (decoding speed, remote background protection, update checks, DS Bot over the relay, and more) were already included in the previous release, so this version's code is identical to `1.2.9-resultonly.1` and only the fork's version name and notes are aligned with upstream's 1.4.1 release.
-- **Remote plugin: drift recorded only.** The plugin's main branch moves from `1e857d01` to `848922d9` (46 commits past the `v0.6.8` tag, including Kimi Code ACP, Host reconnect and upload fixes, and the `0.6.9` version bump); upstream has not published `v0.6.9`, so the pin stays at `0.6.8` and the result-only patch and host plugin bundle are not rebuilt.
-- **Known gap.** The `dsBot/call` and `dsBot/feed` bridge (upstream #605) is still past the `v0.6.8` tag and the pin has not moved, so DS Bot over the relay remains unavailable; the local engine and other remote connections are unaffected.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** The merge result is identical to the previous release's code: locally ran Flutter analyze, version-related tests, analysis plus full tests for both Dart packages, and the guide and localization checks; the full CI runs on Linux. Device and emulator results are in this release's notes.
+#### Improvements
 
-## 1.2.9-resultonly.1 · 2026-11-27
+- **Decoding speed in chats.** The end-of-turn footnote, the usage sheet and the conversation details now show `tokens/sec` (output tokens ÷ decoding time, the same measure as the step details), and the subagent count comes from the conversation lineage.
+- **Remote hosts in the background.** Once connected, a dedicated foreground service keeps the remote link alive: leaving the app or turning the screen off no longer runs into a self-imposed limit, and the local engine is not started. The background page gains remote connection protection — silent audio and protective background location, both off by default; location is coarse only and is never stored or sent.
+- **Clearer status.** With a remote host, the header shows the host link and the conversation sync state separately, and relay connections show the actual route.
+
+#### Fixes
+
+- **DS Bot over the relay.** DS Bot is reached through `dsBot/call` and `dsBot/feed` on relay hosts (the remote host plugin must include ds-harness-remote#605); only reads that are safe to replay are retried, so an action is never executed twice.
+- **Update checks.** Official sources are compared in parallel and the newest release wins, so a stale beta feed can no longer hide the GitHub release; checks run at launch and on returning to the app (at most once per 24 hours after a successful check); when a check fails, an already downloaded package can still be verified and installed.
+- **Images with an OpenAI subscription.** Models on the ChatGPT subscription channel now take images according to their declared capabilities.
+- **Workshop submissions.** Theme packs can be submitted, or a ZIP picked directly; a finished submission lands back in My uploads with the new entry.
+- **tawcroot launch.** Explicit `/dev/shm` binds take precedence instead of being shadowed by per-process shared-memory emulation.
+- **HarmonyOS.** Fixed on-device image packaging, the Inspector and lifecycle sync.
+
+#### Testing
+
+Most of this version has only been checked by automated tests and builds; the 1.4.1 test build was installed and started on a vivo X200 Pro (Android 16). Remote background protection, DS Bot over the relay, images on the OpenAI subscription and update checks need the matching host or account and have not each been verified on a real device.
+
+## 1.4.0 · 2026-11-25
 
 ### 中文
 
-- **上游同步。** 合并上游 `main` 的 32 个提交（到 `89095085b`，`v1.4.0` 之后）：会话页脚与运行详情显示解码速度（tokens/sec，速度数字并入 token 计数，子代理按 lineage 统计）；远程连接保活可单独设置（后台静音音频、大致位置），后台连接独立维持、同步状态不再打断重连；更新检查并行比较各个更新源并选版本最高者，回到前台重新检查，缓存的安装包离线可用；首次启动说明匿名统计与隐私边界（含 Android ML Kit 的独立统计）；OpenAI 订阅模型补齐图片能力；鸿蒙真机修复图像打包、Inspector 与生命周期同步。
-- **Remote 插件：只记录漂移。** 插件主分支同步到 `1e857d01`（比 `v0.6.8` tag 多 19 个提交，含 ACP 流槽位回收、目录查询放大与实时任务标题的修复、设备身份恢复）。插件版本仍是 `0.6.8`，所以 pin、result-only 补丁和宿主插件包都不重做。
-- **已知功能缺口。** 本版 App 支持 DS Bot 经隧道走远程，但 pin 的 0.6.8 插件还没有对应的 `dsBot/call`、`dsBot/feed` 桥接（相关提交在 tag 之后），因此这个新功能要等插件 pin 前移后才能用；本机引擎与其余远程连接不受影响。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** 本地跑 Flutter analyze、受影响的界面/状态/更新/远程测试（功能性用例全过；golden 像素比对因 macOS 渲染差异不符，按仓库约定只在 Linux CI 比对）、两个 Dart 包的分析与全量测试、指南与文案检查；真机与模拟器结果见本次 Release 说明。
+#### 新功能
+
+- **伙伴小屋有了完整模式。** 伙伴可以在自己的 DSH 会话里工作，小屋里能直接看进度、打电话或打开她的主会话。也可以养多个伙伴，或在 Android 上把伙伴设为系统默认助理。
+- **Android 手机操控有了悬浮岛和手机技能。** 操作进度能显示在屏幕顶部或支持的系统灵动岛里。完成任务后，可以把做法保存成手机技能，下次直接调用。
+- **OpenAI 官方渠道。** 支持的 Android 本机引擎可以用 ChatGPT 账号授权订阅，选用该账号可用的模型。
+- **酒馆和外观。** 补充了 SillyTavern 1.19 预设与 SPreset 支持。创意工坊的主题包可以改更多界面细节，壁纸也支持动图。
+- **iOS 实时活动。** 可以在锁屏和灵动岛查看进度。
+
+#### 修复与改进
+
+- 修复远程主机网页版偶尔打不开、部分连接断开后无法恢复的问题。
+- 修复终端键盘无法重新唤起、复制粘贴异常，以及部分 vivo 手机上手机操控无法读回结果的问题。
+- 减轻长对话和流式回复时的卡顿，修复通话字幕偶尔截断表情的问题。
 
 ### English
 
-- **Upstream sync.** Merges 32 upstream `main` commits (to `89095085b`, after `v1.4.0`): the chat footnote and run details show decoding speed (tokens/sec, folded into the token figures, subagents counted from their lineage); remote connection protection is configurable on its own (background silent audio, approximate location), the background connection is kept independently and sync state no longer interrupts reconnects; update checks compare all sources in parallel and pick the highest version, recheck on return to foreground, and cached packages stay usable offline; first launch explains anonymous stats and privacy boundaries (including Android ML Kit's own stats); OpenAI subscription models gain image capability; HarmonyOS device fixes for image packaging, Inspector and lifecycle sync.
-- **Remote plugin: drift recorded only.** The plugin's main branch is synced to `1e857d01` (19 commits past the `v0.6.8` tag, including ACP stream-slot release, catalog query amplification and live-task title fixes, and device identity recovery). The plugin version is still `0.6.8`, so the pin, the result-only patch and the host plugin bundle are not rebuilt.
-- **Known gap.** This app version can run DS Bot over the tunnel, but the pinned 0.6.8 plugin does not yet bridge `dsBot/call` and `dsBot/feed` (those commits come after the tag), so the new feature only works once the plugin pin moves; the local engine and other remote connections are unaffected.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** Locally ran Flutter analyze, the affected UI, state, update and remote tests (functional cases all pass; golden pixel comparisons differ under macOS rendering and are only compared on Linux CI as the repository requires), analysis plus full tests for both Dart packages, and the guide and localization checks; device and emulator results are in this release's notes.
+#### New features
 
-## 1.2.8-resultonly.1 · 2026-11-26
+- **Full mode in the companion room.** Your companion can work in her own DSH session. See progress, call her or open her main session from the room. You can keep multiple companions or set your companion as Android’s default assistant.
+- **Floating island and phone skills on Android.** See phone control progress at the top of the screen or in the system island on supported phones. After a task, you can save the steps as a phone skill and use it again later.
+- **Official OpenAI channel.** On supported local Android engines, sign in with a ChatGPT account to authorize your subscription and use the models available to it.
+- **Tavern and appearance.** Expanded SillyTavern 1.19 preset and SPreset support. Workshop themes can customize more of the interface, and wallpapers can be animated.
+- **iOS Live Activities.** See progress on the Lock Screen and Dynamic Island.
 
-### 中文
+#### Fixes and improvements
 
-- **上游同步。** 合并上游 `main` 到 `1.4.0`（7 个提交）：创意工坊投稿完成后能正确回到「我的投稿」，主题投稿与 ZIP 入口恢复可用；长按消息直接出现「编辑后重发」；上游发布说明改为以功能与修复为主。
-- **Remote 插件升级。** pin 从 `0.6.7` 升到正式的 `v0.6.8`（`6b36cdc1`），result-only 补丁按 0.6.8 重打，并在该 tag 上完成打补丁、类型检查与插件测试后重新打包宿主插件。0.6.8 带来会话接力、工作区 Git diff 审查、待处理收件箱、实时任务通知、移动端会话操作，以及 Host 连接与鸿蒙客户端改进。插件主分支同步到 `d2101fe8`（比 tag 多 8 个提交）；pin 仍按 release tag，漂移只记录、不为同一版本重做。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-- **验证范围。** 宿主插件在 `v0.6.8` 源码上重建，打补丁、类型检查与 103 个测试文件（1018 例通过、5 例跳过）全部通过；本地跑了 Flutter analyze、受影响界面与状态测试，以及两个 Dart 包的分析与全量测试；golden 只在 Linux CI 上比对，真机与模拟器验证结果见本次 Release 说明。
+- Fixed cases where a remote host’s web app failed to open or a dropped connection failed to recover.
+- Fixed reopening the terminal keyboard, copying and pasting, and reading phone control results back on some vivo phones.
+- Reduced stutter in long chats and streaming replies. Fixed call captions occasionally cutting off emoji.
 
-### English
-
-- **Upstream sync.** Merges upstream `main` to `1.4.0` (7 commits): a finished Workshop submission now returns to "My submissions" correctly, and theme submission plus the ZIP entry work again; long-pressing a message offers "edit and resend" directly; upstream's release notes now lead with features and fixes.
-- **Remote plugin upgrade.** The pin moves from `0.6.7` to the released `v0.6.8` (`6b36cdc1`); the result-only patch is re-ported to 0.6.8, and the host plugin is rebuilt from that tag after patching, type-checking and running the plugin tests. 0.6.8 brings agent handoff, workspace Git diff review, the attention inbox, live task notifications, mobile conversation actions, and Host connection plus HarmonyOS client improvements. The plugin's main branch is synced to `d2101fe8` (8 commits past the tag); the pin still follows the release tag, and the drift is recorded rather than re-pinned for the same version.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
-- **Verification scope.** The host plugin was rebuilt from the `v0.6.8` source with patch application, type-check and 103 test files (1018 passed, 5 skipped) all green; locally ran Flutter analyze, the affected UI and state tests, and analysis plus full tests for both Dart packages; goldens are compared only on Linux CI, and device/emulator results are in this release's notes.
-
-## 1.2.7-resultonly.1 · 2026-11-25
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 的 254 个提交（198 个非合并），主线是伙伴的「完整模式」：她的话直接送进主机上的 DSH 会话，带人设、时间与记忆上下文，手机业务工具经 App 回调执行；同时支持多伙伴、换角色不出戏、小屋通话与主会话入口。看屏新增「实时」档，各档节奏放快，每小时上限改成用户自己设、默认不限；常驻悬浮的她会贴边、闲时收边，长按打开她的菜单；她操作手机时可以边做边说；小屋菜单新增「清空对话」，完整模式下当场换成干净的新会话，旧会话留在主机上可查。
-- **聊天与界面性能。** 流式回复、思考栏、工具标题、结构化卡片、代码块和视频控件在增长时尽量复用已挂载的部件；整文件写入的改动卡只数行，翻更早记录时直接解析响应字节；终端输入法组字只更新预编辑浮条，DS Bot 单聊流式只重建正在写的那一行；二级页滚动、论坛详情、宠物站台与波光转场也去掉了每帧重复计算。
-- **引擎运行时。** 新增 brotli 静态词典同包压缩（每个 ABI 的引擎层少 755 KB）、并发冷开同一会话复用已核对的解码结果、会话投影已追上时直接返回当前状态、正文搜索按高亮前后字节差计命中数；Android 引擎层默认裁掉 ACP SDK 自带的 20 份 Vitest 用例，票据 PDF 提取改用 pdfjs-dist 同包的官方压缩版主模块和 Worker。
-- **修复。** 通话字幕不被拆开半个 emoji、渐显不再每帧重排；熄屏收起问一句或菜单后前台服务不再留到亮屏；切换主机后按所选对话打开，不再因会话号相同退回上一页；手机操控返回时回到发起的地方；vivo 计算器读不到显示屏时不再误报「没变化」；会话内图片释放时逐出缩略图缓存。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。上游 Remote 插件同步到 `2fd5f0a6`，包含 0.6.8 的预发布改动，但上游没有 `v0.6.8` release，发版仍按 `v0.6.7` tag，pin 不变，result-only 补丁未重打。
-- **验证范围。** 本地跑了 analyze、非 golden 全量 Flutter 测试和两个 Dart 包测试，并等 Linux CI 全绿后发布；伙伴完整模式、看屏、悬浮她等界面改动没有逐项真机走查，golden 只在 Linux CI 上比对。
-
-### English
-
-- **Upstream sync.** Merges 254 upstream commits to `main` (198 non-merge), centered on the companion's "full mode": her words go straight into a DSH session on the host, carrying persona, time and memory context, with phone business tools executed through App callbacks; multiple companions, role changes without breaking character, room calls and a main-session entry also land. Screen watching gains a "realtime" tier with faster cadences and a per-hour cap the user sets (unlimited by default); the always-on floating her docks to the edge and tucks away when idle, long-press opens her menu; she can narrate while operating the phone; the room menu gains "Clear conversation", which in full mode swaps in a clean new session on the spot while the old one stays archived on the host.
-- **Chat and UI performance.** Streaming replies, thinking bars, tool titles, structured cards, code blocks and video controls reuse mounted widgets as they grow; whole-file-write change cards count lines until a diff is opened, and older pages parse session/page straight from the response bytes; terminal IME composition only updates the pre-edit overlay, DS Bot streaming rebuilds only the line being written; shell scrolling, forum details, pet stations and the wave transition drop per-frame recomputation.
-- **Engine runtime.** Adds same-package compression for the brotli static dictionary (755 KB less engine per ABI), reuse of an already-verified decode when the same session is cold-opened concurrently, returning the current state when a session projection is already caught up, and counting body-search hits by the highlighted byte delta; the Android engine layer trims the ACP SDK's 20 bundled Vitest cases, and receipt PDF extraction uses pdfjs-dist's official compressed main module and worker.
-- **Fixes.** Call subtitles no longer split an emoji or re-measure every frame while fading in; the foreground service no longer survives screen-off after dismissing the ask bubble or menu; switching hosts opens the selected conversation even when the session id matches the previous page; phone control returns to where it was started; a vivo calculator whose screen cannot be read is no longer reported as "no change"; releasing an in-conversation image evicts its thumbnail cache.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches. The upstream Remote plugin is synced to `2fd5f0a6` and carries 0.6.8 pre-release changes, but upstream has no `v0.6.8` release, so publishing still follows the `v0.6.7` tag: the pin is unchanged and the result-only patch was not rebuilt.
-- **Validation.** Locally ran analyze, the non-golden Flutter suite and both Dart package suites, then waited for Linux CI to go green before publishing; companion full mode, screen watching and the floating her were not walked through item by item on a real phone, and goldens were compared only on Linux CI.
-
-## 1.2.6-resultonly.1 · 2026-11-24
-
-### 中文
-
-- **上游同步。** 合并上游 `main` 的 341 个提交（273 个非合并），重点是手机技能、伙伴通知、悬浮条和主题包，以及引擎冷启动、聊天与远程传输的性能。上一版 1.2.5 没有单独发布，它的改动也包含在本版里；这是 1.2.2 之后第一个实际发布的版本。
-- **手机技能。** 手机操控能把做过的事沉淀成技能：从隐私受限的任务轨迹里起草，审阅后保存；技能页区分手动停用和「最近不灵」自动停用，并记住停用原因；技能可以接到限定范围的引擎任务上，对话里也有对应卡片；伙伴留意通知有了单独设置页。
-- **伙伴。** 接入 Android 默认数字助理；留意到的通知可以整理成带来源的近期记忆，明确选中的通知也能收进记忆；小屋的记忆页和交代页不再随每次回复、键盘每一帧重查库；Host 封口改写已流出的开头时，小屋回复从头重读。
-- **手机操控界面。** 悬浮条改成顶部居中的岛，卡片里能看 DSH 干活，并能放进系统灵动岛；后台屏小窗可以最小化成贴边小球（按住可停止），收放中结束不残留；不打扰模式设置页重新排版。
-- **主题包与创意工坊。** 主题包接缝大扩、自带主题重做、创作器全字段可改；壁纸可以关掉自动遮罩并支持动图；创意工坊为三类投稿生成默认预览图；修了字体别名查重、同名字体互相覆盖、头像换图残留旧图等问题。
-- **启动与运行时更省。** 冷启动不再加载 OTel 语义约定聚合入口和 MIME 数据库，工具 schema 校验免源码生成；引擎归档去掉 openai、Anthropic SDK 和 Temporal polyfill 的 TypeScript 源码（每次安装少 608 个文件、约 6.6 MB）、minisearch 的 TS 源码和 Koffi 的 C/C++ 编译输入；Office 转换少占内存；Android 也用上鸿蒙的 HMR 空闲停轮询和缺失技能根监听。
-- **聊天与远程更快。** 流式预处理信任 0–3 个空格缩进的普通围栏，代码块重新着色时把旧前缀移出高亮缓存，活动条和输入框判空只去左侧空白；文件引用补全只给前两页排序；超过 256 KiB 的 Remote 消息和远程工作区大文件 base64 放到后台 isolate 解码；截止时间到了先派发已收到的消息，对端断开后会话立即关闭。
-- **修复。** 论坛草稿只清仍是这段正文的草稿，发送中关掉弹层、成功后也清；OpenAI 订阅的流与思考档位兼容、完成事件核实和退出恢复；退出伙伴小屋或预览提前返回时销毁 WebView 和播放器；分组验证码只认 3+3 位；伙伴回显或失败通知排队后不再并进上一条；宠物气泡尾巴按同样的卡片宽度上限测量；列表缓存变化都通知到读者。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。上游 Remote 插件已同步到 `d9cfb355`，但版本仍是 0.6.7，所以没有重打 result-only 补丁、没有升 pin；宿主插件仍按 `runtime/host-remote/build.sh` 单独构建，不随 APK 发布。
-- **验证范围。** 这一版并入 main 后过了 Linux CI 全绿，本地也跑了 analyze、非 golden 全量测试和两个 Dart 包测试；手机技能、伙伴通知、悬浮条岛和主题包等界面改动没有逐项真机走查。golden 测试在 macOS 上会因渲染器差异失败，按仓库规则只在 Linux CI 上重画。
-
-### English
-
-- **Upstream sync.** Merges 341 upstream commits to `main` (273 non-merge), centered on phone skills, companion notices, the floating bar and theme packs, plus engine cold-start, chat and remote-transport performance. The previous 1.2.5 was never published separately, so its changes are part of this build too; this is the first actual release after 1.2.2.
-- **Phone skills.** Phone control can turn what you do repeatedly into skills: draft them from privacy-bounded task traces, then review and save. The skills page separates manual suspension from “recently unreliable” automatic suspension and remembers the reason; skills can be bound to scoped engine tasks, with matching cards in chat; companion notice triage gets its own settings page.
-- **Companion.** Hooks into the Android default digital assistant; notices can be triaged into sourced recent memories, and explicitly selected notifications can be collected into memory; the room's memory and hand-over pages no longer re-query the database on every reply or every keyboard frame; when the host reseals an opening that already streamed, the room's reply is re-read from the start.
-- **Phone control UI.** The floating bar becomes a top-centered island whose card shows DSH at work, and it can live in the system dynamic island; the background-screen window minimizes to a stick-to-edge ball (hold to stop) and no longer leaves residue when it finishes mid-animation; the Do not disturb page is re-laid out.
-- **Theme packs and Workshop.** Theme-pack seams expand, bundled themes are redone, and the creator exposes every field; wallpapers can turn off automatic masking and animate; the Workshop generates default preview images for three submission types; fixes cover font alias de-duplication, same-name fonts overwriting each other and avatars keeping the old image.
-- **Cheaper startup and runtime.** Cold start no longer loads the OTel semantic-conventions aggregate entry or the MIME database, and tool-schema validation skips source generation; the engine archive drops the TypeScript sources of the openai and Anthropic SDKs and the Temporal polyfill (608 fewer files, about 6.6 MB per install), minisearch's TS sources and Koffi's C/C++ build inputs; Office conversion holds less memory; Android gains HarmonyOS's idle HMR polling and missing-skill-root watching.
-- **Faster chat and remote.** Streaming preprocessing trusts ordinary fences indented 0–3 spaces, code-block recoloring drops the old prefix from the highlight cache, and the activity bar and composer check emptiness by trimming only the left; file-reference completion ranks only the first two pages; Remote messages over 256 KiB and large remote-workspace base64 files decode on a background isolate; when a deadline hits, already-received messages are dispatched first, and a dropped peer closes the session immediately.
-- **Fixes.** Forum drafts are cleared only while they still hold this body, including when the sheet closes mid-send; OpenAI subscription streaming and thinking levels are compatible, completion events are verified and sign-out recovery is kept; leaving the companion room or backing out of a preview disposes the WebView and player; group verification codes must be 3+3 digits; queued echo or failure notices no longer merge into the previous reply; pet bubble tails measure with the same card width cap; list-cache changes always notify readers.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches. The upstream Remote plugin synced to `d9cfb355` but its version is still 0.6.7, so the result-only patch and pin were not rebuilt; the host plugin is still built separately with `runtime/host-remote/build.sh` and is not shipped in the APK.
-- **Verification scope.** This build merged into main with Linux CI green, and locally ran analyze, the non-golden full test suite and both Dart packages; the phone-skills, companion-notice, island and theme-pack UI changes were not walked through on a device item by item. Golden tests fail on macOS because of renderer differences, so they are only re-rendered on Linux CI, per repo rule.
-
-## 1.2.5-resultonly.1 · 2026-11-23
-
-### 中文
-
-- **上游同步。** 合并上游 v1.3.0 之后的 521 个提交（440 个非合并），重点是手机操控、酒馆、主题和启动/聊天性能。上一版 1.2.4 没有单独发布，它的改动也包含在本版里。
-- **手机操控：悬浮条变成深色灵动岛。** 胶囊、卡片和小球统一成深色岛：左边是正在操作的应用图标，第二行写应用、第几步和用了多久，干活时岛边有一道细光在走。右边两个键改成**暂停**（按住 1 秒停止）和**回到 DSH Go**，卡片里另有停止。任务在后台屏上运行并打开「实时查看后台屏」时，不再出悬浮条，改成可拖动、大小两档的后台屏小窗（只能看，不能点）。
-- **手机操控：边缘光改成连续光带。** 贴边亮线、外晕和两道光束绕圈缓慢流动，屏幕四周是一整圈而不是几个波峰；设置 › 手机操控 › 悬浮条新增「屏幕边缘光效」，默认开，可以关。
-- **Android 增强保活。** 设置 › 后台运行里的增强保活在 Android 上新增静音音频和后台定位两个开关，默认都关，只在本机任务运行且 App 在后台时工作。定位用粗略位置、不保存不上传；Android 10 及以上要「始终允许」，拒绝后开关保留但不生效。它只是尽力保活，不能保证任务不被系统暂停。
-- **酒馆第十一波。** 预设核心对齐 SillyTavern 1.19，SPreset 十项函数改为原生实现（认出官方引导脚本就跳过并说明），新增 Entry 时点、PromptManager 共享集合、图像分支与 formatter；酒馆助手生成改走引擎的 Helper 请求，支持 custom_api、tools、json_schema、图片和跨页面共享停止；画布换页或换文档时重置页面状态，酒馆设置 › 安全里可选「让预设自己加载 SPreset」。
-- **OpenAI 官方订阅登录。** 官方分组里新增 OpenAI（仅在支持的 Android 本机引擎上显示）：在浏览器用 ChatGPT 登录并允许使用订阅后，可选该账号可用的模型。它和订阅分组里的 ChatGPT（Codex）互相独立，原有登录和对话不迁移。
-- **新模型默认支持图片和四档思考。** 手动添加或从列表选的模型默认勾上图片输入，思考深度给 off / low / medium / high 四档，仍可在模型设置里逐项改。
-- **主题包。** 设置 › 外观新增主题包与创意工坊：内置主题可以「以此为模板编辑」，改主色、气泡色、浅色/深色底色、光晕、表面材质、背景肌理、字体和圆角等；可以导入、导出 zip，从工坊安装或投稿，也能在工坊里被发现。
-- **启动更省。** 遥测、Cordis 服务目录、execa、got、LibreOffice、Turndown/Domino 等改成第一次真正用到才加载（启动少解析或少载几十到上千 KB）；打包时清掉引擎层 Node 和 ONNX Runtime 的调试信息，去掉部分依赖的测试目录。
-- **聊天、分享与运行时更快。** 流式回复的表格/行内修复、活动条、分享长图摘要、搜索、回放和伙伴记忆查询改成按需计算，少做每帧重复工作；引擎侧会话列表、笔记与票据、JSONL 缓冲和媒体预算等少克隆整份数据。
-- **修复。** 切换 App 语言后通知渠道名和聊天活动条标题跟着更新；分享摘要缓存关掉选择页就释放；竖拍视频按旋转信息正着显示，自定义开屏视频也跟着转；保存视频按逻辑文件名判断类型并写入所选分辨率；长竖页 PDF 预览不再被压扁；插话被中断退回后再补发的消息不再一起卡在收件箱；网页表格里的连续竖线逐个转义；选「不显示」宠物时放掉上一只的待机图；酒馆世界书扫描保留消息自己的说话人，画布与 SPreset 的取消、重载和求值按页面结算；远程主机的 relay、TURN 和 Control 恢复不再拖垮健康隧道；插件自定义设置项和导航恢复；屏幕边缘光厚度封顶；伙伴小屋的回复呈现改按真实视口判定，会话绑定跨主机/客户端保留，用量预留过期会回收。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应文档与运行时补丁。上游 Remote 插件这次同步了 0.6.7 之后的 11 个提交，但版本仍是 0.6.7，所以没有重打 result-only 补丁、没有升 pin；宿主插件仍按 runtime/host-remote/build.sh 单独构建，不随 APK 发布。
-- **验证范围。** 这一版主要经过自动测试和编译检查，悬浮条、边缘光、主题包和酒馆助手生成等界面改动没有逐项真机走查；遇到问题请导出诊断并开 issue。
-
-### English
-
-- **Upstream sync.** Merges 521 upstream commits (440 non-merge, after v1.3.0), centered on phone control, Tavern, themes, and startup/chat performance. The previous 1.2.4 was never published separately; its changes are part of this build too.
-- **Phone control: the floating bar is now a dark dynamic island.** The capsule, card and ball share one dark island: the app being controlled sits on the left, with a second line showing the app, step and elapsed time, and a thin light runs around the island while it works. The right-hand keys are now **Pause** (hold for one second to stop) and **Back to DSH Go**, with Stop inside the card. When a task runs on the background screen with live view on, the bar gives way to a draggable, two-size background-screen window (view only).
-- **Phone control: the edge light is now a continuous band.** A bright edge line, an outer glow and two long soft beams circle slowly, so the screen is ringed instead of showing separate peaks; Settings › Phone control › Floating bar has a new Screen edge light switch (on by default).
-- **Enhanced background protection on Android.** The Background running page's enhanced protection gains silent-audio and background-location switches, both off by default; they only work while local tasks run and the app is in the background. Location is approximate and never saved or sent; Android 10+ needs “Allow all the time”, and a denied permission leaves the switch on but inactive. It is best-effort and cannot guarantee the system will not pause a task.
-- **Tavern wave 11.** The preset core aligns with SillyTavern 1.19; the ten SPreset functions are now native (official bootstrap scripts are recognized, skipped and explained), with Entry timing, a shared PromptManager collection, image branch and formatter. Tavern Helper generation now goes through the engine's helper requests, with custom_api, tools, json_schema, images and shared stop across pages; the canvas resets page state when the page or document changes, and Tavern settings › Security can let presets load their own SPreset.
-- **Official OpenAI subscription sign-in.** OpenAI appears under Official (only on supported Android local engines): sign in with ChatGPT in the browser and allow subscription use, then pick the models available to that account. It is separate from ChatGPT (Codex) under Subscriptions; existing sign-ins and chats are not migrated.
-- **New models start image-capable with four thinking levels.** Models added by hand or picked from a list default to image input, with off / low / medium / high thinking levels; both stay editable per model.
-- **Theme packs.** Settings › Appearance gains Theme packs & Workshop: built-in themes can be edited from a template (primary and bubble colors, light/dark backdrops, glow, surface material, background texture, fonts and corner shape); packs can be imported or exported as zip, installed from or submitted to the workshop, and discovered there.
-- **Cheaper startup.** Telemetry, the Cordis service directory, execa, got, LibreOffice and Turndown/Domino now load only when first used (tens of files to over a megabyte less parsed at launch), and packaging strips debug info from the engine's Node and ONNX Runtime and drops some dependency test folders.
-- **Faster chat, sharing and runtime.** Streaming table and inline repair, the activity bar, share image summaries, search, replay and companion memory reads now compute on demand instead of every frame; the engine clones less for session lists, notes and tickets, JSONL buffers and media budgets.
-- **Fixes.** Notification channel names and the chat activity bar title refresh after a language switch; the share summary cache is released when the picker closes; portrait videos honor rotation metadata, including a custom splash video; saved videos pick their type from the logical name and record the chosen resolution; long portrait PDF previews are no longer squashed; a message re-sent after an interrupted interjection no longer jams the inbox; runs of pipes in web tables are escaped; choosing “don't show” for a pet releases the last idle frame; Tavern worldbook scans keep the message's speaker, and canvas/SPreset cancel, reload and evaluation settle per page; remote relay, TURN and Control recover without restarting healthy tunnels; custom plugin settings entries and navigation are restored; edge-light thickness is capped; companion room presented replies are decided by the real viewport, session bindings survive host/client switches, and expired usage reservations are reclaimed.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches. The upstream Remote plugin synced 11 commits past 0.6.7 but its version is still 0.6.7, so the result-only patch and pin were not rebuilt; the host plugin is still built separately with runtime/host-remote/build.sh and is not shipped in the APK.
-- **Verification scope.** This build is covered by automated tests and compile checks; the floating bar, edge light, theme packs and Tavern helper generation were not walked through on a device item by item. If something breaks, export diagnostics and open an issue.
-## 1.2.4-resultonly.1 · 2026-11-22
-
-### 中文
-
-- **长按选字。** 长按回复或自己发的消息，就地选中按到的词，拖两端改范围；选区上有复制、引用、分享、朗读、全选。自己发的消息也能引用了；朗读选中的文字会跳过其中的密码、密钥。
-- **酒馆脚本库。** 全局、预设和角色卡里的脚本都能运行，预设脚本能拿到 SillyTavern 的事件源和当前预设；脚本面板在画布里显示，开关写回预设。
-- **酒馆性能与省电渲染。** 大卡导入、卡库列表和长历史显示快数倍，卡库占用约降到三分之一；前端卡只渲染屏幕上看得见的消息。酒馆设置 › 显示里新增「省电渲染」（默认关），关掉卡片网页的毛玻璃，循环动画只播一遍。
-- **伙伴小屋更清晰。** 小屋按屏幕本身的像素密度渲染（之前最多按 2 倍），卡顿时临时降低的清晰度流畅后会自己升回来。
-- **新桌宠「小粉鱼」。** 第三只内置宠物，带 18 种状态动画和 3 段待机小动作；切换动作时淡入淡出。
-- **远程主机页重做。** 账号信息置顶，网页版入口并进远程主机页；点网页版会先判断 Remote 会话，页面刷新挪到首帧之后，精简历史始终显示，官方服务器不再显示地址。修复了 DSH Web 换票失败。
-- **求 star 提示。** 正式包会按 30 分钟、2、5、10、20 小时五档提醒给项目点 star，每次换一段话；构建时加 `--no-star` 可关，测试包和 beta 包本来就不带。
-- **匿名用量统计。** 新增模型调用、连接方式、会话轮次和更新下载的统计；设置里可以关闭，关闭后只保留匿名日活。
-- **引擎与渠道修复。** Bedrock Converse 的缓存用量计入统计；pi-ai 工具调用缺 ID 时补本地 ID；历史里名字为空的工具调用回放时改叫 unknown；自定义渠道接 Mistral 原生 /v1 时不再自动发送 store；新建模型的默认容量提示跟引擎一致。
-- **对话修复。** 同一路径的图片被覆盖后旧消息里显示成新图、模型选择里过长的名字显示不全、远程主机媒体请求的连接选择、关掉桌宠动画后一次性反应不归位、伙伴自动想起记忆时误把子代理配置当成对话内容，以及若干酒馆画布与深色模式的显示问题；草稿恢复在第一个无法解码的字符处截断，不再误删重音字母；复制的图片不再被当成文字粘贴；键盘聚焦到正在写的回复时也放行 Ctrl+A / Ctrl+C。
-- **Android 与性能。** ADB 自更新读到完整结果行就收尾；选区工具条的处理文字只向引擎问一次；经手机存储快捷链接打开子目录不再误报 EACCES；伙伴小屋和悬浮伙伴少画少重排，画面不变。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。结果模式补丁继续跟随上游 `ds-harness-remote` 0.6.7；插件按 `runtime/host-remote/build.sh` 单独构建，不随 APK 发布。
-- **验证范围。** 这一版主要经过自动测试和编译检查，长按选字、酒馆脚本和桌宠等界面改动没有逐项在真机上走完；遇到问题请导出诊断并开 issue。
-
-### English
-
-- **Long-press text selection.** Long-press a reply or your own message to select the word under your finger, then drag the handles. The selection bar offers Copy, Quote, Share, Read aloud and Select all. Your own messages can be quoted too, and reading a selection aloud skips any passwords or keys inside it.
-- **Tavern script library.** Scripts from the global scope, presets and character cards all run; preset scripts receive SillyTavern's event source and the current preset, and their panel appears in the canvas while toggles write back to the preset.
-- **Tavern performance and power-saving rendering.** Large-card import, the card list and long histories are several times faster, and card storage shrank to roughly a third. A front-end card renders only the messages on screen. Tavern settings › Display has a new Power-saving rendering switch (off by default) that drops frosted glass in card pages and plays looping animations once.
-- **Sharper companion room.** The room renders at the screen's own pixel density (previously capped at 2x), and sharpness temporarily lowered under load comes back once things are smooth again.
-- **New pet, Pink Fish.** The third built-in pet, with 18 state animations and 3 idle routines that cross-fade when the action changes.
-- **Remote host page rework.** Your account sits at the top and the web console entry moved into the remote host page. Tapping it checks the Remote session first, the page refresh now runs after the first frame, the compact history switch is always shown, and the official server no longer shows an address. Fixes the DSH Web ticket exchange.
-- **Star prompt.** Release builds ask for a GitHub star on five tiers (30 minutes, 2, 5, 10 and 20 hours), with a different line each time; build with `--no-star` to skip it. Test and beta builds never carry it.
-- **Anonymous usage counts.** New counts for model calls, connection types, chat turns and update downloads; the setting can be turned off, after which only anonymous daily activity remains.
-- **Engine and provider fixes.** Bedrock Converse cache usage now counts toward the totals, pi-ai tool calls without an ID get a local one, replayed tool calls with an empty name become unknown, custom channels talking to Mistral's native /v1 no longer send store automatically, and new models show the same default capacity hint as the engine.
-- **Fixes.** A replaced image at the same path showing as the new one in old messages, overlong model names in the model picker, connection choice for remote-host media requests, one-shot pet reactions not settling after animations are turned off, companion recall treating subagent config as chat content, and several Tavern canvas and dark-mode rendering issues; a restored draft no longer drops accented letters, a copied image is no longer pasted as text, and Ctrl+A / Ctrl+C work while the keyboard is focused in the reply you are typing.
-- **Android and performance.** The ADB self-update stops at the complete result line, the selection bar's text action asks the engine once, opening a subdirectory through a phone-storage shortcut no longer reports EACCES, and the companion room and floating companion draw and re-layout less without changing the picture.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches. The result-only patch keeps following upstream `ds-harness-remote` 0.6.7; the host plugin is still built separately with `runtime/host-remote/build.sh` and is not shipped in the APK.
-- **Verification scope.** This build is covered by automated tests and compile checks; the selection, Tavern script and pet UI changes were not walked through on a device item by item. If something breaks, export diagnostics and open an issue.
-
-## 1.2.2-resultonly.1 · 2026-11-20
-
-### 中文
-
-- **远程主机：加密对话备份与跨主机恢复。** 在「远程主机」页可以把对话加密备份到手机，再恢复到另一台主机。恢复依赖主机上的新版 Remote 插件（`session.transfer.*`）；本版内置的宿主插件还没有这项能力，升级宿主插件后才能使用。
-- **远程主机：在 App 内打开主机的 DSH Web。** 网页版直接开在 App 里；主机限流时给出说明，不再把整个 WebUI 关掉。
-- **语音通话。** 对话顶栏「新对话」旁新增通话按钮；通话自己创建会话，不会占用你后来切换到的会话。
-- **后台保护。** 新增主动授权与跨平台恢复，Android 上引擎退到后台后更容易被系统留住。
-- **酒馆。** 引擎更新到第七、八波：MVU 发送、显示和聊天导入，全局/预设/卡脚本库，重卡与长聊天更顺。
-- **运行时与打包。** `tawcroot` 默认启动，失败自动回退 PRoot；APK 自动带伙伴素材包；DNS 被一台服务器拒绝后继续问其余服务器；会话后台读取上限提高到 64 MiB。
-- **修复。** 分享长图被截断、更新下载的磁盘空间判断、Android 10 Shell 辅助进程启动、iOS 增强后台回调、限流导致整个 WebUI 关闭等问题。
-- **保留 fork 改动。** 只看结果（result-only）同步、个人更新源，以及对应的文档与运行时补丁。
-
-### English
-
-- **Remote hosts: encrypted conversation backup and cross-host restore.** Back up a conversation from the Remote host page to the phone and restore it on another host. Restore needs a host running a newer Remote plugin with `session.transfer.*`; the host plugin bundled with this build does not have it yet, so this arrives when the host plugin is upgraded.
-- **Remote hosts: open the host's DSH Web inside the app.** The web UI opens inside DSH Go; rate limits are explained instead of tearing down the whole WebUI.
-- **Voice calls.** A call button sits next to New chat in the chat header. A call creates its own session and does not take over a session you switch to later.
-- **Background protection.** Explicit authorization and cross-platform restore make the engine easier for Android to keep alive in the background.
-- **Tavern.** The engine moves to waves seven and eight: MVU send, display and chat import, global/preset/card script libraries, and smoother large cards and long chats.
-- **Runtime and packaging.** `tawcroot` starts by default and falls back to PRoot on failure; APKs carry the companion asset pack; DNS queries continue with the remaining servers after one refuses; background session reads can use up to 64 MiB.
-- **Fixes.** Truncated long share images, update download disk-space checks, Android 10 Shell helper startup, iOS enhanced background callbacks, and rate limits closing the whole WebUI.
-- **Kept from the fork.** Result-only session sync, the personal update feed, and their docs and runtime patches.
 ## 1.3.0 · 2026-11-21
 
 ### 中文
