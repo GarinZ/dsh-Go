@@ -2,6 +2,30 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.27-resultonly.1 · 2026-12-21
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 的 9 个新提交（313 个文件，+62,236/−3,026），覆盖 `v2.2.0` 及其后的修复与桌面端改动：
+  - **跨网协同。** 自建零依赖盲中继、WebRTC P2P 直连升级、内置 DSH Remote（免装 DSH）接入、桌面端 SSH 蜂巢与多源蜂巢路由。
+  - **插件与 Agent。** NA v1.5 插件自由度扩展（全接缝 UI 插槽、外部 Agent 对话页 UI 平权、插件钩子 / 私有 KV / 主题包 / 离线轻量画布）、多后端 MCP 共享与插件门控的 Android Root 基建。
+  - **蜂巢与桌面端。** 蜂巢中继回卷流控死锁与 Remote 重连恢复修复、同后端多实例成员与逐席位模型 / 思考深度 / 工作区配置、伙伴小屋升级为蜂巢 Super Agent 总控台，以及 Linux x64 桌面端支持。
+  - **运行时与修复。** Termux `libtalloc` pin 升至 `2.6.0`；带入外部 Agent 活跃回合停止键、桌面工作区选择回退与 DeepSeek 缺 Key 线路切换等修复。
+  - **保留 fork 改动。** 只看结果（result-only）同步、个人更新源、对应文档与运行时补丁。
+- **Remote 插件。** 上游最新 release 仍为 `v0.6.11`；App pin 保持 `0.6.11`（`fe8a6017`），result-only 补丁未改。个人 fork 的 `origin/main` 与 `upstream/main` 同为未发版的 `0.6.12` 开发线（`f33d19df`，较 `v0.6.11` 多 190 个非合并提交）；因没有新 release tag，本轮不为同一版本重做 pin，仅记录 pin 漂移。`0.6.11` 主机缺少开发线中的蜂巢跨主机派单 / 访客恢复、重连与多 Host 修复，以及 0.6.12 的插件授权设置等新功能。
+- **版本与文档。** 版本对齐到 `1.2.27-resultonly.1+1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+
+### English
+
+- **Upstream sync.** Merged 9 new commits from upstream `main` (313 files, +62,236/−3,026), covering `v2.2.0` and its follow-up fixes and desktop work:
+  - **Cross-network collaboration.** Self-hosted zero-dependency blind relay, automatic WebRTC P2P upgrade, built-in DSH Remote integration without installing DSH, desktop SSH Hive, and multi-source Hive routing.
+  - **Plugins and agents.** NA v1.5 plugin expansion (full UI seams, native UI parity for external-agent chats, hooks, private KV, theme packs, offline lightweight canvas), multi-backend MCP sharing, and plugin-gated Android Root infrastructure.
+  - **Hive and desktop.** Fixes for Hive relay credit-flow deadlock and Remote reconnect recovery, multiple instances per backend as Hive members with per-seat model / reasoning-effort / workspace settings, Companion House upgraded to the Hive Super Agent console, and Linux x64 desktop support.
+  - **Runtime and fixes.** Bumped the Termux `libtalloc` pin to `2.6.0`; brought in the active-turn stop button fix for external agents, system folder picker fallback on desktop, and DeepSeek missing-API-key account route switch.
+  - **Fork changes preserved.** Result-only sync, the personal update feed, and their docs and runtime patches.
+- **Remote plugin.** Upstream's latest release is still `v0.6.11`; the app pin remains `0.6.11` (`fe8a6017`) with the result-only patch unchanged. The personal fork's `origin/main` matches `upstream/main` on the unreleased `0.6.12` development line (`f33d19df`, 190 non-merge commits beyond `v0.6.11`); with no new release tag, this round does not redo the pin for the same version and only records the pin drift. `0.6.11` hosts lack the unreleased cross-host Hive dispatch / guest recovery, reconnect and multi-host fixes, and 0.6.12 features such as plugin-grant settings.
+- **Version & docs.** Version bumped to `1.2.27-resultonly.1+1`, with `app_info.dart`, both user-guide headers, and the changelog updated and the dsh-go-guide skill regenerated.
+
 ## 1.2.26-resultonly.1 · 2026-12-19
 
 ### 中文
