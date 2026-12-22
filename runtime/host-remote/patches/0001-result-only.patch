@@ -1,9 +1,9 @@
 diff --git a/packages/plugin/src/client/workspaces.ts b/packages/plugin/src/client/workspaces.ts
-index 1adf965..8034099 100644
+index aa46b80..ea55915 100644
 --- a/packages/plugin/src/client/workspaces.ts
 +++ b/packages/plugin/src/client/workspaces.ts
-@@ -99,7 +99,7 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
-     openSettings?: () => void
+@@ -103,7 +103,7 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
+     }
    }): unknown {
      const { t } = props
 -    const [attachEntry, entryForm] = useFooterLane(props.wide)
@@ -11,7 +11,7 @@ index 1adf965..8034099 100644
      const connectionErrorMessageFor = (reason: unknown, translate: Translate): string => {
        if (typeof reason === 'object' && reason !== null && 'code' in reason) {
          const code = (reason as { code?: unknown }).code
-@@ -1220,7 +1220,8 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
+@@ -1305,7 +1305,8 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
      const updateNotice = updateInfo !== undefined && localUpdateAvailable
        ? t('updateAvailable', { latest: updateInfo.latestVersion, current: updateInfo.currentVersion })
        : undefined
@@ -21,7 +21,7 @@ index 1adf965..8034099 100644
      const canUpgradeInPlace = updateInfo?.upgrade === 'ready'
      const startLocalUpgrade = async (): Promise<void> => {
        if (!canUpgradeInPlace || updateInfo === undefined) return
-@@ -1341,9 +1342,12 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
+@@ -1442,9 +1443,12 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
        React.createElement('rect', { x: 1.5, y: 2.5, width: 13, height: 9, rx: 1.5 }),
        React.createElement('path', { d: 'M5 14h6M8 11.5v2.5' }))
      const remoteActive = status?.mode === 'remote'
@@ -38,10 +38,10 @@ index 1adf965..8034099 100644
      // in the host's own update-indicator look. Rail/Compact entries are
      // icon-only, so they get the official 6px brand dot instead.
 diff --git a/packages/plugin/src/harness-remote-bridge.ts b/packages/plugin/src/harness-remote-bridge.ts
-index 4d6975c..1f44b3d 100644
+index 76d14c3..7beec3e 100644
 --- a/packages/plugin/src/harness-remote-bridge.ts
 +++ b/packages/plugin/src/harness-remote-bridge.ts
-@@ -2,6 +2,7 @@ import { tmpFileRoot } from './tmp-file-root.js'
+@@ -4,6 +4,7 @@ import { tmpFileRoot } from './tmp-file-root.js'
  import { WorkspaceDownloadPeer } from './workspace-download-peer.js'
  import { workspaceUploadMaxBytes } from './workspace-transfer-limits.js'
  import { compactHistory } from './compact-history.js'
@@ -49,9 +49,9 @@ index 4d6975c..1f44b3d 100644
  import { randomUUID } from 'node:crypto'
  import { homedir } from 'node:os'
  import { lstat, realpath, stat } from 'node:fs/promises'
-@@ -444,6 +445,12 @@ export class HarnessRemoteBridge {
+@@ -484,6 +485,12 @@ export class HarnessRemoteBridge {
  
-   async call(input: unknown, binaryWorkspaceRead = false): Promise<TypertRpcResult> {
+   async call(input: unknown, binaryWorkspaceRead = false, options?: { additional?: boolean }): Promise<TypertRpcResult> {
      let params = callSchema.parse(input) as HarnessRemoteCallParams
 +    // Only session history endpoints understand the flag; leave every other
 +    // payload byte-for-byte alone.
@@ -62,19 +62,19 @@ index 4d6975c..1f44b3d 100644
      if (params.archivedFilter !== undefined && params.endpoint !== 'session/list') {
        throw new RpcError('INVALID_MESSAGE', 'archivedFilter is only supported for session/list.')
      }
-@@ -680,9 +687,10 @@ export class HarnessRemoteBridge {
+@@ -736,9 +743,10 @@ export class HarnessRemoteBridge {
          }
        }
  
 +      const resultOnlyResult = extracted.resultOnly ? filterResultOnly(params.endpoint, filteredResult) : filteredResult
        const wireResult = normalizeWorkspaceBinaryResult(params.endpoint,
          this.compactHistoryEnabled && ['session/page', 'session/events', 'session/history', 'subagent/history'].includes(params.endpoint)
--          ? compactHistory(filteredResult) : filteredResult, binaryWorkspaceRead)
-+          ? compactHistory(resultOnlyResult) : resultOnlyResult, binaryWorkspaceRead)
+-          ? compactHistory(filteredResult, this.filterHistoryTools && params.endpoint !== 'session/events') : filteredResult, binaryWorkspaceRead)
++          ? compactHistory(resultOnlyResult, this.filterHistoryTools && params.endpoint !== 'session/events') : resultOnlyResult, binaryWorkspaceRead)
        this.completeWorkspaceResponseGuard(params, wireResult)?.()
        return reservation === undefined ? wireResult : this.terminal.result(params.endpoint, params.payload, wireResult, reservation)
      } catch (error) {
-@@ -890,6 +898,10 @@ export class HarnessRemoteBridge {
+@@ -946,6 +954,10 @@ export class HarnessRemoteBridge {
  
    async openStream(input: unknown): Promise<{ opened: true; streamId: string }> {
      const params = streamOpenSchema.parse(input) as HarnessRemoteStreamOpenParams
@@ -82,10 +82,10 @@ index 4d6975c..1f44b3d 100644
 +      ? takeResultOnly(params.payload)
 +      : { payload: params.payload, resultOnly: false }
 +    params.payload = extracted.payload
-     this.assertAllowed(params.endpoint)
+     const hive = params.endpoint === 'agentBackends/watch' ? this.hive : undefined
+     if (!hive) this.assertAllowed(params.endpoint)
      if (core03Calls.includes(params.endpoint) || MOVED_UNARY_ENDPOINTS.has(params.endpoint)) throw new RpcError('METHOD_NOT_ALLOWED', 'This endpoint is not a stream.')
-     if (params.endpoint === 'directoryPicker/createDirectory') throw new RpcError('METHOD_NOT_ALLOWED', 'Folder creation is not a stream.')
-@@ -954,6 +966,7 @@ export class HarnessRemoteBridge {
+@@ -1012,6 +1024,7 @@ export class HarnessRemoteBridge {
        params.transferFrames,
        params.endpoint === '$events',
        sessionId,
@@ -93,7 +93,7 @@ index 4d6975c..1f44b3d 100644
      )
      return { opened: true, streamId: params.streamId }
    }
-@@ -1124,6 +1137,7 @@ export class HarnessRemoteBridge {
+@@ -1193,6 +1206,7 @@ export class HarnessRemoteBridge {
      transferFrames = false,
      forwardedEvents = false,
      sessionId?: string,
@@ -101,9 +101,9 @@ index 4d6975c..1f44b3d 100644
    ): Promise<void> {
      let reason: HarnessRemoteStreamClosedData['reason'] = 'completed'
      let failure: HarnessRemoteStreamClosedData['failure']
-@@ -1148,7 +1162,7 @@ export class HarnessRemoteBridge {
-     }
+@@ -1218,7 +1232,7 @@ export class HarnessRemoteBridge {
      try {
+       let eventClientId: string | undefined
        let followSessionId = sessionId
 -      for await (const value of source) {
 +      for await (const value of resultOnly ? resultOnlyStream(source, signal) : source) {
@@ -428,7 +428,7 @@ index 0000000..b75c8ad
 +  if (marker !== undefined) yield { type: 'event', event: marker }
 +}
 diff --git a/packages/plugin/src/rpc-router/transport-describe.ts b/packages/plugin/src/rpc-router/transport-describe.ts
-index 4e6724b..13dcc54 100644
+index 4bcbf19..d419137 100644
 --- a/packages/plugin/src/rpc-router/transport-describe.ts
 +++ b/packages/plugin/src/rpc-router/transport-describe.ts
 @@ -21,6 +21,7 @@ import {
@@ -441,7 +441,7 @@ index 4e6724b..13dcc54 100644
  const describeParamsSchema = z.object({
 @@ -54,7 +55,7 @@ function collectGatewayCapabilities(
    const remoteAvailable = hostCapabilities.includes('harness.remote.v1') || hostCapabilities.includes('harness.remote.v3')
-   const extras: string[] = ['remote.history.compact.v1']
+   const extras: string[] = ['remote.history.compact.v1', 'remote.history.filter-tools.v1']
    if (deps.enableLargeSecureMessages) extras.push(LARGE_SECURE_MESSAGES_CAPABILITY)
 -  if (deps.harnessRemote !== undefined && remoteAvailable) extras.push('harness.remote.stream.transfer.v1', 'harness.remote.core03.v1')
 +  if (deps.harnessRemote !== undefined && remoteAvailable) extras.push('harness.remote.stream.transfer.v1', 'harness.remote.core03.v1', RESULT_ONLY_CAPABILITY)
@@ -578,7 +578,7 @@ index 85afa5b..1e22d46 100644
      }
 diff --git a/packages/plugin/tests/result-only.test.ts b/packages/plugin/tests/result-only.test.ts
 new file mode 100644
-index 0000000..11ac11b
+index 0000000..d26f161
 --- /dev/null
 +++ b/packages/plugin/tests/result-only.test.ts
 @@ -0,0 +1,200 @@
