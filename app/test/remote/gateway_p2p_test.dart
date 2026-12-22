@@ -29,6 +29,10 @@ class _TunnelHostPeer {
   final Set<String> knownDevices;
   final List<String> caps;
   final Map<int, Socket> _sockets = {};
+  // A stream's first request can arrive before its async Socket.connect finishes.
+  final Map<int, List<List<int>>> _pendingWrites = {};
+  final Set<int> _endedEarly = {};
+  final Set<int> _cancelledEarly = {};
   NoiseIkSession? _noise;
   GatewayByteChannel? _channel;
   int openedStreams = 0;
@@ -118,17 +122,40 @@ class _TunnelHostPeer {
         openedStreams++;
         unawaited(_openSocket(id));
       case 1: // data
-        _sockets[id]?.add(content);
+        final socket = _sockets[id];
+        if (socket != null) {
+          socket.add(content);
+        } else {
+          (_pendingWrites[id] ??= []).add(content);
+        }
       case 2: // end
-        unawaited(_sockets[id]?.close());
+        final socket = _sockets[id];
+        if (socket != null) {
+          unawaited(socket.close());
+        } else {
+          _endedEarly.add(id);
+        }
       case 3: // reset
-        _sockets.remove(id)?.destroy();
+        _pendingWrites.remove(id);
+        _endedEarly.remove(id);
+        final socket = _sockets.remove(id);
+        if (socket != null) {
+          socket.destroy();
+        } else {
+          _cancelledEarly.add(id);
+        }
     }
   }
 
   Future<void> _openSocket(int id) async {
     try {
       final socket = await Socket.connect(InternetAddress.loopbackIPv4, _httpPort);
+      if (_cancelledEarly.remove(id)) {
+        _pendingWrites.remove(id);
+        _endedEarly.remove(id);
+        socket.destroy();
+        return;
+      }
       _sockets[id] = socket;
       socket.listen(
         (data) => _send(1, id, data),
@@ -141,7 +168,14 @@ class _TunnelHostPeer {
           _send(3, id);
         },
       );
+      for (final chunk in _pendingWrites.remove(id) ?? const <List<int>>[]) {
+        socket.add(chunk);
+      }
+      if (_endedEarly.remove(id)) await socket.close();
     } on Object {
+      _pendingWrites.remove(id);
+      _endedEarly.remove(id);
+      _cancelledEarly.remove(id);
       _send(3, id);
     }
   }
@@ -163,6 +197,9 @@ class _TunnelHostPeer {
   }
 
   void _closeAllSockets() {
+    _pendingWrites.clear();
+    _endedEarly.clear();
+    _cancelledEarly.clear();
     final sockets = _sockets.values.toList();
     _sockets.clear();
     for (final socket in sockets) {
