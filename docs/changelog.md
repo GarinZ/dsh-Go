@@ -2,6 +2,30 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.28-resultonly.1 · 2026-12-22
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 的 4 个新提交（192 个文件，+12,585/−5,982），覆盖 `v2.2.0-run.2`：
+  - **伙伴小屋。** 思考与工具过程默认隐藏并新增开关，无框三轴布局与流光 UI 精修。
+  - **外部 Agent。** 修复会话列表 1970 时间戳、`acp:dsh` 空白回退与失效临时目录刷屏。
+  - **媒体与渠道。** 修复生图审批、Windows、OHOS 与折叠泄漏，新增千问、智谱、MiniMax、xAI 渠道，并收紧自定义模型校验与审批卡自填限制。
+  - **蜂巢。** 提升跨主机 Agent 消息投递可靠性，优化群同步与任务板更新。
+  - **保留 fork 改动。** 只看结果（result-only）同步、个人更新源及对应文档与运行时补丁。
+- **Remote 插件。** 上游发布 `v0.6.12`（`c93c5288`）：个人 fork `origin/main` 快进到 `upstream/main`（`6824dfd1`），App pin 升至 `0.6.12` 并在其上移植 result-only 补丁，`runtime/host-remote/build.sh` 通过。新版带来实验性蜂巢、移动端多段追问 / 整轮复制 / 从指定消息分叉、精简模式下隐藏历史成功的工具调用等；这些新功能在旧插件上缺失。
+- **版本与文档。** 版本升至 `1.2.28-resultonly.1+1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+
+### English
+
+- **Upstream sync.** Merged 4 new upstream `main` commits (192 files, +12,585/−5,982) through `v2.2.0-run.2`:
+  - **Companion.** Thinking and tool process traces are hidden by default with a new toggle, plus borderless three-axis layout and flowing-light UI refinements.
+  - **External agents.** Fixed 1970 timestamps in the session list, `acp:dsh` blank fallbacks, and stale temporary-directory log spam.
+  - **Media and providers.** Fixed image-generation approvals, Windows and OHOS issues and collapse leaks; added Qwen, Zhipu, MiniMax and xAI providers; tightened custom-model validation and approval-card custom input.
+  - **Hive.** Improved cross-host agent message delivery reliability and refined group sync and task board updates.
+  - **Fork changes preserved.** Result-only sync, the personal update feed, and their docs and runtime patches.
+- **Remote plugin.** Upstream released `v0.6.12` (`c93c5288`): fast-forwarded the fork's `origin/main` to `upstream/main` (`6824dfd1`), bumped the app pin to `0.6.12` and rebased the result-only patch onto it; `runtime/host-remote/build.sh` passed. It brings experimental Hive, mobile multi-quote follow-ups / full-reply copy / fork from a message, and hiding historical successful tool calls in compact mode; these new features are absent on the old plugin.
+- **Version & docs.** Version bumped to `1.2.28-resultonly.1+1`, with `app_info.dart`, both user-guide headers and the changelog updated and the dsh-go-guide skill regenerated.
+
 ## 1.2.27-resultonly.1 · 2026-12-21
 
 ### 中文
