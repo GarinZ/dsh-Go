@@ -2,6 +2,29 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.29-resultonly.1 · 2026-12-23
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 的 5 个新提交（440 个文件，+64,753/−15,031），覆盖 `v2.3.0`：
+  - **Skydive 实验室。** 实时看屏、语音对话、字幕与批注、悬浮岛以及按光标控屏的实验通道进入主线。
+  - **桌面端。** 新增 macOS（Apple 芯片与 Intel）桌面端：原生壳、菜单栏、拖拽粘贴、登录启动、应用内更新与安装包；与 Windows、Linux 一起三端齐发。
+  - **蜂巢。** 接入 WebDSH 与官方 DSH Desktop，复用原生会话及插件；修复托管探测与 ACP 历史补全。
+  - **伙伴小屋与蜂巢群聊。** 群聊可选气泡或纯文字并写明谁回复谁；修复胶囊与卡片收展时的灰底；悬浮窗和整体界面精修。
+  - **保留 fork 改动。** 只看结果（result-only）同步、个人更新源及对应文档与运行时补丁；冲突保留 fork 自定义版本、文档与指南，上游新文件 `app/macos/.gitignore` 与 `app/windows/runner/flutter_window.cpp` 的 CRLF 尾随换行规范化为 LF 以通过 `git diff --check`。
+- **Remote 插件。** 个人 fork `origin/main`（`6824dfd1`）已快进到 `upstream/main`（`44cc07a6`），带入 3 个未发版提交：桌面端「远端 Agent」管理工作台第一期、活动胶囊对齐修复、插件只读访问 `/mnt/data`。上游最新 release 仍为 `v0.6.12`，`packages/plugin/package.json` 版本未变，App pin 保持 `0.6.12`（`c93c5288`）不重做，仅记录 pin 漂移；未发布 npm。
+- **版本与文档。** 版本升至 `1.2.29-resultonly.1+1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+
+### English
+
+- **Upstream sync.** Merged 5 new upstream `main` commits (440 files, +64,753/−15,031) through `v2.3.0`:
+  - **Skydive lab.** The experimental channel for live screen viewing, voice conversation, subtitles and annotations, floating island and cursor-driven screen control entered main.
+  - **Desktop.** Added macOS (Apple Silicon and Intel): native shell, menu bar, drag-and-drop paste, launch at login, in-app updates and installers; ships alongside Windows and Linux.
+  - **Hive.** WebDSH and the official DSH Desktop now connect to Hive and share native sessions and plugins; fixed managed probing and ACP history completion.
+  - **Companion and Hive groups.** Group chats can switch between bubbles or plain text and state who replies to whom; fixed gray backdrops when capsules and cards collapse; refined the floating window and overall UI.
+  - **Fork changes preserved.** Result-only sync, the personal update feed, and their docs and runtime patches; conflicts kept the fork's versions, docs and guides, and upstream's new `app/macos/.gitignore` and `app/windows/runner/flutter_window.cpp` had CRLF trailing newlines normalized to LF to pass `git diff --check`.
+- **Remote plugin.** The fork's `origin/main` (`6824dfd1`) fast-forwarded to `upstream/main` (`44cc07a6`), bringing 3 unreleased commits: phase one of the desktop "remote agent" management workbench, an activity-pill row alignment fix, and scoped read-only plugin access to `/mnt/data`. Upstream's latest release is still `v0.6.12` and `packages/plugin/package.json` is unchanged, so the app pin stays at `0.6.12` (`c93c5288`) and only the pin drift is recorded; nothing was published to npm.
+- **Version & docs.** Version bumped to `1.2.29-resultonly.1+1`, with `app_info.dart`, both user-guide headers and the changelog updated and the dsh-go-guide skill regenerated.
 ## 1.2.28-resultonly.1 · 2026-12-22
 
 ### 中文
