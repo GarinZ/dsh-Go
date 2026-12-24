@@ -2,6 +2,28 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.30-resultonly.1 · 2026-12-24
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 的 6 个新提交（66 个文件，+2,735/−398），覆盖 `v2.3.1` 至 `v2.3.3`：
+  - **Skydive。** 首页统一管理操控权限并在开始实时会话后保留设置；可搜索并选择后台屏应用，在悬浮窗中拖动、缩放、最小化实时预览，悬浮窗不可用时回到页面预览；首次使用默认主屏并开启语音；连接状态随无障碍 / Shizuku 通道变化刷新，移除固定客户端版本头并改进 403 提示。
+  - **Android 启动闪退修复。** `v2.3.2` 恢复 `v2.3.1` 缺失的 Flutter 插件注册代码，并修复后台屏读取系统设置触发的 UID 校验失败。
+  - **OpenAI 官方登录。** 稳定提示缓存前缀，修复网关缓存统计。
+  - **保留 fork 改动。** 只看结果（result-only）同步、个人更新源及对应文档与运行时补丁；冲突保留 fork 版本号、更新日志、文档与指南，上游新增的 `v2.3.1`–`v2.3.3` 更新日志条目已并入。
+- **Remote 插件。** 个人 fork `origin/main`（`44cc07a6`）快进到 `upstream/main`（`987bcd71`），带入 34 个未发版提交：WebRTC P2P 数据通道发送背压 / 取消 / 超时与多 STUN 服务器探测、Host Relay 突发上限与优先交互消息、连接恢复与保活修复、受限历史读取与任务通知修复、可配置的 Web 输入框 Enter 行为、会话抽屉手势与主机列表 / 工作台 UI 对齐等。上游最新 release 仍为 `v0.6.12`（`c93c5288`），`packages/plugin/package.json` 版本未变，App pin 保持 `0.6.12` 不重做，仅记录 pin 漂移；未发布 npm。
+- **版本与文档。** 版本升至 `1.2.30-resultonly.1+1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+
+### English
+
+- **Upstream sync.** Merged 6 new upstream `main` commits (66 files, +2,735/−398) through `v2.3.1`–`v2.3.3`:
+  - **Skydive.** Control permissions are managed on the home screen and persist after a live session starts; pick a background-screen app to search and preview live in a draggable, resizable, minimizable floating window with an in-page fallback; first-time users default to main screen with voice on; connection status follows accessibility and Shizuku channels, the fixed client version header is removed and 403 guidance improved.
+  - **Android launch crash fix.** `v2.3.2` restores the Flutter plugin registration missing from `v2.3.1` and fixes the UID check failure when the background screen reads system settings.
+  - **OpenAI official sign-in.** Stabilized the prompt cache prefix and fixed gateway cache stats.
+  - **Fork changes preserved.** Result-only sync, the personal update feed, and their docs and runtime patches; conflicts kept the fork's version, changelog, docs and guides, and upstream's new `v2.3.1`–`v2.3.3` changelog entries were merged in.
+- **Remote plugin.** The fork's `origin/main` (`44cc07a6`) fast-forwarded to `upstream/main` (`987bcd71`), bringing 34 unreleased commits: WebRTC P2P datachannel send backpressure/cancellation/timeouts and multi-STUN probing, Host Relay burst limits and interactive-message priority, connection recovery and keepalive fixes, bounded history reads and task-notification fixes, configurable Web composer Enter behavior, session-drawer gestures and host-list/workbench UI alignment. Upstream's latest release is still `v0.6.12` (`c93c5288`) and `packages/plugin/package.json` is unchanged, so the app pin stays at `0.6.12` and no pin rework is done; only the pin drift is recorded; nothing was published to npm.
+- **Version & docs.** Version bumped to `1.2.30-resultonly.1+1`, with `app_info.dart`, both user-guide headers and the changelog updated and the dsh-go-guide skill regenerated.
+
 ## 1.2.29-resultonly.1 · 2026-12-23
 
 ### 中文
