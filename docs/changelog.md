@@ -2,6 +2,26 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.31-resultonly.1 · 2026-12-25
+
+### 中文
+
+- **上游同步。** 合并上游 `main` 的 2 个新提交（55 个文件，+1,134/−120，均在 `v2.3.3` 之后）：
+  - **发版渠道清理。** 发布脚本按渠道清理 GitHub 已归档的旧 Android 安装包，新增 `retain_android.py`（匹配渠道、仅清理已归档且有校验的旧包，保留回滚 / 未来版本与在线增量补丁所需对象）并补充 Python 测试。
+  - **Cloudflare 性能。** 暂停官方信箱空轮询，服务端复核 R2 状态后复用已校验的工坊公开目录与图片；客户端按来源和当前目录缓存工坊预览、合并并发图片读取，保留独立统计账本与重试间隔；复核跨客户端下架状态、刷新失败预览并分离收发限流。
+  - **保留 fork 改动。** 只看结果（result-only）同步、个人更新源及对应文档与运行时补丁均保留；上游新增的 l10n 条目随合并带入。
+- **Remote 插件。** 个人 fork `origin/main`（`987bcd71`）快进到 `upstream/main`（`7d82dda4`），带入 33 个未发版提交（141 个文件，+5,756/−2,954）：Codex 首轮标题与首条预览保护、打开 Codex 会话时恢复权限并开放手动 RPC 白名单、Desktop 文件提及上传，DSH 0.4.1–0.4.9 兼容（会话分页、附件读取、队列恢复），Codex / ACP 权限确认与中间回复保留，工作区选择器按最近活动排序与主机导航 / 退出按钮等 UI 修复，werift STUN 映射校验、原生 RTC helper IPC 写入限额，iOS CryptoKit X25519 与 Android 系统 X25519 握手加速、单次 LAN-only 重连探测与 Host ICE 请求重叠及连接耗时上报，Android 聊天贴底抖动修复与默认输入框光标使用主题焦点色等。上游最新 release 仍为 `v0.6.12`（`c93c5288`），`upstream/main` 的 `packages/plugin/package.json` 已预先标为 `0.6.13` 但尚未发布；按 release tag 口径本轮 App pin 保持 `0.6.12` 不重做，仅报告漂移；未发布 npm。
+- **版本与文档。** 版本升至 `1.2.31-resultonly.1+1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+
+### English
+
+- **Upstream sync.** Merged 2 new upstream `main` commits (55 files, +1,134/−120), both after `v2.3.3`:
+  - **Release channel retention.** The publish script now prunes GitHub-archived old Android APKs per channel via a new `retain_android.py` (matches the channel, removes only archived objects with verified checksums, and keeps objects needed for rollback / future versions and live delta patches), with Python tests.
+  - **Cloudflare performance.** Official mailbox polling is paused when idle; the service re-checks R2 state and reuses validated workshop public catalogs and images; the client caches workshop previews by source and current directory, coalesces concurrent image reads and keeps separate stats ledgers and retry intervals; cross-client delisting is re-checked, failed previews refresh and send / receive throttles are separated.
+  - **Fork changes preserved.** Result-only sync, the personal update feed, and their docs and runtime patches remain in place; upstream's new l10n entries came in with the merge.
+- **Remote plugin.** The fork's `origin/main` (`987bcd71`) fast-forwarded to `upstream/main` (`7d82dda4`), bringing 33 unreleased commits (141 files, +5,756/−2,954): Codex first-turn title and first-preview preservation, permission restore and manual RPC allowlist when opening Codex sessions, Desktop file-mention uploads, DSH 0.4.1–0.4.9 compatibility (session pagination, attachment reading, queue recovery), Codex / ACP permission confirmation and intermediate-reply preservation, workspace picker ordering by recent activity plus host-navigation / exit-button UI fixes, werift STUN mapping validation, bounded native RTC helper IPC writes, iOS CryptoKit and Android system X25519 handshake acceleration, a single LAN-only reconnect probe with Host ICE request overlap and connection timing reports, the Android chat-bottom flicker fix and theme focus color for the default input cursor. Upstream's latest release is still `v0.6.12` (`c93c5288`); `upstream/main`'s `packages/plugin/package.json` is already bumped to `0.6.13` ahead of a release. Under the release-tag rule the app pin stays at `0.6.12` without rework; only the drift is reported; nothing was published to npm.
+- **Version & docs.** Version bumped to `1.2.31-resultonly.1+1`, with `app_info.dart`, both user-guide headers and the changelog updated, and the dsh-go-guide skill regenerated.
+
 ## 1.2.30-resultonly.1 · 2026-12-24
 
 ### 中文
