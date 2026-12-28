@@ -68,6 +68,16 @@ const _noCheckpointOnClose = 1006;
 }
 
 int? _journalHandleCount(String path) {
+  // Darwin /dev/fd entries are not links to the underlying files.
+  if (Platform.isMacOS) {
+    try {
+      final result = Process.runSync('/usr/sbin/lsof', ['-nP', '-a', '-p', '$pid', '-Ff', path]);
+      if (result.exitCode != 0 || result.stderr != '') return null;
+      return const LineSplitter().convert(result.stdout as String).where((line) => line.startsWith('f')).length;
+    } on ProcessException {
+      return null;
+    }
+  }
   final unixProc = Platform.isLinux || Platform.isAndroid || Platform.operatingSystem == 'ohos';
   final handles = Directory(unixProc ? '/proc/self/fd' : '/dev/fd');
   try {

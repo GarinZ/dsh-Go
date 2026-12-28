@@ -2,6 +2,20 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.32-resultonly.1 · 2026-12-28
+
+### 中文
+
+- 修复 Android 与 iOS 本机引擎在长任务、安装和后台恢复时意外重启的问题，补充恢复诊断。
+- 将主机端只看结果补丁移植到 Remote 0.6.13，保留个人更新源。本次本机引擎修复不要求升级远程主机。
+- 修复 macOS 上无法判断损坏的伙伴用量日志能否安全隔离的问题。
+
+### English
+
+- Fix unexpected local engine restarts during long tasks, installation and background recovery on Android and iOS, and improve recovery diagnostics.
+- Port the result-only host patch to Remote 0.6.13 and keep the personal update feed. The local engine fixes do not require a remote host upgrade.
+- Fix the open-handle check for quarantining corrupt companion usage journals on macOS.
+
 ## 1.2.31-resultonly.1 · 2026-12-25
 
 ### 中文

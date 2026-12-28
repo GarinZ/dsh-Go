@@ -1,8 +1,8 @@
 diff --git a/packages/plugin/src/client/workspaces.ts b/packages/plugin/src/client/workspaces.ts
-index aa46b80..ea55915 100644
+index 430e8b8..33b7d50 100644
 --- a/packages/plugin/src/client/workspaces.ts
 +++ b/packages/plugin/src/client/workspaces.ts
-@@ -103,7 +103,7 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
+@@ -127,7 +127,7 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
      }
    }): unknown {
      const { t } = props
@@ -11,7 +11,7 @@ index aa46b80..ea55915 100644
      const connectionErrorMessageFor = (reason: unknown, translate: Translate): string => {
        if (typeof reason === 'object' && reason !== null && 'code' in reason) {
          const code = (reason as { code?: unknown }).code
-@@ -1305,7 +1305,8 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
+@@ -1423,7 +1423,8 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
      const updateNotice = updateInfo !== undefined && localUpdateAvailable
        ? t('updateAvailable', { latest: updateInfo.latestVersion, current: updateInfo.currentVersion })
        : undefined
@@ -21,24 +21,21 @@ index aa46b80..ea55915 100644
      const canUpgradeInPlace = updateInfo?.upgrade === 'ready'
      const startLocalUpgrade = async (): Promise<void> => {
        if (!canUpgradeInPlace || updateInfo === undefined) return
-@@ -1442,9 +1443,12 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
+@@ -1557,10 +1558,8 @@ export function createRemoteWorkspaceAction(React: ClientReact, portal?: PortalR
        React.createElement('rect', { x: 1.5, y: 2.5, width: 13, height: 9, rx: 1.5 }),
        React.createElement('path', { d: 'M5 14h6M8 11.5v2.5' }))
      const remoteActive = status?.mode === 'remote'
 -    // `wide` is the sidebar being expanded; the row decides whether the seat
 -    // also carries its label, so the two are kept apart here.
--    const labelled = props.wide && entryForm === 'label'
-+    // Fork: the standard footer entry is pinned to the shared 36x36 icon
-+    // target so it lines up with the neighbouring favorites button. The footer
-+    // lane's label-capacity rule is deliberately not applied here; the
-+    // account-row entry below still follows `props.wide` because that seat is
-+    // not part of the footer lane.
-+    const labelled = false
+-    // Never collapse the active Host and exit into an unlabelled shortcut on an expanded sidebar.
+-    const labelled = props.wide && (remoteActive || entryForm === 'label')
++    // Keep the local footer icon aligned with favorites, but label the active Host and exit.
++    const labelled = props.wide && remoteActive
      // Wide entry: the button stretches full width and carries the update suffix
      // in the host's own update-indicator look. Rail/Compact entries are
      // icon-only, so they get the official 6px brand dot instead.
 diff --git a/packages/plugin/src/harness-remote-bridge.ts b/packages/plugin/src/harness-remote-bridge.ts
-index 76d14c3..7beec3e 100644
+index f666f22..0359b77 100644
 --- a/packages/plugin/src/harness-remote-bridge.ts
 +++ b/packages/plugin/src/harness-remote-bridge.ts
 @@ -4,6 +4,7 @@ import { tmpFileRoot } from './tmp-file-root.js'
@@ -49,7 +46,7 @@ index 76d14c3..7beec3e 100644
  import { randomUUID } from 'node:crypto'
  import { homedir } from 'node:os'
  import { lstat, realpath, stat } from 'node:fs/promises'
-@@ -484,6 +485,12 @@ export class HarnessRemoteBridge {
+@@ -490,6 +491,12 @@ export class HarnessRemoteBridge {
  
    async call(input: unknown, binaryWorkspaceRead = false, options?: { additional?: boolean }): Promise<TypertRpcResult> {
      let params = callSchema.parse(input) as HarnessRemoteCallParams
@@ -62,8 +59,8 @@ index 76d14c3..7beec3e 100644
      if (params.archivedFilter !== undefined && params.endpoint !== 'session/list') {
        throw new RpcError('INVALID_MESSAGE', 'archivedFilter is only supported for session/list.')
      }
-@@ -736,9 +743,10 @@ export class HarnessRemoteBridge {
-         }
+@@ -751,9 +758,10 @@ export class HarnessRemoteBridge {
+         this.logger?.debug('harness session/list completed', logFields)
        }
  
 +      const resultOnlyResult = extracted.resultOnly ? filterResultOnly(params.endpoint, filteredResult) : filteredResult
@@ -71,10 +68,10 @@ index 76d14c3..7beec3e 100644
          this.compactHistoryEnabled && ['session/page', 'session/events', 'session/history', 'subagent/history'].includes(params.endpoint)
 -          ? compactHistory(filteredResult, this.filterHistoryTools && params.endpoint !== 'session/events') : filteredResult, binaryWorkspaceRead)
 +          ? compactHistory(resultOnlyResult, this.filterHistoryTools && params.endpoint !== 'session/events') : resultOnlyResult, binaryWorkspaceRead)
-       this.completeWorkspaceResponseGuard(params, wireResult)?.()
+       this.completeWorkspaceResponseGuard({ ...params, payload: nativePayload }, wireResult)?.()
        return reservation === undefined ? wireResult : this.terminal.result(params.endpoint, params.payload, wireResult, reservation)
      } catch (error) {
-@@ -946,6 +954,10 @@ export class HarnessRemoteBridge {
+@@ -977,6 +985,10 @@ export class HarnessRemoteBridge {
  
    async openStream(input: unknown): Promise<{ opened: true; streamId: string }> {
      const params = streamOpenSchema.parse(input) as HarnessRemoteStreamOpenParams
@@ -84,8 +81,8 @@ index 76d14c3..7beec3e 100644
 +    params.payload = extracted.payload
      const hive = params.endpoint === 'agentBackends/watch' ? this.hive : undefined
      if (!hive) this.assertAllowed(params.endpoint)
-     if (core03Calls.includes(params.endpoint) || MOVED_UNARY_ENDPOINTS.has(params.endpoint)) throw new RpcError('METHOD_NOT_ALLOWED', 'This endpoint is not a stream.')
-@@ -1012,6 +1024,7 @@ export class HarnessRemoteBridge {
+     if (unaryOnlyCalls.includes(params.endpoint) || MOVED_UNARY_ENDPOINTS.has(params.endpoint)) throw new RpcError('METHOD_NOT_ALLOWED', 'This endpoint is not a stream.')
+@@ -1047,6 +1059,7 @@ export class HarnessRemoteBridge {
        params.transferFrames,
        params.endpoint === '$events',
        sessionId,
@@ -93,7 +90,7 @@ index 76d14c3..7beec3e 100644
      )
      return { opened: true, streamId: params.streamId }
    }
-@@ -1193,6 +1206,7 @@ export class HarnessRemoteBridge {
+@@ -1228,6 +1241,7 @@ export class HarnessRemoteBridge {
      transferFrames = false,
      forwardedEvents = false,
      sessionId?: string,
@@ -101,7 +98,7 @@ index 76d14c3..7beec3e 100644
    ): Promise<void> {
      let reason: HarnessRemoteStreamClosedData['reason'] = 'completed'
      let failure: HarnessRemoteStreamClosedData['failure']
-@@ -1218,7 +1232,7 @@ export class HarnessRemoteBridge {
+@@ -1253,7 +1267,7 @@ export class HarnessRemoteBridge {
      try {
        let eventClientId: string | undefined
        let followSessionId = sessionId
@@ -428,10 +425,10 @@ index 0000000..b75c8ad
 +  if (marker !== undefined) yield { type: 'event', event: marker }
 +}
 diff --git a/packages/plugin/src/rpc-router/transport-describe.ts b/packages/plugin/src/rpc-router/transport-describe.ts
-index 4bcbf19..d419137 100644
+index 863dda1..94410ae 100644
 --- a/packages/plugin/src/rpc-router/transport-describe.ts
 +++ b/packages/plugin/src/rpc-router/transport-describe.ts
-@@ -21,6 +21,7 @@ import {
+@@ -22,6 +22,7 @@ import {
  import { z } from 'zod'
  import { MODEL_SHARE_CAPABILITY } from '../model-share/protocol.js'
  import { TRANSPORT_UPGRADE_CAPABILITY } from '../transport-upgrade.js'
@@ -439,14 +436,14 @@ index 4bcbf19..d419137 100644
  import type { NormalizedRpcRouterDeps } from './types.js'
  
  const describeParamsSchema = z.object({
-@@ -54,7 +55,7 @@ function collectGatewayCapabilities(
+@@ -56,7 +57,7 @@ function collectGatewayCapabilities(
    const remoteAvailable = hostCapabilities.includes('harness.remote.v1') || hostCapabilities.includes('harness.remote.v3')
    const extras: string[] = ['remote.history.compact.v1', 'remote.history.filter-tools.v1']
    if (deps.enableLargeSecureMessages) extras.push(LARGE_SECURE_MESSAGES_CAPABILITY)
 -  if (deps.harnessRemote !== undefined && remoteAvailable) extras.push('harness.remote.stream.transfer.v1', 'harness.remote.core03.v1')
 +  if (deps.harnessRemote !== undefined && remoteAvailable) extras.push('harness.remote.stream.transfer.v1', 'harness.remote.core03.v1', RESULT_ONLY_CAPABILITY)
    if (remoteAvailable && deps.harnessRemote?.supportsBinaryWorkspaceRead()) {
-     extras.push(BINARY_WORKSPACE_READ_CAPABILITY, WORKSPACE_DOWNLOAD_CAPABILITY, WORKSPACE_DOWNLOAD_LARGE_CHUNK_CAPABILITY, WORKSPACE_OFFICE_DOWNLOAD_CAPABILITY)
+     extras.push(BINARY_WORKSPACE_READ_CAPABILITY, WORKSPACE_DOWNLOAD_CAPABILITY, WORKSPACE_DOWNLOAD_LARGE_CHUNK_CAPABILITY, WORKSPACE_DOWNLOAD_WINDOW_CAPABILITY, WORKSPACE_OFFICE_DOWNLOAD_CAPABILITY)
    }
 diff --git a/packages/plugin/src/update-check.ts b/packages/plugin/src/update-check.ts
 index 85afa5b..1e22d46 100644
