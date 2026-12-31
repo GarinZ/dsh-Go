@@ -2,6 +2,34 @@
 
 每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
 
+## 1.2.33-resultonly.1 · 2026-12-31
+
+### 中文
+
+- **上游同步。** 合并上游 `v2.4.0-run.1`（`f23b35dda`），带入 3,358 个文件（+204,996/−21,258）：
+  - **蜂巢设备发现。** 同一台手机通过不同地址连接时会合并显示；电脑端工具登录、安装或卸载后，可用成员列表随之刷新。
+  - **跨设备聊天。** 切换主机或 SSH 账号时，草稿、消息和附件会跟随原会话；修复重连后漏消息、重复回显和误报在线。
+  - **查找与整理。** 支持给会话起别名、定位历史提问、折叠长消息和从消息分叉对话；可手动保存加密的本机只读副本。
+  - **手机与伙伴。** 修正屏幕旋转后的触控位置，改进通话最小化和语音切换；伙伴可以绑定已有的主机会话。
+  - **保留 fork 改动。** 只看结果（result-only）同步、个人更新源及对应文档与运行时补丁保留；合并后恢复 result-only 会话跟随（`49b6d2b0e`）。
+- **Remote 插件。** 个人 fork `origin/main` 已快进到当时上游 `main`（`9de9a117`），带入 `v0.6.13` 之后 14 个未发版提交；上游随后新增 1 个提交（`6fc33757`），最新 release 仍为 `v0.6.13`，`packages/plugin/package.json` 版本未变，App pin 保持 `0.6.13`（`032dc17a`）不重做，仅记录 pin 漂移；未发布 npm。
+- **承接未发版改动。** 包含 `1.2.32-resultonly.1` 的全部改动（Android/iOS 本机引擎重启修复、Remote 0.6.13 result-only 移植、macOS 损坏伙伴用量日志隔离判断）；该版本未单独打 tag 或发布。
+- **CI 修复。** 修复 title-projection 测试 fixture 等待缓存写入（包装 `sessionProjectionCache.write` 记录 Promise 并在 close 时等待）；将 macOS 专属的 `lsof` journal 句柄探测拆到 `companion_usage_journal_darwin.dart`，并在 Android JVM 进程启动守卫测试中放行该 Darwin 分支文件，保留 Darwin 日志恢复且不削弱守卫。
+- **版本与文档。** 版本升至 `1.2.33-resultonly.1+1`，同步 `app_info.dart`、两套用户指南标头与更新日志，并重新生成 dsh-go-guide 技能。
+
+### English
+
+- **Upstream sync.** Merged upstream `v2.4.0-run.1` (`f23b35dda`), bringing 3,358 changed files (+204,996/−21,258):
+  - **Hive discovery.** Connections to the same phone are grouped; the list of available members refreshes after desktop tools are signed in, installed or removed.
+  - **Remote chat.** Switching hosts or SSH accounts keeps drafts, messages and attachments with their original session; fixes skipped messages, duplicate echoes and false-online reports after reconnecting.
+  - **Conversation tools.** Name sessions, jump to earlier questions, fold long messages, branch a conversation and save an encrypted read-only copy on the device.
+  - **Phone controls and companions.** Fix touch accuracy after rotation, improve minimized calls and voice switching, and let a companion bind an existing host session.
+  - **Fork changes preserved.** Result-only sync, the personal update feed, and their docs and runtime patches remain; result-only chat follow restored after the merge (`49b6d2b0e`).
+- **Remote plugin.** The fork's `origin/main` fast-forwarded to the then-current `upstream/main` (`9de9a117`), bringing 14 unreleased commits after `v0.6.13`; upstream has since added 1 commit (`6fc33757`), its latest release is still `v0.6.13`, `packages/plugin/package.json` is unchanged, and the app pin stays `0.6.13` (`032dc17a`) without re-pinning, recording the pin drift only; nothing was published to npm.
+- **Previously unreleased changes included.** Contains all changes from `1.2.32-resultonly.1` (Android/iOS local engine restart fixes, Remote 0.6.13 result-only port, macOS corrupt companion usage journal quarantine fix); that version was not tagged or released separately.
+- **CI fixes.** Stabilized the title-projection test fixture to await cache writes by wrapping `sessionProjectionCache.write` and tracking its promises for close; moved the macOS-only `lsof` journal handle probe into `companion_usage_journal_darwin.dart` and allowlisted that Darwin-only file in the Android JVM process-launch guard test, keeping Darwin journal recovery without weakening the guard.
+- **Version & docs.** Version bumped to `1.2.33-resultonly.1+1`, with `app_info.dart`, both user-guide headers and the changelog updated, and the dsh-go-guide skill regenerated.
+
 ## 1.2.32-resultonly.1 · 2026-12-28
 
 ### 中文
