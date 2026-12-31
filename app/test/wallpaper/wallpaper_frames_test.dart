@@ -24,6 +24,28 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
 
+/// A clock that never runs: frame timing follows the fake test clock alone.
+class _ZeroStopwatch implements Stopwatch {
+  @override
+  Duration get elapsed => Duration.zero;
+  @override
+  int get elapsedMicroseconds => 0;
+  @override
+  int get elapsedMilliseconds => 0;
+  @override
+  int get elapsedTicks => 0;
+  @override
+  int get frequency => 1000000;
+  @override
+  bool get isRunning => true;
+  @override
+  void reset() {}
+  @override
+  void start() {}
+  @override
+  void stop() {}
+}
+
 class _Frame implements ui.FrameInfo {
   _Frame(this.image, this.duration);
 
@@ -74,7 +96,7 @@ void main() {
 
   testWidgets('one frame at a time, each for its own time; paused, resumed, disposed', (tester) async {
     final codec = await codecOf(tester, 3, Duration.zero);
-    final loop = FrameLoop(() async => codec);
+    final loop = FrameLoop(() async => codec, clock: _ZeroStopwatch.new);
     var painted = 0;
     loop.addListener(() => painted++);
     expect(loop.value, isNull);
