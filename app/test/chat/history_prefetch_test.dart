@@ -58,6 +58,7 @@ class _Pages extends DshClient {
     int? beforeSeq,
     int? maxMessages,
     TurnWindow? turnWindow,
+    bool resultOnly = false,
   }) async {
     final before = beforeSeq!;
     requests.add(before);

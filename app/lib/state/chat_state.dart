@@ -842,15 +842,15 @@ class ChatController extends Notifier<ChatState> {
     final connection = ref.read(activeConnectionProvider).value!;
     _sameClock = connection.isLocal;
     _resultOnly = !_sameClock && connection.resultOnlySupported && resultOnly;
+    // An external agent can leave the native session ID in place on this host.
+    final owner = ref;
+    bool selected() =>
+        owner.read(currentSessionProvider) == sessionId &&
+        (!owner.exists(activeAgentBackendProvider) || owner.read(activeAgentBackendProvider) == null);
     if (_sameClock || _resultOnly) {
       _quiet = false;
       _awayTimer?.cancel();
       if (_sameClock) {
-        // An external agent can leave the native session ID in place on this host.
-        final owner = ref;
-        bool selected() =>
-            owner.read(currentSessionProvider) == sessionId &&
-            (!owner.exists(activeAgentBackendProvider) || owner.read(activeAgentBackendProvider) == null);
         // A scheduled turn can finish while both local streams are silent.
         // On return, give queued events time to catch up before reading the cursor.
         bool visible() => owner.read(appForegroundProvider) && owner.read(chatOnScreenProvider) && selected();

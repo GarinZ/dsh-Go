@@ -53,6 +53,7 @@ class _History implements DshClient {
     int? beforeSeq,
     int? maxMessages,
     TurnWindow? turnWindow,
+    bool resultOnly = false,
   }) async {
     reads.add((maxMessages, beforeSeq));
     if (maxMessages == 500) throw const DshRemoteException('RESPONSE_TOO_LARGE', 'limit');
