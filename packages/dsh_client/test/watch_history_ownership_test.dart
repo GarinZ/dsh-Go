@@ -220,6 +220,7 @@ void main() {
         h.reconnect();
         await h.flush();
         expect(h.client.mux.generation!.number, 2);
+        expect(h.carrier.follows, hasLength(2), reason: 'do not await the old repair after reconnect');
         final page = _ObservedEvents(_events([1, 2]));
         h.client.reads.single.reply.complete(HistoryPage(page, false));
         await h.flush();
@@ -250,6 +251,7 @@ void main() {
       h.reconnect();
       await h.flush();
       expect(h.client.mux.generation!.number, 3);
+      expect(h.carrier.follows, hasLength(3), reason: 'a stalled page cannot hold the replacement follow');
       final page = _ObservedEvents(_events([3, 4]));
       h.client.reads.single.reply.complete(HistoryPage(page, true));
       await h.flush();

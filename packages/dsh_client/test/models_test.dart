@@ -263,6 +263,19 @@ void main() {
     });
   });
 
+  test('a malformed launch URL is rejected without throwing or losing the authority', () {
+    for (final address in [
+      'https://local.test:9999999999999999999999999/?token=bad',
+      'https://local.test:65536/?token=bad',
+      'https://local.test:0/?token=bad',
+      'http:///?token=bad',
+      'https://user@example.test/?token=bad',
+      'https://local.test/?token=%FF',
+    ]) {
+      expect(DshLaunchUrl.tryParse(address), isNull);
+    }
+  });
+
   test('result-only omission marker parses', () {
     final event = SessionLogEvent.fromJson({
       'seq': 9,
