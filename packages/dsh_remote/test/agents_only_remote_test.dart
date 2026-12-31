@@ -11,8 +11,10 @@ void main() {
   late FakeRemoteServer server;
   late MemorySecretStore secrets;
   late RemoteAccount account;
+  final closes = <Future<void> Function()>[];
 
   setUp(() async {
+    closes.clear();
     server = await FakeRemoteServer.start();
     secrets = MemorySecretStore();
     account = RemoteAccount(secrets: secrets, serverUrl: server.url);
@@ -21,6 +23,9 @@ void main() {
 
   tearDown(() async {
     expect(server.protocolErrors, isEmpty);
+    for (final close in closes.reversed) {
+      await close();
+    }
     await account.close();
     await server.close();
   });
@@ -30,7 +35,7 @@ void main() {
 
   test('agents-only host with harness.remote.v3 + dshgo.agents-only.v1 connects and exchanges Hive frames', () async {
     final host = await FakeRemoteHost.start(server, name: 'Agents Only Host', harnessVersion: null);
-    addTearDown(host.close);
+    closes.add(host.close);
     host.capabilities = ['harness.remote.v3', 'agent.backends.v1', 'dsh.go.agents.v1', 'dshgo.agents-only.v1'];
     host.describeHasDsh = false;
     host.describeGatewayId = 'gw-agents-only-1';
@@ -119,7 +124,7 @@ void main() {
     expect(target.harnessVersion, isNull);
 
     final client = await account.connectHost(target, muxOptions: _fastMux);
-    addTearDown(client.close);
+    closes.add(client.close);
 
     final carrier = client.remoteCarrier!;
     expect(carrier.hasDsh, isFalse);
@@ -176,7 +181,7 @@ void main() {
   ]) {
     test('agents-only host without harness.remote.v3 ($caps) connects cleanly', () async {
       final host = await FakeRemoteHost.start(server, name: 'Upstream Agents Host', harnessVersion: null);
-      addTearDown(host.close);
+      closes.add(host.close);
       host.capabilities = caps;
       host.describeGatewayId = 'gw-upstream-2';
       // Minimal synthetic ready frame without clientId/host.
@@ -196,7 +201,7 @@ void main() {
 
       final target = await findHost(host.deviceId);
       final client = await account.connectHost(target, muxOptions: _fastMux);
-      addTearDown(client.close);
+      closes.add(client.close);
 
       final carrier = client.remoteCarrier!;
       expect(carrier.hasDsh, isFalse);
@@ -209,22 +214,22 @@ void main() {
 
   test('normal DSH host defaults hasDsh to true and preserves gatewayId metadata when present', () async {
     final normalHost = await FakeRemoteHost.start(server, name: 'Normal DSH');
-    addTearDown(normalHost.close);
+    closes.add(normalHost.close);
 
     final hybridHost = await FakeRemoteHost.start(server, name: 'Hybrid Host');
-    addTearDown(hybridHost.close);
+    closes.add(hybridHost.close);
     hybridHost.capabilities = ['harness.remote.v3', 'agent.backends.v1', 'dsh.go.agents.v1'];
     hybridHost.describeHasDsh = true;
     hybridHost.describeGatewayId = 'gw-hybrid-3';
 
     final normalClient = await account.connectHost(await findHost(normalHost.deviceId), muxOptions: _fastMux);
-    addTearDown(normalClient.close);
+    closes.add(normalClient.close);
     expect(normalClient.remoteCarrier!.hasDsh, isTrue);
     expect(normalClient.remoteCarrier!.gatewayId, isNull);
     expect(normalClient.carrier.hostVersion, '0.2.1-rc.2');
 
     final hybridClient = await account.connectHost(await findHost(hybridHost.deviceId), muxOptions: _fastMux);
-    addTearDown(hybridClient.close);
+    closes.add(hybridClient.close);
     expect(hybridClient.remoteCarrier!.hasDsh, isTrue);
     expect(hybridClient.remoteCarrier!.gatewayId, 'gw-hybrid-3');
 
