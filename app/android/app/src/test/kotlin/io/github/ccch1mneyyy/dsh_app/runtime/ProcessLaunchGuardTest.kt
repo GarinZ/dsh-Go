@@ -132,6 +132,8 @@ class ProcessLaunchGuardTest {
         "app/lib/desktop/native/files_channel.dart",
         "app/lib/desktop/window.dart",
         "app/lib/update/macos_installer.dart",
+        // macOS-only journal probe (Platform.isMacOS gate inside); Android never calls it.
+        "packages/dsh_client/lib/src/companion_usage_journal_darwin.dart",
     )
 
     private fun nativeCalls(source: String, language: String): List<Token> {

@@ -35,11 +35,10 @@ export async function fixture(t) {
     const owners = new Set();
     async function close() {
       if (!active.delete(close)) return;
-      const cache = ctx.sessionProjectionCache;
       try { for (const owner of owners) await owner.dispose(); }
       finally { await ctx.fiber.dispose(); }
       // session/disposed schedules a cache write the fixture would otherwise leave in flight.
-      await Promise.allSettled([...cache.writes.values()]);
+      await Promise.allSettled([...cacheWrites]);
     }
     active.add(close);
     async function mount(name, config) {
@@ -57,6 +56,14 @@ export async function fixture(t) {
     await mount('dsh-storage-json', { root: join(root, 'storage') });
     await mount('dsh-storage-domain', { backend: 'json' });
     await mount('dsh-session-projection-cache', { writeEveryEvents: 1000, writeIntervalMs: 60000 });
+    const cache = ctx.sessionProjectionCache, cacheWrites = new Set();
+    const write = cache.write.bind(cache);
+    cache.write = session => {
+      const pending = write(session);
+      cacheWrites.add(pending);
+      pending.then(() => cacheWrites.delete(pending), () => cacheWrites.delete(pending));
+      return pending;
+    };
     await mount('dsh-attachment-local', { dshHome: root });
     await mount('dsh-agent-loop', {});
     const list = new ApiSessionList(ctx, 10);

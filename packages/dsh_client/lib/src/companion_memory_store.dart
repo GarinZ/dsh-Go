@@ -4,7 +4,7 @@ library;
 import 'dart:async' show StreamController, StreamSubscription, Timer;
 import 'dart:convert';
 import 'dart:developer' show log;
-import 'dart:io' show Directory, File, FileSystemEntity, FileSystemEntityType, FileSystemException, Link, PathNotFoundException, Platform, Process, ProcessException, pid;
+import 'dart:io' show Directory, File, FileSystemEntity, FileSystemEntityType, FileSystemException, Link, PathNotFoundException, Platform;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -12,6 +12,7 @@ import 'package:crypto/crypto.dart' show sha256;
 import 'package:sqlite3/sqlite3.dart';
 
 import 'companion_api.dart';
+import 'companion_usage_journal_darwin.dart';
 import 'companion_memory_rules.dart';
 import 'companion_usage_api.dart';
 import 'errors.dart';
